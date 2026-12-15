@@ -3,7 +3,7 @@
   "short_name": "Béton Vaison",
   "description": "Béton prêt à l'emploi, pompes, graviers et sables à Vaison-la-Romaine. Devis gratuit.",
   "lang": "fr",
-  "start_url": "./#contact",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d2618",
