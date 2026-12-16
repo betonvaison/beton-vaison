@@ -196,6 +196,13 @@ textarea{min-height:120px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
 .grid2[hidden]{display:none}
+.olab{display:block;font-size:15px}
+.ouv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+@media(max-width:430px){.ouv{grid-template-columns:1fr}}
+.ouv .o{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:0 8px 0 12px;background:var(--card)}
+.ouv .o:has(input:checked){border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
+.ouv label.chk{flex:1;min-height:44px;font-weight:600;font-size:15.5px;gap:8px}
+.ouv .ov{width:86px;flex:none;min-height:38px;padding:6px 8px;font-size:16px}
 label.chk{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;cursor:pointer}
 label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--g)}
 @media(max-width:600px){h1,h2,h3,.fleet b,.door h2{font-stretch:105%}.band{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}}
@@ -512,10 +519,9 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       <p class="f note" id="tnote" style="margin:-4px 0 0">Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.</p>
 
       <div class="f grid2" id="pb">
-        <label>Ce que vous voulez réaliser<select id="bt">
-          <option>Fondations</option><option>Dalle</option><option>Radier</option><option>Chape</option><option>Murs / voiles</option><option>Piscine</option><option>Terrasse / allée</option><option>Béton désactivé</option><option>Béton imprimé</option><option>Mortier</option><option>Grave ciment</option><option>Bordures / caniveaux</option><option>Autre</option>
-        </select></label>
-        <label>Volume estimé (m³)<input id="bv" inputmode="decimal" placeholder="ex. 6"></label>
+        <div style="grid-column:1/-1"><b class="olab">Ce que vous voulez couler</b> <span class="note">Plusieurs choix possibles, volume facultatif</span>
+          <div class="ouv" id="bt"></div>
+          <p class="note" id="btot" style="margin:8px 0 0"></p></div>
         <label class="chk"><input type="checkbox" id="bp"> Besoin d'une pompe</label>
         <label class="chk"><input type="checkbox" id="be"> Je viens le chercher à la centrale</label>
       </div>
@@ -624,6 +630,14 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   document.getElementById('gl').innerHTML=G.map(([t,l])=>'<div class="grp"><h2>'+esc(t)+'</h2>'+(t.startsWith('Dépose')?'<ul class="rows">'+l.map(([n,u])=>'<li><b>'+esc(n)+'</b><span>'+esc(u)+'</span></li>').join('')+'</ul>':'<div class="cards">'+l.map(([n,u,i])=>'<div class="card"><div class="ph">'+(i?'<img src="img/'+esc(i)+'" alt="'+esc(n)+'" loading="lazy">':'Photo à venir')+'</div><div><b>'+esc(n)+'</b><span>'+esc(u)+'</span></div></div>').join('')+'</div>')+'</div>').join('');
 
   document.getElementById('gp').innerHTML=G.filter(g=>!g[0].startsWith('Dépose')).map(([t,l])=>'<optgroup label="'+esc(t)+'">'+l.map(([n])=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>').join('')+'<option>Plusieurs produits / autre</option>';
+  const OUV=['Fondations','Semelles','Dalle','Radier','Chape','Murs / voiles','Piscine','Terrasse / allée','Béton désactivé','Béton imprimé','Mortier','Grave ciment','Autre'];
+  const bt=document.getElementById('bt');
+  bt.innerHTML=OUV.map((n,i)=>'<div class="o"><label class="chk"><input type="checkbox" id="o'+i+'" value="'+esc(n)+'"> '+esc(n)+'</label><input class="ov" id="ov'+i+'" inputmode="decimal" placeholder="m³" aria-label="Volume '+esc(n)+' en m³" hidden></div>').join('');
+  const nb=x=>{const y=parseFloat(String(x).replace(',','.'));return isFinite(y)&&y>0?y:0};
+  const ouvSel=()=>OUV.map((n,i)=>({n,on:document.getElementById('o'+i).checked,v:document.getElementById('ov'+i).value.trim()})).filter(o=>o.on);
+  const ouvTot=()=>{const l=ouvSel(),t=l.reduce((a,o)=>a+nb(o.v),0);document.getElementById('btot').textContent=l.length?l.length+' ouvrage'+(l.length>1?'s':'')+' choisi'+(l.length>1?'s':'')+(t?' · volume total estimé : '+t.toLocaleString('fr-FR')+' m³':''):'';return t};
+  bt.addEventListener('change',e=>{const m=e.target.id.match(/^o(\d+)$/);if(m){const ov=document.getElementById('ov'+m[1]);ov.hidden=!e.target.checked;if(e.target.checked)ov.focus()}ouvTot()});
+  bt.addEventListener('input',ouvTot);
   let kind='beton';
   const TN={beton:'Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.',graviers:'Sables, graviers, concassés, déco, terre et recyclés, à la tonne.',blocs:'Blocs béton entiers ou demi-blocs, finition picot ou plate.'};
   const tab=k=>{kind=k;for(const x of['beton','graviers','blocs'])document.getElementById('t-'+x).setAttribute('aria-selected',x===k);document.getElementById('pb').hidden=k!=='beton';document.getElementById('pg').hidden=k!=='graviers';document.getElementById('pk').hidden=k!=='blocs';document.getElementById('tnote').textContent=TN[k]};
@@ -704,11 +718,11 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     e.preventDefault();
     const v=id=>document.getElementById(id).value.trim();
     if(!v('nom')||!v('tel')){(v('nom')?document.getElementById('tel'):document.getElementById('nom')).focus();return}
-    const t=f.querySelector('input[name=type]:checked').value;
+    const t=f.querySelector('input[name=type]:checked').value,dfr=v('date')?v('date').split('-').reverse().join('/'):'';
     const c=id=>document.getElementById(id).checked;
     const kg=W===80?['160 × 80 × 80','80 × 80 × 80']:['180 × 60 × 60','90 × 60 × 60'];
-    const det=kind==='blocs'?['BLOCS BÉTON',v('cl')&&'Mur : '+v('cl')+' m de long × '+v('ch')+' m de haut, largeur '+W+' cm',calc.f[0]&&'Blocs '+kg[0]+' à picot : '+calc.f[0],calc.f[1]&&'Blocs '+kg[0]+' plats : '+calc.f[1],calc.h2[0]&&'Demi-blocs '+kg[1]+' à picot : '+calc.h2[0],calc.h2[1]&&'Demi-blocs '+kg[1]+' plats : '+calc.h2[1],c('kl')?'Je souhaite être livré':'Enlèvement au dépôt']:kind==='beton'?['BÉTON','Réalisation : '+v('bt'),v('bv')&&'Volume estimé : '+v('bv')+' m³','Pompe : '+(c('bp')?'oui':'non'),c('be')?'Enlèvement à la centrale':'Livraison sur chantier']:['SABLES & GRAVIERS','Produit : '+v('gp'),v('gt')&&'Tonnage estimé : '+v('gt')+' t',c('gbb')&&'Conditionnement : big bag (1 tonne max par big bag)',c('gl2')?'Je souhaite être livré':'Enlèvement au dépôt'];
-    recap.textContent=['Demande de devis ('+t+')',...det,'Nom : '+v('nom'),'Tél : '+v('tel'),v('mail')&&'Email : '+v('mail'),v('ville')&&'Commune : '+v('ville'),v('date')&&'Date souhaitée : '+v('date'),v('msg')&&'Précisions : '+v('msg')].filter(Boolean).join('\n');
+    const det=kind==='blocs'?['BLOCS BÉTON',v('cl')&&'Mur : '+v('cl')+' m de long × '+v('ch')+' m de haut, largeur '+W+' cm',calc.f[0]&&'Blocs '+kg[0]+' à picot : '+calc.f[0],calc.f[1]&&'Blocs '+kg[0]+' plats : '+calc.f[1],calc.h2[0]&&'Demi-blocs '+kg[1]+' à picot : '+calc.h2[0],calc.h2[1]&&'Demi-blocs '+kg[1]+' plats : '+calc.h2[1],c('kl')?'Je souhaite être livré':'Enlèvement au dépôt']:kind==='beton'?['BÉTON',...(ouvSel().length?ouvSel().map(o=>'• '+o.n+(nb(o.v)?' : '+o.v.replace('.',',')+' m³':'')):['Ouvrage : non précisé']),ouvTot()&&'Volume total estimé : '+ouvTot().toLocaleString('fr-FR')+' m³','Pompe : '+(c('bp')?'oui':'non'),c('be')?'Enlèvement à la centrale':'Livraison sur chantier']:['SABLES & GRAVIERS','Produit : '+v('gp'),v('gt')&&'Tonnage estimé : '+v('gt')+' t',c('gbb')&&'Conditionnement : big bag (1 tonne max par big bag)',c('gl2')?'Je souhaite être livré':'Enlèvement au dépôt'];
+    recap.textContent=['Demande de devis ('+t+')',...det,'Nom : '+v('nom'),'Tél : '+v('tel'),v('mail')&&'Email : '+v('mail'),v('ville')&&'Commune : '+v('ville'),v('date')&&'Date souhaitée : '+dfr,v('msg')&&'Précisions : '+v('msg')].filter(Boolean).join('\n');
     if(document.getElementById('hp').value)return;
     const body=recap.textContent,btn=document.getElementById('send'),sent=document.getElementById('sent');
     const fail=()=>{document.getElementById('smsgo').href='sms:+33614707127?&body='+encodeURIComponent(body);document.getElementById('mailgo').href='mailto:vaisonmateriaux@gmail.com?subject='+encodeURIComponent('Demande de devis')+'&body='+encodeURIComponent(body);ok.style.display='block';ok.scrollIntoView({block:'nearest'})};
@@ -716,8 +730,8 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     ok.style.display='none';sent.hidden=true;btn.disabled=true;btn.textContent='Envoi en cours…';
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     fetch(FORM_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({access_key:FORM_KEY,from_name:'Site Béton Vaison',botcheck:'',subject:'Devis '+det[0].toLowerCase()+' : '+v('nom')+(v('ville')?' ('+v('ville')+')':''),...(v('mail')?{replyto:v('mail')}:{}),Nom:v('nom'),'Téléphone':v('tel'),Demande:body})})
-    .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(String(j.success)!=='true')throw 0;sent.hidden=false;sent.scrollIntoView({block:'nearest'});f.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea').forEach(i=>{if(i.id!=='cl'&&i.id!=='ch')i.value=''})})
+      body:JSON.stringify({access_key:FORM_KEY,from_name:'Site Béton Vaison',botcheck:'',subject:'Devis '+det[0].toLowerCase()+' : '+v('nom')+(v('ville')?' ('+v('ville')+')':''),...(v('mail')?{replyto:v('mail')}:{}),...Object.fromEntries([['Demande',det[0]+' · '+t],['Nom',v('nom')],['Téléphone',v('tel')],['Email',v('mail')],['Commune du chantier',v('ville')],['Date souhaitée',dfr],['Détail',det.slice(1).filter(Boolean).join('\n')],['Précisions',v('msg')]].filter(x=>x[1]))})})
+    .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(String(j.success)!=='true')throw 0;sent.hidden=false;sent.scrollIntoView({block:'nearest'});f.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea').forEach(i=>{if(i.id!=='cl'&&i.id!=='ch')i.value=''});bt.querySelectorAll('input[type=checkbox]').forEach(i=>{i.checked=false});bt.querySelectorAll('.ov').forEach(i=>{i.hidden=true});ouvTot()})
     .catch(fail).finally(()=>{clearTimeout(tm);btn.disabled=false;btn.textContent='Envoyer ma demande de devis'});
   });
   let dp=null;const ib=document.getElementById('inst');
