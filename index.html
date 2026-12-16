@@ -195,6 +195,8 @@ textarea{min-height:120px;resize:vertical}
 #cb3w[hidden],#cbmw[hidden],#cbpw[hidden],#cbplw[hidden]{display:none}
 @media(max-width:560px){#cbt button:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:560px){#cbt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cpan[hidden]{display:none}
+.cpan{padding-top:clamp(24px,3vw,36px)}
 .calcgo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:16px;border-radius:10px;background:var(--deep);color:#fff;text-decoration:none;border:2px solid var(--g)}
 .calcgo span{flex:1 1 220px;font-size:15px;color:#cfe3d6;line-height:1.4}
 .calcgo b{display:block;color:#fff;font-size:17px;margin-bottom:2px}
@@ -333,12 +335,12 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   <div class="in">
     <a href="#accueil" aria-label="Accueil"><img src="img/logo.png" alt="Béton Vaison"></a>
     <nav aria-label="Menu">
-      <a href="#beton" data-n="beton">Béton</a><a href="#graviers" data-n="graviers">Sables &amp; graviers</a><a href="#realisations">Réalisations</a><a href="#zone">Zone</a><a href="#contact">Contact</a>
+      <a href="#beton" data-n="beton">Béton</a><a href="#graviers" data-n="graviers">Sables &amp; graviers</a><a href="#calcul" data-n="calcul">Calculer un volume</a><a href="#realisations">Réalisations</a><a href="#zone">Zone</a><a href="#contact">Contact</a>
     </nav>
     <a class="btn" href="#devis">Devis gratuit</a>
   </div>
 </header>
-<div class="sub"><a href="#beton" data-n="beton">Béton</a><a href="#graviers" data-n="graviers">Sables &amp; graviers</a><a href="#realisations">Réalisations</a><a href="#contact">Contact</a></div>
+<div class="sub"><a href="#beton" data-n="beton">Béton</a><a href="#graviers" data-n="graviers">Sables &amp; graviers</a><a href="#calcul" data-n="calcul">Calculer un volume</a><a href="#realisations">Réalisations</a><a href="#contact">Contact</a></div>
 
 <!-- ACCUEIL -->
 <div class="view" id="v-accueil">
@@ -441,56 +443,9 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   </div>
 </section>
 
-<section class="band alt" id="calc-beton">
+<section class="band" style="padding-block:clamp(28px,4vw,48px)">
   <div class="in">
-    <span class="tag">Configurateur de quantité</span>
-    <h2>Calculer ma quantité de béton</h2>
-    <p class="lead">Choisissez ce que vous coulez, entrez vos cotes : on vous donne le volume approximatif à commander.</p>
-    <div class="calc">
-      <div class="in2">
-        <div class="tabs" role="radiogroup" aria-label="Type d'ouvrage" id="cbt">
-          <button type="button" role="radio" data-s="dalle" aria-selected="true">Dalle · radier</button>
-          <button type="button" role="radio" data-s="allee" aria-selected="false">Allée · chemin</button>
-          <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
-          <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
-          <button type="button" role="radio" data-s="plancher" aria-selected="false">Plancher</button>
-        </div>
-        <div id="cbpw" hidden><b class="olab">Votre plancher a-t-il des hourdis (entrevous) ?</b>
-          <div class="tabs" role="radiogroup" aria-label="Hourdis" id="cbho" style="margin-top:6px">
-            <button type="button" role="radio" data-h="oui" aria-selected="false">Oui</button>
-            <button type="button" role="radio" data-h="non" aria-selected="false">Non</button>
-          </div>
-          <label id="cbplw" hidden style="margin-top:12px">Taille du plancher<select id="cbpl">
-            <option value="h124">12+4</option><option value="h125">12+5</option><option value="h155" selected>15+5</option><option value="h164">16+4</option><option value="h204">20+4</option><option value="h205">20+5</option>
-          </select></label></div>
-        <div class="row3">
-          <label><span id="cb1l">Longueur (m)</span><input id="cb1" inputmode="decimal" placeholder="ex. 6"></label>
-          <label><span id="cb2l">Largeur (m)</span><input id="cb2" inputmode="decimal" placeholder="ex. 4"></label>
-          <label id="cb3w"><span id="cb3l">Épaisseur (cm)</span><input id="cb3" inputmode="decimal" placeholder="ex. 12"></label>
-        </div>
-        <div id="cbmw" hidden><b class="olab">Type de mur</b>
-          <div class="tabs" role="radiogroup" aria-label="Type de mur" id="cbm" style="margin-top:6px">
-            <button type="button" role="radio" data-m="banche" aria-selected="true">Banché</button>
-            <button type="button" role="radio" data-m="a20" aria-selected="false">Agglos de 20</button>
-            <button type="button" role="radio" data-m="a27" aria-selected="false">Agglos de 27</button>
-          </div></div>
-        <p class="aide" id="cbh">Dalle coulée au sol : maison, garage, radier, terrasse. Souvent 12 à 15 cm, terrasse 10 à 12 cm.</p>
-        <div id="cbfw"><b class="olab">Avec de la ferraille (treillis soudé) ?</b>
-          <div class="tabs" role="radiogroup" aria-label="Ferraillage" id="cbf" style="margin-top:6px">
-            <button type="button" role="radio" data-f="oui" aria-selected="false">Oui</button>
-            <button type="button" role="radio" data-f="non" aria-selected="false">Non</button>
-          </div>
-          <p class="conseil" id="cbft" hidden>Sans ferraille, on préconise un béton avec <b>fibre BF50</b>.</p></div>
-      </div>
-      <div class="cout" aria-live="polite">
-        <div class="exact"><span>Volume exact de vos mesures</span><b id="cbx">–</b></div>
-        <span class="csub" style="min-height:0">Quantité conseillée à commander</span>
-        <div class="big" id="cbv">–</div>
-        <div class="csub" id="cbs">Remplissez les trois cotes.</div>
-        <button type="button" class="btn" id="cbgo" disabled>Ajouter à ma demande de devis</button>
-        <p class="warn">Calcul approximatif, donné à titre indicatif. Il suppose que vos cotes sont exactes et le terrain régulier. La quantité à commander est confirmée avec vous au moment du devis.</p>
-      </div>
-    </div>
+    <a class="calcgo" href="#calc-beton"><span><b>Vous ne savez pas combien de m³ il vous faut ?</b>Entrez vos mesures, on vous donne la quantité à commander.</span><em>Calculer un volume</em></a>
   </div>
 </section>
 
@@ -574,10 +529,103 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   <div class="in" id="gl"></div>
 </section>
 
-<section class="band alt" id="calc-graviers">
+<section class="band" style="padding-block:clamp(28px,4vw,48px)">
   <div class="in">
-    <span class="tag">Configurateur de quantité</span>
-    <h2>Calculer ma quantité de sables et graviers</h2>
+    <a class="calcgo" href="#calc-graviers"><span><b>Vous ne savez pas combien de tonnes il vous faut ?</b>Entrez vos mesures, on vous donne la quantité à commander.</span><em>Calculer un volume</em></a>
+  </div>
+</section>
+
+<section class="band dark">
+  <div class="in two">
+    <div class="pimg"><img src="img/big-bags.jpg" alt="Big bags Vaison Matériaux chargés sur un plateau sous la centrale"></div>
+    <div>
+      <span class="tag" style="color:#4fd07f">Livraison</span>
+      <h2>Livrés chez vous ou à prendre au dépôt</h2>
+      <div class="fleet">
+        <div><b>2 à 30 t</b><span>Camions benne</span><p>Du petit porteur pour les accès étroits au semi-benne.</p></div>
+        <div><b>Dépôt</b><span>Enlèvement sur place</span><p>Chargé sur votre remorque ou votre camion, quai Maréchal Foch.</p></div>
+        <div style="grid-column:1/-1"><b>Big bag</b><span>Jusqu'à 1 tonne par big bag</span><p>Pratique pour les petites quantités et les chantiers sans place pour un tas.</p></div>
+      </div>
+      <div class="cta" style="margin-top:26px"><a class="btn" href="#devis">Demander un devis sables et graviers</a><a class="btn out" href="#beton">Voir le béton</a></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- CALCULER UN VOLUME -->
+<div class="view" id="v-calcul" hidden>
+<section class="phead" id="calcul">
+  <img src="img/pompe-dalle.jpg" alt="">
+  <div class="in">
+    <a class="back" href="#accueil">← Accueil</a>
+    <span class="tag" style="color:#4fd07f">Configurateur de quantité</span>
+    <h1>Calculer un volume</h1>
+    <p>Entrez vos mesures : on vous donne le calcul exact et la quantité conseillée à commander. Ensuite, un clic pour l'ajouter à votre demande de devis.</p>
+  </div>
+</section>
+<section class="band alt" style="padding-bottom:0">
+  <div class="in">
+    <b class="olab" style="font-size:18px;margin-bottom:8px">Que voulez-vous calculer ?</b>
+    <div class="tabs" role="tablist" id="cchoix" style="max-width:560px">
+      <button type="button" role="tab" data-c="beton" aria-selected="true">Béton</button>
+      <button type="button" role="tab" data-c="graviers" aria-selected="false">Sables &amp; graviers</button>
+    </div>
+  </div>
+</section>
+<section class="band alt cpan" id="calc-beton">
+  <div class="in">
+    <h2>Votre volume de béton</h2>
+    <p class="lead">Choisissez ce que vous coulez, entrez vos cotes : on vous donne le volume approximatif à commander.</p>
+    <div class="calc">
+      <div class="in2">
+        <div class="tabs" role="radiogroup" aria-label="Type d'ouvrage" id="cbt">
+          <button type="button" role="radio" data-s="dalle" aria-selected="true">Dalle · radier</button>
+          <button type="button" role="radio" data-s="allee" aria-selected="false">Allée · chemin</button>
+          <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
+          <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
+          <button type="button" role="radio" data-s="plancher" aria-selected="false">Plancher</button>
+        </div>
+        <div id="cbpw" hidden><b class="olab">Votre plancher a-t-il des hourdis (entrevous) ?</b>
+          <div class="tabs" role="radiogroup" aria-label="Hourdis" id="cbho" style="margin-top:6px">
+            <button type="button" role="radio" data-h="oui" aria-selected="false">Oui</button>
+            <button type="button" role="radio" data-h="non" aria-selected="false">Non</button>
+          </div>
+          <label id="cbplw" hidden style="margin-top:12px">Taille du plancher<select id="cbpl">
+            <option value="h124">12+4</option><option value="h125">12+5</option><option value="h155" selected>15+5</option><option value="h164">16+4</option><option value="h204">20+4</option><option value="h205">20+5</option>
+          </select></label></div>
+        <div class="row3">
+          <label><span id="cb1l">Longueur (m)</span><input id="cb1" inputmode="decimal" placeholder="ex. 6"></label>
+          <label><span id="cb2l">Largeur (m)</span><input id="cb2" inputmode="decimal" placeholder="ex. 4"></label>
+          <label id="cb3w"><span id="cb3l">Épaisseur (cm)</span><input id="cb3" inputmode="decimal" placeholder="ex. 12"></label>
+        </div>
+        <div id="cbmw" hidden><b class="olab">Type de mur</b>
+          <div class="tabs" role="radiogroup" aria-label="Type de mur" id="cbm" style="margin-top:6px">
+            <button type="button" role="radio" data-m="banche" aria-selected="true">Banché</button>
+            <button type="button" role="radio" data-m="a20" aria-selected="false">Agglos de 20</button>
+            <button type="button" role="radio" data-m="a27" aria-selected="false">Agglos de 27</button>
+          </div></div>
+        <p class="aide" id="cbh">Dalle coulée au sol : maison, garage, radier, terrasse. Souvent 12 à 15 cm, terrasse 10 à 12 cm.</p>
+        <div id="cbfw"><b class="olab">Avec de la ferraille (treillis soudé) ?</b>
+          <div class="tabs" role="radiogroup" aria-label="Ferraillage" id="cbf" style="margin-top:6px">
+            <button type="button" role="radio" data-f="oui" aria-selected="false">Oui</button>
+            <button type="button" role="radio" data-f="non" aria-selected="false">Non</button>
+          </div>
+          <p class="conseil" id="cbft" hidden>Sans ferraille, on préconise un béton avec <b>fibre BF50</b>.</p></div>
+      </div>
+      <div class="cout" aria-live="polite">
+        <div class="exact"><span>Volume exact de vos mesures</span><b id="cbx">–</b></div>
+        <span class="csub" style="min-height:0">Quantité conseillée à commander</span>
+        <div class="big" id="cbv">–</div>
+        <div class="csub" id="cbs">Remplissez les trois cotes.</div>
+        <button type="button" class="btn" id="cbgo" disabled>Ajouter à ma demande de devis</button>
+        <p class="warn">Calcul approximatif, donné à titre indicatif. Il suppose que vos cotes sont exactes et le terrain régulier. La quantité à commander est confirmée avec vous au moment du devis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="band alt cpan" id="calc-graviers" hidden>
+  <div class="in">
+    <h2>Votre quantité de sables et graviers</h2>
     <p class="lead">Choisissez le produit, entrez la surface et l'épaisseur : on vous donne le tonnage approximatif.</p>
     <div class="calc">
       <div class="in2">
@@ -597,22 +645,6 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
         <button type="button" class="btn" id="cggo" disabled>Ajouter à ma demande de devis</button>
         <p class="warn">Calcul approximatif, donné à titre indicatif. Il suppose que vos cotes sont exactes, et le poids d'un m³ varie selon le produit et son humidité. La quantité à commander est confirmée avec vous au moment du devis.</p>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="band dark">
-  <div class="in two">
-    <div class="pimg"><img src="img/big-bags.jpg" alt="Big bags Vaison Matériaux chargés sur un plateau sous la centrale"></div>
-    <div>
-      <span class="tag" style="color:#4fd07f">Livraison</span>
-      <h2>Livrés chez vous ou à prendre au dépôt</h2>
-      <div class="fleet">
-        <div><b>2 à 30 t</b><span>Camions benne</span><p>Du petit porteur pour les accès étroits au semi-benne.</p></div>
-        <div><b>Dépôt</b><span>Enlèvement sur place</span><p>Chargé sur votre remorque ou votre camion, quai Maréchal Foch.</p></div>
-        <div style="grid-column:1/-1"><b>Big bag</b><span>Jusqu'à 1 tonne par big bag</span><p>Pratique pour les petites quantités et les chantiers sans place pour un tas.</p></div>
-      </div>
-      <div class="cta" style="margin-top:26px"><a class="btn" href="#devis">Demander un devis sables et graviers</a><a class="btn out" href="#beton">Voir le béton</a></div>
     </div>
   </div>
 </section>
@@ -651,7 +683,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       <p class="f note" id="tnote" style="margin:-4px 0 0">Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.</p>
 
       <div class="f grid2" id="pb">
-        <a class="calcgo" href="#calc-beton"><span><b>Vous ne savez pas combien de m³ il vous faut ?</b>Notre configurateur de quantité le calcule avec vos mesures.</span><em>Calculer ma quantité</em></a>
+        <a class="calcgo" href="#calc-beton"><span><b>Vous ne savez pas combien de m³ il vous faut ?</b>Notre configurateur de quantité le calcule avec vos mesures.</span><em>Calculer un volume</em></a>
         <div style="grid-column:1/-1"><b class="olab">Ce que vous voulez couler</b> <span class="note">avec le volume en m³ si vous le connaissez</span>
           <div class="ouv" id="bt"></div>
           <div class="more" id="more" hidden><span>Un autre ouvrage dans la même commande ?</span><button type="button" class="btn" id="moreY">Oui</button><button type="button" class="btn ghost" id="moreN">Non, c'est tout</button></div>
@@ -663,7 +695,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       </div>
 
       <div class="f grid2" id="pg" hidden>
-        <a class="calcgo" href="#calc-graviers"><span><b>Vous ne savez pas combien de tonnes il vous faut ?</b>Notre configurateur de quantité le calcule avec vos mesures.</span><em>Calculer ma quantité</em></a>
+        <a class="calcgo" href="#calc-graviers"><span><b>Vous ne savez pas combien de tonnes il vous faut ?</b>Notre configurateur de quantité le calcule avec vos mesures.</span><em>Calculer un volume</em></a>
         <label>Produit<select id="gp"></select></label>
         <label>Tonnage estimé (t)<input id="gt" inputmode="decimal" placeholder="ex. 10"></label>
         <span class="added" id="gadd" hidden style="grid-column:1/-1;margin-top:0"></span>
@@ -840,7 +872,11 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   let lw=0;const roW=new ResizeObserver(()=>{const x=svgW.parentNode.clientWidth;if(x&&x!==lw){lw=x;draw()}});roW.observe(svgW.parentNode);
   document.getElementById('kgo').addEventListener('click',()=>tab('blocs'));
   draw();
-  const V=['accueil','beton','graviers'];
+  let cc='beton';
+  const cchoose=k=>{cc=k;document.querySelectorAll('#cchoix button').forEach(b=>b.setAttribute('aria-selected',b.dataset.c===k));
+    document.getElementById('calc-beton').hidden=k!=='beton';document.getElementById('calc-graviers').hidden=k!=='graviers'};
+  document.getElementById('cchoix').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)cchoose(b.dataset.c)});
+  const V=['accueil','beton','graviers','calcul'];
   let cur='accueil';
   const show=()=>{
     const h=decodeURIComponent(location.hash.slice(1));
@@ -851,6 +887,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     document.querySelectorAll('[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n===v));
     if((v==='beton'||v==='graviers')&&h!=='devis')tab(v);
     cur=v;
+    if(v==='calcul')cchoose(h==='calc-graviers'?'graviers':h==='calc-beton'?'beton':cc);
     if(v==='accueil'&&window.zm)setTimeout(()=>zm.invalidateSize(),0);
     if(V.includes(h)&&h!=='accueil')window.scrollTo(0,0);
     else if(h){const el=document.getElementById(h);if(el)el.scrollIntoView()}
