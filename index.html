@@ -174,6 +174,22 @@ textarea{min-height:120px;resize:vertical}
 .pimg img{object-position:100% 100%}
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.go .btn{min-height:44px;font-size:15px;padding:0 16px}
 .btn.ghost{background:transparent;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.btn.ghost:hover{background:light-dark(#e6f5eb,#123221)}
+.calc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:24px;align-items:start}
+@media(max-width:820px){.calc{grid-template-columns:1fr}}
+.calc .in2{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:clamp(16px,2.5vw,24px);display:grid;gap:14px}
+.calc .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.calc .row3{grid-template-columns:1fr}}
+.calc input,.calc select{width:100%;min-height:52px;font-size:18px}
+.calc .cout{display:grid;gap:10px}
+.calc .big{font-size:clamp(40px,7vw,56px);font-stretch:115%;font-weight:900;color:#4fd07f;line-height:1}
+.calc .big small{font-size:.45em;font-weight:800;margin-left:6px}
+.calc .csub{color:#cfe3d6;font-size:15px;min-height:1.5em}
+.calc .cout .btn{width:100%}
+.calc .cout .btn[disabled]{opacity:.45;cursor:default}
+.calc .warn{font-size:14px;color:#cfe3d6;border-top:1px solid rgba(255,255,255,.15);padding-top:10px;margin:0}
+.calc .aide{font-size:15px;color:var(--mute);margin:0}
+.added{display:block;margin-top:8px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f5eb,#123221);border:1px solid var(--g);font-weight:700}
+.added[hidden]{display:none}
 .zhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
 .zhead>div{max-width:720px}
 .carte{position:relative;margin-top:26px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#1b2a22;height:clamp(380px,58vw,600px);isolation:isolate}
@@ -412,6 +428,36 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   </div>
 </section>
 
+<section class="band alt" id="calc-beton">
+  <div class="in">
+    <span class="tag">Calculateur</span>
+    <h2>Calculez votre volume de béton</h2>
+    <p class="lead">Choisissez ce que vous coulez, entrez vos cotes : on vous donne le volume approximatif à commander.</p>
+    <div class="calc">
+      <div class="in2">
+        <div class="tabs" role="radiogroup" aria-label="Type d'ouvrage" id="cbt">
+          <button type="button" role="radio" data-s="dalle" aria-selected="true">Dalle · terrasse</button>
+          <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
+          <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
+        </div>
+        <div class="row3">
+          <label><span id="cb1l">Longueur (m)</span><input id="cb1" inputmode="decimal" placeholder="ex. 6"></label>
+          <label><span id="cb2l">Largeur (m)</span><input id="cb2" inputmode="decimal" placeholder="ex. 4"></label>
+          <label><span id="cb3l">Épaisseur (cm)</span><input id="cb3" inputmode="decimal" placeholder="ex. 12"></label>
+        </div>
+        <p class="aide" id="cbh">Dalle de garage ou de maison : souvent 12 à 15 cm. Terrasse : 10 à 12 cm.</p>
+      </div>
+      <div class="cout" aria-live="polite">
+        <span class="csub" style="min-height:0">Volume à commander</span>
+        <div class="big" id="cbv">–</div>
+        <div class="csub" id="cbs">Remplissez les trois cotes.</div>
+        <button type="button" class="btn" id="cbgo" disabled>Ajouter à ma demande de devis</button>
+        <p class="warn">Calcul approximatif, donné à titre indicatif. Il suppose que vos cotes sont exactes et le terrain régulier. La quantité à commander est confirmée avec vous au moment du devis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band alt" id="blocs">
   <div class="in two">
     <div>
@@ -492,6 +538,32 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   <div class="in" id="gl"></div>
 </section>
 
+<section class="band alt" id="calc-graviers">
+  <div class="in">
+    <span class="tag">Calculateur</span>
+    <h2>Calculez votre quantité</h2>
+    <p class="lead">Choisissez le produit, entrez la surface et l'épaisseur : on vous donne le tonnage approximatif.</p>
+    <div class="calc">
+      <div class="in2">
+        <label>Produit<select id="cgp"></select></label>
+        <div class="row3">
+          <label>Longueur (m)<input id="cg1" inputmode="decimal" placeholder="ex. 10"></label>
+          <label>Largeur (m)<input id="cg2" inputmode="decimal" placeholder="ex. 3"></label>
+          <label>Épaisseur (cm)<input id="cg3" inputmode="decimal" placeholder="ex. 5"></label>
+        </div>
+        <p class="aide">Épaisseurs courantes : massif décoratif 5 cm · allée 8 à 10 cm · sous-couche ou chemin 15 à 20 cm.</p>
+      </div>
+      <div class="cout" aria-live="polite">
+        <span class="csub" style="min-height:0">Quantité à commander</span>
+        <div class="big" id="cgv">–</div>
+        <div class="csub" id="cgs">Remplissez les trois cotes.</div>
+        <button type="button" class="btn" id="cggo" disabled>Ajouter à ma demande de devis</button>
+        <p class="warn">Calcul approximatif, donné à titre indicatif. Il suppose que vos cotes sont exactes, et le poids d'un m³ varie selon le produit et son humidité. La quantité à commander est confirmée avec vous au moment du devis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="band dark">
   <div class="in two">
     <div class="pimg"><img src="img/big-bags.jpg" alt="Big bags Vaison Matériaux chargés sur un plateau sous la centrale"></div>
@@ -546,7 +618,9 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
           <div class="ouv" id="bt"></div>
           <div class="more" id="more" hidden><span>Un autre ouvrage dans la même commande ?</span><button type="button" class="btn" id="moreY">Oui</button><button type="button" class="btn ghost" id="moreN">Non, c'est tout</button></div>
           <button type="button" class="addo" id="addo" hidden>+ Ajouter un ouvrage</button>
-          <p class="note" id="btot" style="margin:8px 0 0"></p></div>
+          <p class="note" id="btot" style="margin:8px 0 0"></p>
+          <p class="note" style="margin:4px 0 0">Vous ne connaissez pas le volume ? <a href="#calc-beton">Calculez-le ici</a></p>
+          <span class="added" id="badd" hidden></span></div>
         <label class="chk"><input type="checkbox" id="bp"> Besoin d'une pompe</label>
         <label class="chk"><input type="checkbox" id="be"> Je viens le chercher à la centrale</label>
       </div>
@@ -554,6 +628,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       <div class="f grid2" id="pg" hidden>
         <label>Produit<select id="gp"></select></label>
         <label>Tonnage estimé (t)<input id="gt" inputmode="decimal" placeholder="ex. 10"></label>
+        <p class="note" style="grid-column:1/-1;margin:-4px 0 0">Vous ne connaissez pas le tonnage ? <a href="#calc-graviers">Calculez-le ici</a><span class="added" id="gadd" hidden></span></p>
         <label class="chk"><input type="checkbox" id="gl2"> Je souhaite être livré</label>
         <label class="chk"><input type="checkbox" id="gbb"> En big bag (1 tonne max)</label>
       </div>
@@ -800,6 +875,57 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     let started=false;
     const go=()=>{if(started)return;started=true;load().then(init).catch(()=>{box.innerHTML='<p class="nojs">Carte indisponible pour le moment. Nous livrons dans un rayon de 40 km autour de Vaison-la-Romaine.</p>'})};
     if('IntersectionObserver' in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();go()}},{rootMargin:'600px'}).observe(box);else go();
+  })();
+
+
+  /* Calculateurs de quantités (indicatifs) */
+  (()=>{
+    const $=id=>document.getElementById(id),fr=(x,d)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d});
+    const up=(x,st)=>Math.ceil(x/st-1e-9)*st;
+    const flash=(el,t)=>{el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,8000)};
+    const toForm=()=>{const f=$('devis');f.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})};
+    const addMsg=t=>{const m=$('msg');m.value=(m.value.trim()?m.value.trim()+'\n':'')+t};
+
+    /* Béton */
+    const SB={dalle:{n:'Dalle',l:['Longueur (m)','Largeur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 6','ex. 4','ex. 12'],h:'Dalle de garage ou de maison : souvent 12 à 15 cm. Terrasse : 10 à 12 cm.'},
+      fond:{n:'Fondations',l:['Longueur totale (m)','Largeur (cm)','Profondeur (cm)'],u:[1,.01,.01],p:['ex. 40','ex. 50','ex. 60'],h:'Semelle qui fait le tour de la maison : additionnez la longueur de tous les côtés.'},
+      mur:{n:'Murs / voiles',l:['Longueur (m)','Hauteur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 8','ex. 2,5','ex. 20'],h:'Mur banché courant : 15 à 20 cm d’épaisseur.'}};
+    let sb='dalle',vb=0,txtb='';
+    const cb=()=>{const o=SB[sb],x=[1,2,3].map(i=>nb($('cb'+i).value));
+      if(x.every(Boolean)){const v=x[0]*o.u[0]*x[1]*o.u[1]*x[2]*o.u[2];vb=Math.max(.5,up(v*1.05,.5));
+        $('cbv').innerHTML=fr(vb,1)+'<small>m³</small>';
+        $('cbs').textContent='Volume exact '+fr(v,2)+' m³, plus 5 % de marge, arrondi au demi-m³.';
+        txtb=o.n+' : '+x.map((y,i)=>fr(y,2)+' '+(o.u[i]===1?'m':'cm')).join(' × ')+' ≈ '+fr(vb,1)+' m³';
+        $('cbgo').disabled=false}
+      else{vb=0;$('cbv').textContent='–';$('cbs').textContent='Remplissez les trois cotes.';$('cbgo').disabled=true}};
+    $('cbt').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;sb=b.dataset.s;
+      $('cbt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+      const o=SB[sb];[1,2,3].forEach(i=>{$('cb'+i+'l').textContent=o.l[i-1];$('cb'+i).placeholder=o.p[i-1]});$('cbh').textContent=o.h;cb()});
+    [1,2,3].forEach(i=>$('cb'+i).addEventListener('input',cb));
+    $('cbgo').addEventListener('click',()=>{if(!vb)return;tab('beton');
+      let row=[...bt.querySelectorAll('.o')].find(d=>!d.querySelector('select').value)||addRow();
+      row.querySelector('select').value=SB[sb].n;row.querySelector('input').value=fr(vb,1);
+      row.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));
+      addMsg('Calcul : '+txtb);flash($('badd'),'✓ '+SB[sb].n+' : '+fr(vb,1)+' m³ ajouté à votre demande.');toForm()});
+
+    /* Sables et graviers : poids moyen d'un m³ en tonnes */
+    const DG={'Sables':1.6,'Graviers roulés':1.65,'Concassés de carrière':1.55,'Graviers décoratifs':1.5,'Terre et recyclés':1.7};
+    const DX={'Mélange à béton 0/12,5':1.8,'Concassé 0/20 beige':1.9,'Concassé 0/31,5 beige':1.9,'Concassé 0/63':1.9,'Clapicette 0/6':1.7,'Terre végétale non tamisée':1.3,'Recyclé 0/80':1.8,'Recyclé 30/80':1.5};
+    const PG=[];G.forEach(([t,l])=>{if(!DG[t])return;l.forEach(([n])=>{if(n!=='Pierres à muret')PG.push([t,n,DX[n]||DG[t]])})});
+    $('cgp').innerHTML=[...new Set(PG.map(x=>x[0]))].map(t=>'<optgroup label="'+esc(t)+'">'+PG.filter(x=>x[0]===t).map(x=>'<option>'+esc(x[1])+'</option>').join('')+'</optgroup>').join('');
+    let tg=0,txtg='';
+    const cg=()=>{const x=[1,2,3].map(i=>nb($('cg'+i).value)),pr=PG.find(p=>p[1]===$('cgp').value);
+      if(x.every(Boolean)&&pr){const v=x[0]*x[1]*x[2]/100;tg=Math.max(.5,up(v*pr[2],.5));
+        $('cgv').innerHTML=fr(tg,1)+'<small>tonne'+(tg>1?'s':'')+'</small>';
+        $('cgs').textContent='Soit environ '+fr(v,2)+' m³'+(tg<=5?', ou '+Math.ceil(tg)+' big bag'+(Math.ceil(tg)>1?'s':'')+' d’1 tonne':'')+'.';
+        txtg=pr[1]+' : '+fr(x[0],2)+' m × '+fr(x[1],2)+' m × '+fr(x[2],1)+' cm ≈ '+fr(tg,1)+' t';
+        $('cggo').disabled=false}
+      else{tg=0;$('cgv').textContent='–';$('cgs').textContent='Remplissez les trois cotes.';$('cggo').disabled=true}};
+    [1,2,3].forEach(i=>$('cg'+i).addEventListener('input',cg));$('cgp').addEventListener('change',cg);
+    $('cggo').addEventListener('click',()=>{if(!tg)return;tab('graviers');const gp=$('gp'),gt=$('gt'),n=$('cgp').value;
+      if(gt.value.trim()&&gp.value!==n){gp.value='Plusieurs produits / autre';gt.value=fr(nb(gt.value)+tg,1)}
+      else{gp.value=n;gt.value=fr(tg,1)}
+      addMsg('Calcul : '+txtg);flash($('gadd'),'✓ '+n+' : '+fr(tg,1)+' t ajouté à votre demande.');toForm()});
   })();
 
   const FORM_URL='https://api.web3forms.com/submit',FORM_KEY='d1b9f4aa-9f48-45da-b3e6-05f1d9422ac4';
