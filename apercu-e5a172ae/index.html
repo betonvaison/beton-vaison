@@ -197,12 +197,16 @@ textarea{min-height:120px;resize:vertical}
 @media(max-width:560px){.grid2{grid-template-columns:1fr}}
 .grid2[hidden]{display:none}
 .olab{display:block;font-size:15px}
-.ouv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-@media(max-width:430px){.ouv{grid-template-columns:1fr}}
-.ouv .o{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:6px;padding:0 8px 0 12px;background:var(--card)}
-.ouv .o:has(input:checked){border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g)}
-.ouv label.chk{flex:1;min-height:44px;font-weight:600;font-size:15.5px;gap:8px}
-.ouv .ov{width:86px;flex:none;min-height:38px;padding:6px 8px;font-size:16px}
+.ouv{display:grid;gap:8px;margin-top:8px}
+.ouv .o{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:8px;align-items:center}
+.ouv .o select,.ouv .o input{min-height:48px}
+.ouv .x{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--mute);font-size:20px;cursor:pointer}
+.ouv .o:first-child .x{visibility:hidden}
+.more{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:12px;border-radius:8px;background:light-dark(#e6f5eb,#123221)}
+.more[hidden]{display:none}
+.more span{flex:1 1 100%;font-weight:700}
+.more .btn{min-height:44px;padding:0 18px}
+.addo{margin-top:8px;background:none;border:0;color:var(--g);font:800 15px Archivo,sans-serif;cursor:pointer;padding:10px 0}
 label.chk{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;cursor:pointer}
 label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--g)}
 @media(max-width:600px){h1,h2,h3,.fleet b,.door h2{font-stretch:105%}.band{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}}
@@ -519,8 +523,10 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       <p class="f note" id="tnote" style="margin:-4px 0 0">Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.</p>
 
       <div class="f grid2" id="pb">
-        <div style="grid-column:1/-1"><b class="olab">Ce que vous voulez couler</b> <span class="note">Plusieurs choix possibles, volume facultatif</span>
+        <div style="grid-column:1/-1"><b class="olab">Ce que vous voulez couler</b> <span class="note">avec le volume en m³ si vous le connaissez</span>
           <div class="ouv" id="bt"></div>
+          <div class="more" id="more" hidden><span>Un autre ouvrage dans la même commande ?</span><button type="button" class="btn" id="moreY">Oui</button><button type="button" class="btn ghost" id="moreN">Non, c'est tout</button></div>
+          <button type="button" class="addo" id="addo" hidden>+ Ajouter un ouvrage</button>
           <p class="note" id="btot" style="margin:8px 0 0"></p></div>
         <label class="chk"><input type="checkbox" id="bp"> Besoin d'une pompe</label>
         <label class="chk"><input type="checkbox" id="be"> Je viens le chercher à la centrale</label>
@@ -631,13 +637,19 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
 
   document.getElementById('gp').innerHTML=G.filter(g=>!g[0].startsWith('Dépose')).map(([t,l])=>'<optgroup label="'+esc(t)+'">'+l.map(([n])=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>').join('')+'<option>Plusieurs produits / autre</option>';
   const OUV=['Fondations','Semelles','Dalle','Radier','Chape','Murs / voiles','Piscine','Terrasse / allée','Béton désactivé','Béton imprimé','Mortier','Grave ciment','Autre'];
-  const bt=document.getElementById('bt');
-  bt.innerHTML=OUV.map((n,i)=>'<div class="o"><label class="chk"><input type="checkbox" id="o'+i+'" value="'+esc(n)+'"> '+esc(n)+'</label><input class="ov" id="ov'+i+'" inputmode="decimal" placeholder="m³" aria-label="Volume '+esc(n)+' en m³" hidden></div>').join('');
+  const bt=document.getElementById('bt'),more=document.getElementById('more'),addo=document.getElementById('addo');
   const nb=x=>{const y=parseFloat(String(x).replace(',','.'));return isFinite(y)&&y>0?y:0};
-  const ouvSel=()=>OUV.map((n,i)=>({n,on:document.getElementById('o'+i).checked,v:document.getElementById('ov'+i).value.trim()})).filter(o=>o.on);
-  const ouvTot=()=>{const l=ouvSel(),t=l.reduce((a,o)=>a+nb(o.v),0);document.getElementById('btot').textContent=l.length?l.length+' ouvrage'+(l.length>1?'s':'')+' choisi'+(l.length>1?'s':'')+(t?' · volume total estimé : '+t.toLocaleString('fr-FR')+' m³':''):'';return t};
-  bt.addEventListener('change',e=>{const m=e.target.id.match(/^o(\d+)$/);if(m){const ov=document.getElementById('ov'+m[1]);ov.hidden=!e.target.checked;if(e.target.checked)ov.focus()}ouvTot()});
+  const addRow=()=>{const d=document.createElement('div');d.className='o';d.innerHTML='<select aria-label="Ouvrage"><option value="">Choisissez…</option>'+OUV.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select><input inputmode="decimal" placeholder="m³" aria-label="Volume en m³ (facultatif)"><button type="button" class="x" aria-label="Retirer cet ouvrage">×</button>';bt.appendChild(d);more.hidden=true;addo.hidden=true;return d};
+  const ouvSel=()=>[...bt.querySelectorAll('.o')].map(d=>({n:d.querySelector('select').value,v:d.querySelector('input').value.trim()})).filter(o=>o.n);
+  const ouvTot=()=>{const l=ouvSel(),t=l.reduce((a,o)=>a+nb(o.v),0);document.getElementById('btot').textContent=l.length>1||t?l.length+' ouvrage'+(l.length>1?'s':'')+(t?' · volume total estimé : '+t.toLocaleString('fr-FR')+' m³':''):'';return t};
+  const ouvReset=()=>{bt.innerHTML='';addRow();ouvTot()};
+  bt.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.value&&e.target.closest('.o')===bt.lastElementChild){more.hidden=false;addo.hidden=true}ouvTot()});
   bt.addEventListener('input',ouvTot);
+  bt.addEventListener('click',e=>{const x=e.target.closest('.x');if(!x)return;x.closest('.o').remove();if(!bt.children.length)addRow();if(more.hidden)addo.hidden=false;ouvTot()});
+  document.getElementById('moreY').addEventListener('click',()=>{addRow().querySelector('select').focus()});
+  document.getElementById('moreN').addEventListener('click',()=>{more.hidden=true;addo.hidden=false});
+  addo.addEventListener('click',()=>{addRow().querySelector('select').focus()});
+  ouvReset();
   let kind='beton';
   const TN={beton:'Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.',graviers:'Sables, graviers, concassés, déco, terre et recyclés, à la tonne.',blocs:'Blocs béton entiers ou demi-blocs, finition picot ou plate.'};
   const tab=k=>{kind=k;for(const x of['beton','graviers','blocs'])document.getElementById('t-'+x).setAttribute('aria-selected',x===k);document.getElementById('pb').hidden=k!=='beton';document.getElementById('pg').hidden=k!=='graviers';document.getElementById('pk').hidden=k!=='blocs';document.getElementById('tnote').textContent=TN[k]};
@@ -731,7 +743,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
     fetch(FORM_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
       body:JSON.stringify({access_key:FORM_KEY,from_name:'Site Béton Vaison',botcheck:'',subject:'Devis '+det[0].toLowerCase()+' : '+v('nom')+(v('ville')?' ('+v('ville')+')':''),...(v('mail')?{replyto:v('mail')}:{}),...Object.fromEntries([['Demande',det[0]+' · '+t],['Nom',v('nom')],['Téléphone',v('tel')],['Email',v('mail')],['Commune du chantier',v('ville')],['Date souhaitée',dfr],['Détail',det.slice(1).filter(Boolean).join('\n')],['Précisions',v('msg')]].filter(x=>x[1]))})})
-    .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(String(j.success)!=='true')throw 0;sent.hidden=false;sent.scrollIntoView({block:'nearest'});f.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea').forEach(i=>{if(i.id!=='cl'&&i.id!=='ch')i.value=''});bt.querySelectorAll('input[type=checkbox]').forEach(i=>{i.checked=false});bt.querySelectorAll('.ov').forEach(i=>{i.hidden=true});ouvTot()})
+    .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(String(j.success)!=='true')throw 0;sent.hidden=false;sent.scrollIntoView({block:'nearest'});f.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea').forEach(i=>{if(i.id!=='cl'&&i.id!=='ch')i.value=''});ouvReset()})
     .catch(fail).finally(()=>{clearTimeout(tm);btn.disabled=false;btn.textContent='Envoyer ma demande de devis'});
   });
   let dp=null;const ib=document.getElementById('inst');
