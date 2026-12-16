@@ -185,10 +185,15 @@ textarea{min-height:120px;resize:vertical}
 .calc .big{font-size:clamp(40px,7vw,56px);font-stretch:115%;font-weight:900;color:#4fd07f;line-height:1}
 .calc .big small{font-size:.45em;font-weight:800;margin-left:6px}
 .calc .csub{color:#cfe3d6;font-size:15px;min-height:1.5em}
+.calc .exact{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.15);color:#cfe3d6;font-size:15px}
+.calc .exact b{font-size:22px;font-weight:800;color:#fff;white-space:nowrap}
 .calc .cout .btn{width:100%}
 .calc .cout .btn[disabled]{opacity:.45;cursor:default}
 .calc .warn{font-size:14px;color:#cfe3d6;border-top:1px solid rgba(255,255,255,.15);padding-top:10px;margin:0}
 .calc .aide{font-size:15px;color:var(--mute);margin:0}
+.conseil{margin:14px 0 0;padding:12px 14px;border-left:5px solid var(--g);background:light-dark(#e6f5eb,#123221);border-radius:6px;font-size:16px}
+.conseil[hidden]{display:none}
+@media(max-width:560px){#cbt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .added{display:block;margin-top:8px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f5eb,#123221);border:1px solid var(--g);font-weight:700}
 .added[hidden]{display:none}
 .zhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
@@ -419,13 +424,14 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     <h2>Tout ce qu'on peut couler pour vous</h2>
     <p class="lead">Du petit chantier de particulier au gros ouvrage de pro, on a le béton qu'il faut. Dites-nous simplement ce que vous voulez réaliser, on s'occupe de la formule.</p>
     <ul class="uses">
-      <li>Fondations</li><li>Semelles</li><li>Dalles</li><li>Radiers</li><li>Chapes</li><li>Planchers</li><li>Murs et voiles</li><li>Poteaux et poutres</li><li>Piscines</li><li>Plages de piscine</li><li>Terrasses</li><li>Allées et cours</li><li>Béton désactivé</li><li>Béton imprimé</li><li>Garages et hangars</li><li>Sols industriels</li><li>Murs de soutènement</li><li>Bordures et caniveaux</li><li>Tranchées et réseaux</li><li>Béton de propreté</li><li>Mortiers</li><li>Graves ciment</li>
+      <li>Fondations</li><li>Semelles</li><li>Dalles</li><li>Radiers</li><li>Chapes</li><li>Planchers</li><li>Murs et voiles</li><li>Poteaux et poutres</li><li>Piscines</li><li>Plages de piscine</li><li>Terrasses</li><li>Allées et cours</li><li>Chemins d'accès</li><li>Béton désactivé</li><li>Béton imprimé</li><li>Garages et hangars</li><li>Sols industriels</li><li>Murs de soutènement</li><li>Bordures et caniveaux</li><li>Tranchées et réseaux</li><li>Béton de propreté</li><li>Mortiers</li><li>Graves ciment</li>
     </ul>
     <p class="note" style="font-size:16px">Votre projet n'est pas dans la liste ? Appelez-nous, on le fait aussi.</p>
     <h3 style="margin-top:34px">Options et produits</h3>
     <ul class="chips">
       <li>Fluidifiant S4</li><li>Autoplaçant S5</li><li>Fibres</li><li>Fibres structurelles</li><li>Hydrofuge</li><li>Retardateur de prise</li><li>Accélérateur de prise</li><li>Colorant</li><li>Produit de cure</li><li>Désactivant</li>
     </ul>
+    <p class="conseil"><b>Notre conseil :</b> pas de ferraille dans votre dalle, votre terrasse ou votre allée ? On préconise un béton avec <b>fibre BF50</b>.</p>
   </div>
 </section>
 
@@ -438,6 +444,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       <div class="in2">
         <div class="tabs" role="radiogroup" aria-label="Type d'ouvrage" id="cbt">
           <button type="button" role="radio" data-s="dalle" aria-selected="true">Dalle · terrasse</button>
+          <button type="button" role="radio" data-s="allee" aria-selected="false">Allée · chemin</button>
           <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
           <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
         </div>
@@ -447,9 +454,16 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
           <label><span id="cb3l">Épaisseur (cm)</span><input id="cb3" inputmode="decimal" placeholder="ex. 12"></label>
         </div>
         <p class="aide" id="cbh">Dalle de garage ou de maison : souvent 12 à 15 cm. Terrasse : 10 à 12 cm.</p>
+        <div id="cbfw"><b class="olab">Avec de la ferraille (treillis soudé) ?</b>
+          <div class="tabs" role="radiogroup" aria-label="Ferraillage" id="cbf" style="margin-top:6px">
+            <button type="button" role="radio" data-f="oui" aria-selected="false">Oui</button>
+            <button type="button" role="radio" data-f="non" aria-selected="false">Non</button>
+          </div>
+          <p class="conseil" id="cbft" hidden>Sans ferraille, on préconise un béton avec <b>fibre BF50</b>. On le note dans votre demande.</p></div>
       </div>
       <div class="cout" aria-live="polite">
-        <span class="csub" style="min-height:0">Volume à commander</span>
+        <div class="exact"><span>Volume exact de vos mesures</span><b id="cbx">–</b></div>
+        <span class="csub" style="min-height:0">Quantité conseillée à commander</span>
         <div class="big" id="cbv">–</div>
         <div class="csub" id="cbs">Remplissez les trois cotes.</div>
         <button type="button" class="btn" id="cbgo" disabled>Ajouter à ma demande de devis</button>
@@ -555,7 +569,8 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
         <p class="aide">Épaisseurs courantes : massif décoratif 5 cm · allée 8 à 10 cm · sous-couche ou chemin 15 à 20 cm.</p>
       </div>
       <div class="cout" aria-live="polite">
-        <span class="csub" style="min-height:0">Quantité à commander</span>
+        <div class="exact"><span>Calcul exact de vos mesures</span><b id="cgx">–</b></div>
+        <span class="csub" style="min-height:0">Quantité conseillée à commander</span>
         <div class="big" id="cgv">–</div>
         <div class="csub" id="cgs">Remplissez les trois cotes.</div>
         <button type="button" class="btn" id="cggo" disabled>Ajouter à ma demande de devis</button>
@@ -623,6 +638,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
           <p class="note" style="margin:4px 0 0">Vous ne connaissez pas le volume ? <a href="#calc-beton">Calculez-le ici</a></p>
           <span class="added" id="badd" hidden></span></div>
         <label class="chk"><input type="checkbox" id="bp"> Besoin d'une pompe</label>
+        <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="bf"> Pas de ferraille : béton avec fibre BF50 (conseillé)</label>
         <label class="chk"><input type="checkbox" id="be"> Je viens le chercher à la centrale</label>
       </div>
 
@@ -731,7 +747,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   document.getElementById('gl').innerHTML=G.map(([t,l])=>'<div class="grp"><h2>'+esc(t)+'</h2>'+(t.startsWith('Dépose')?'<ul class="rows">'+l.map(([n,u])=>'<li><b>'+esc(n)+'</b><span>'+esc(u)+'</span></li>').join('')+'</ul>':'<div class="cards">'+l.map(([n,u,i])=>'<div class="card"><div class="ph">'+(i?'<img src="img/'+esc(i)+'" alt="'+esc(n)+'" loading="lazy">':'Photo à venir')+'</div><div><b>'+esc(n)+'</b><span>'+esc(u)+'</span></div></div>').join('')+'</div>')+'</div>').join('');
 
   document.getElementById('gp').innerHTML=G.filter(g=>!g[0].startsWith('Dépose')).map(([t,l])=>'<optgroup label="'+esc(t)+'">'+l.map(([n])=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>').join('')+'<option>Plusieurs produits / autre</option>';
-  const OUV=['Fondations','Semelles','Dalle','Radier','Chape','Murs / voiles','Piscine','Terrasse / allée','Béton désactivé','Béton imprimé','Mortier','Grave ciment','Autre'];
+  const OUV=['Fondations','Semelles','Dalle','Radier','Chape','Murs / voiles','Piscine','Terrasse','Allée / chemin d\'accès','Béton désactivé','Béton imprimé','Mortier','Grave ciment','Autre'];
   const bt=document.getElementById('bt'),more=document.getElementById('more'),addo=document.getElementById('addo');
   const nb=x=>{const y=parseFloat(String(x).replace(',','.'));return isFinite(y)&&y>0?y:0};
   const addRow=()=>{const d=document.createElement('div');d.className='o';d.innerHTML='<select aria-label="Ouvrage"><option value="">Choisissez…</option>'+OUV.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select><input inputmode="decimal" placeholder="m³" aria-label="Volume en m³ (facultatif)"><button type="button" class="x" aria-label="Retirer cet ouvrage">×</button>';bt.appendChild(d);more.hidden=true;addo.hidden=true;return d};
@@ -889,25 +905,32 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
 
     /* Béton */
     const SB={dalle:{n:'Dalle',l:['Longueur (m)','Largeur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 6','ex. 4','ex. 12'],h:'Dalle de garage ou de maison : souvent 12 à 15 cm. Terrasse : 10 à 12 cm.'},
+      allee:{n:'Allée / chemin d\'accès',l:['Longueur (m)','Largeur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 20','ex. 3','ex. 12'],h:'Allée ou chemin d\u2019accès carrossable : souvent 12 à 15 cm. Allée piétonne : 8 à 10 cm.'},
       fond:{n:'Fondations',l:['Longueur totale (m)','Largeur (cm)','Profondeur (cm)'],u:[1,.01,.01],p:['ex. 40','ex. 50','ex. 60'],h:'Semelle qui fait le tour de la maison : additionnez la longueur de tous les côtés.'},
       mur:{n:'Murs / voiles',l:['Longueur (m)','Hauteur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 8','ex. 2,5','ex. 20'],h:'Mur banché courant : 15 à 20 cm d’épaisseur.'}};
-    let sb='dalle',vb=0,txtb='';
+    let sb='dalle',vb=0,txtb='',fer='';
+    const ferOk=()=>sb==='dalle'||sb==='allee';
+    const ferUI=()=>{$('cbfw').hidden=!ferOk();$('cbf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.f===fer));$('cbft').hidden=!(ferOk()&&fer==='non')};
+    $('cbf').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;fer=b.dataset.f;ferUI()});
+    ferUI();
     const cb=()=>{const o=SB[sb],x=[1,2,3].map(i=>nb($('cb'+i).value));
-      if(x.every(Boolean)){const v=x[0]*o.u[0]*x[1]*o.u[1]*x[2]*o.u[2];vb=Math.max(.5,up(v*1.05,.5));
+      if(x.every(Boolean)){const v=x[0]*o.u[0]*x[1]*o.u[1]*x[2]*o.u[2];vb=Math.max(.5,up(v,.5));
+        $('cbx').textContent=fr(v,2)+' m³';
         $('cbv').innerHTML=fr(vb,1)+'<small>m³</small>';
-        $('cbs').textContent='Volume exact '+fr(v,2)+' m³, plus 5 % de marge, arrondi au demi-m³.';
-        txtb=o.n+' : '+x.map((y,i)=>fr(y,2)+' '+(o.u[i]===1?'m':'cm')).join(' × ')+' ≈ '+fr(vb,1)+' m³';
+        $('cbs').textContent='Arrondi au demi-m³ supérieur.';
+        txtb=o.n+' : '+x.map((y,i)=>fr(y,2)+' '+(o.u[i]===1?'m':'cm')).join(' × ')+' = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³';
         $('cbgo').disabled=false}
-      else{vb=0;$('cbv').textContent='–';$('cbs').textContent='Remplissez les trois cotes.';$('cbgo').disabled=true}};
+      else{vb=0;$('cbv').textContent='–';$('cbx').textContent='–';$('cbs').textContent='Remplissez les trois cotes.';$('cbgo').disabled=true}};
     $('cbt').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;sb=b.dataset.s;
       $('cbt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
-      const o=SB[sb];[1,2,3].forEach(i=>{$('cb'+i+'l').textContent=o.l[i-1];$('cb'+i).placeholder=o.p[i-1]});$('cbh').textContent=o.h;cb()});
+      const o=SB[sb];[1,2,3].forEach(i=>{$('cb'+i+'l').textContent=o.l[i-1];$('cb'+i).placeholder=o.p[i-1]});$('cbh').textContent=o.h;ferUI();cb()});
     [1,2,3].forEach(i=>$('cb'+i).addEventListener('input',cb));
     $('cbgo').addEventListener('click',()=>{if(!vb)return;tab('beton');
       let row=[...bt.querySelectorAll('.o')].find(d=>!d.querySelector('select').value)||addRow();
       row.querySelector('select').value=SB[sb].n;row.querySelector('input').value=fr(vb,1);
       row.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));
-      addMsg('Calcul : '+txtb);flash($('badd'),'✓ '+SB[sb].n+' : '+fr(vb,1)+' m³ ajouté à votre demande.');toForm()});
+      const bf=ferOk()&&fer==='non';if(bf)$('bf').checked=true;
+      addMsg('Calcul : '+txtb+(ferOk()&&fer?(bf?' · sans ferraille (fibre BF50)':' · avec ferraille'):''));flash($('badd'),'✓ '+SB[sb].n+' : '+fr(vb,1)+' m³ ajouté à votre demande.');toForm()});
 
     /* Sables et graviers : poids moyen d'un m³ en tonnes */
     const DG={'Sables':1.6,'Graviers roulés':1.65,'Concassés de carrière':1.55,'Graviers décoratifs':1.5,'Terre et recyclés':1.7};
@@ -916,12 +939,13 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     $('cgp').innerHTML=[...new Set(PG.map(x=>x[0]))].map(t=>'<optgroup label="'+esc(t)+'">'+PG.filter(x=>x[0]===t).map(x=>'<option>'+esc(x[1])+'</option>').join('')+'</optgroup>').join('');
     let tg=0,txtg='';
     const cg=()=>{const x=[1,2,3].map(i=>nb($('cg'+i).value)),pr=PG.find(p=>p[1]===$('cgp').value);
-      if(x.every(Boolean)&&pr){const v=x[0]*x[1]*x[2]/100;tg=Math.max(.5,up(v*pr[2],.5));
+      if(x.every(Boolean)&&pr){const v=x[0]*x[1]*x[2]/100,te=v*pr[2];tg=Math.max(.5,up(te,.5));
+        $('cgx').textContent=fr(v,2)+' m³ ≈ '+fr(te,2)+' t';
         $('cgv').innerHTML=fr(tg,1)+'<small>tonne'+(tg>1?'s':'')+'</small>';
-        $('cgs').textContent='Soit environ '+fr(v,2)+' m³'+(tg<=5?', ou '+Math.ceil(tg)+' big bag'+(Math.ceil(tg)>1?'s':'')+' d’1 tonne':'')+'.';
-        txtg=pr[1]+' : '+fr(x[0],2)+' m × '+fr(x[1],2)+' m × '+fr(x[2],1)+' cm ≈ '+fr(tg,1)+' t';
+        $('cgs').textContent='Arrondi à la demi-tonne supérieure'+(tg<=5?', soit '+Math.ceil(tg)+' big bag'+(Math.ceil(tg)>1?'s':'')+' d’1 tonne':'')+'.';
+        txtg=pr[1]+' : '+fr(x[0],2)+' m × '+fr(x[1],2)+' m × '+fr(x[2],1)+' cm = '+fr(v,2)+' m³ ≈ '+fr(te,2)+' t, conseillé '+fr(tg,1)+' t';
         $('cggo').disabled=false}
-      else{tg=0;$('cgv').textContent='–';$('cgs').textContent='Remplissez les trois cotes.';$('cggo').disabled=true}};
+      else{tg=0;$('cgv').textContent='–';$('cgx').textContent='–';$('cgs').textContent='Remplissez les trois cotes.';$('cggo').disabled=true}};
     [1,2,3].forEach(i=>$('cg'+i).addEventListener('input',cg));$('cgp').addEventListener('change',cg);
     $('cggo').addEventListener('click',()=>{if(!tg)return;tab('graviers');const gp=$('gp'),gt=$('gt'),n=$('cgp').value;
       if(gt.value.trim()&&gp.value!==n){gp.value='Plusieurs produits / autre';gt.value=fr(nb(gt.value)+tg,1)}
@@ -938,7 +962,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     const t=f.querySelector('input[name=type]:checked').value,dfr=v('date')?v('date').split('-').reverse().join('/'):'';
     const c=id=>document.getElementById(id).checked;
     const kg=W===80?['160 × 80 × 80','80 × 80 × 80']:['180 × 60 × 60','90 × 60 × 60'];
-    const det=kind==='blocs'?['BLOCS BÉTON',v('cl')&&'Mur : '+v('cl')+' m de long × '+v('ch')+' m de haut, largeur '+W+' cm',calc.f[0]&&'Blocs '+kg[0]+' à picot : '+calc.f[0],calc.f[1]&&'Blocs '+kg[0]+' plats : '+calc.f[1],calc.h2[0]&&'Demi-blocs '+kg[1]+' à picot : '+calc.h2[0],calc.h2[1]&&'Demi-blocs '+kg[1]+' plats : '+calc.h2[1],c('kl')?'Je souhaite être livré':'Enlèvement au dépôt']:kind==='beton'?['BÉTON',...(ouvSel().length?ouvSel().map(o=>'• '+o.n+(nb(o.v)?' : '+o.v.replace('.',',')+' m³':'')):['Ouvrage : non précisé']),ouvTot()&&'Volume total estimé : '+ouvTot().toLocaleString('fr-FR')+' m³','Pompe : '+(c('bp')?'oui':'non'),c('be')?'Enlèvement à la centrale':'Livraison sur chantier']:['SABLES & GRAVIERS','Produit : '+v('gp'),v('gt')&&'Tonnage estimé : '+v('gt')+' t',c('gbb')&&'Conditionnement : big bag (1 tonne max par big bag)',c('gl2')?'Je souhaite être livré':'Enlèvement au dépôt'];
+    const det=kind==='blocs'?['BLOCS BÉTON',v('cl')&&'Mur : '+v('cl')+' m de long × '+v('ch')+' m de haut, largeur '+W+' cm',calc.f[0]&&'Blocs '+kg[0]+' à picot : '+calc.f[0],calc.f[1]&&'Blocs '+kg[0]+' plats : '+calc.f[1],calc.h2[0]&&'Demi-blocs '+kg[1]+' à picot : '+calc.h2[0],calc.h2[1]&&'Demi-blocs '+kg[1]+' plats : '+calc.h2[1],c('kl')?'Je souhaite être livré':'Enlèvement au dépôt']:kind==='beton'?['BÉTON',...(ouvSel().length?ouvSel().map(o=>'• '+o.n+(nb(o.v)?' : '+o.v.replace('.',',')+' m³':'')):['Ouvrage : non précisé']),ouvTot()&&'Volume total estimé : '+ouvTot().toLocaleString('fr-FR')+' m³',c('bf')&&'Sans ferraille : fibre BF50','Pompe : '+(c('bp')?'oui':'non'),c('be')?'Enlèvement à la centrale':'Livraison sur chantier']:['SABLES & GRAVIERS','Produit : '+v('gp'),v('gt')&&'Tonnage estimé : '+v('gt')+' t',c('gbb')&&'Conditionnement : big bag (1 tonne max par big bag)',c('gl2')?'Je souhaite être livré':'Enlèvement au dépôt'];
     recap.textContent=['Demande de devis ('+t+')',...det,'Nom : '+v('nom'),'Tél : '+v('tel'),v('mail')&&'Email : '+v('mail'),v('ville')&&'Commune : '+v('ville'),v('date')&&'Date souhaitée : '+dfr,v('msg')&&'Précisions : '+v('msg')].filter(Boolean).join('\n');
     if(document.getElementById('hp').value)return;
     const body=recap.textContent,btn=document.getElementById('send'),sent=document.getElementById('sent');
