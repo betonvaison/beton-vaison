@@ -174,7 +174,29 @@ textarea{min-height:120px;resize:vertical}
 .pimg img{object-position:100% 100%}
 .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.go .btn{min-height:44px;font-size:15px;padding:0 16px}
 .btn.ghost{background:transparent;color:var(--g);box-shadow:inset 0 0 0 2px var(--g)}.btn.ghost:hover{background:light-dark(#e6f5eb,#123221)}
-.radar{width:100%;max-width:380px;margin:0 auto;display:block;font-family:Archivo,sans-serif}
+.zhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+.zhead>div{max-width:720px}
+.carte{position:relative;margin-top:26px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#1b2a22;height:clamp(380px,58vw,600px);isolation:isolate}
+#zmap{position:absolute;inset:0;font:15px/1.4 system-ui,sans-serif}
+.carte .hint{position:absolute;z-index:1001;left:50%;bottom:42px;transform:translateX(-50%);background:rgba(13,38,24,.88);color:#fff;border:0;border-radius:30px;padding:10px 18px;font:700 15px system-ui,sans-serif;min-height:44px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.carte .hint[hidden]{display:none}
+.carte .nojs{position:absolute;inset:0;display:grid;place-items:center;color:#cfe3d6;padding:20px;text-align:center}
+.villes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.villes button{font:600 15px system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:30px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.villes button:hover,.villes button:focus-visible{border-color:var(--g);color:var(--g)}
+.villes button b{font-weight:800;color:var(--g);margin-left:4px}
+@media(max-width:600px){.villes{gap:6px}.villes button{font-size:14px;min-height:40px;padding:0 11px}}
+.zleg{font-size:15px;color:var(--mute);margin-top:12px}
+.leaflet-container a.leaflet-popup-close-button{width:32px;height:32px;font-size:22px}
+.leaflet-popup-content{font:15px/1.45 system-ui,sans-serif;margin:12px 16px}
+.leaflet-popup-content b{font-size:16px}
+.vlab{background:none;border:0;box-shadow:none;color:#fff;font:800 13px system-ui,sans-serif;text-shadow:0 0 3px #000,0 0 6px #000;padding:0}
+.vlab:before{display:none}
+.bvpin{width:22px;height:22px;border-radius:50%;background:#1c9a46;border:4px solid #fff;box-shadow:0 0 0 3px rgba(28,154,70,.45),0 2px 8px rgba(0,0,0,.5)}
+.carte .leaflet-control-attribution{font-size:11px;line-height:1.5}
+@media(max-width:600px){.carte .leaflet-control-scale{display:none}}
+.leaflet-control-layers{font:600 15px system-ui,sans-serif}
+.leaflet-control-layers label{min-height:36px;display:flex;align-items:center}
 .devise{font-family:Kodchasan,sans-serif;font-weight:600;color:#4fd07f}
 .uses{list-style:none;margin:22px 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 @media(max-width:900px){.uses{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -342,24 +364,22 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
 </section>
 
 <section class="band alt" id="zone">
-  <div class="in two" style="align-items:center">
-    <div>
-      <span class="tag">Zone de livraison</span>
-      <h2>Dans un rayon de 40 km autour de Vaison-la-Romaine</h2>
-      <p class="lead">Béton, sables et graviers livrés sur vos chantiers du Vaucluse et de la Drôme provençale.</p>
-      <p>Un chantier plus loin ou un peu exceptionnel ? Contactez-nous : on trouve toujours une solution avec Béton Vaison.</p>
+  <div class="in">
+    <div class="zhead">
+      <div>
+        <span class="tag">Zone de livraison</span>
+        <h2>Dans un rayon de 40 km autour de Vaison-la-Romaine</h2>
+        <p class="lead">Béton, sables et graviers livrés sur vos chantiers du Vaucluse et de la Drôme provençale.</p>
+        <p>Un chantier plus loin ou un peu exceptionnel ? Contactez-nous : on trouve toujours une solution avec Béton Vaison.</p>
+      </div>
       <a class="btn" href="#contact">Nous contacter</a>
     </div>
-    <svg class="radar" viewBox="0 0 300 300" role="img" aria-label="Rayon de 40 km autour de Vaison-la-Romaine">
-      <circle cx="150" cy="150" r="140" fill="var(--g)" opacity=".10"/>
-      <circle cx="150" cy="150" r="140" fill="none" stroke="var(--g)" stroke-width="3"/>
-      <circle cx="150" cy="150" r="93" fill="none" stroke="var(--g)" stroke-width="1.5" stroke-dasharray="4 6" opacity=".6"/>
-      <circle cx="150" cy="150" r="47" fill="none" stroke="var(--g)" stroke-width="1.5" stroke-dasharray="4 6" opacity=".6"/>
-      <line x1="150" y1="150" x2="290" y2="150" stroke="var(--g)" stroke-width="2"/>
-      <text x="222" y="142" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink)">40 km</text>
-      <circle cx="150" cy="150" r="9" fill="var(--g)" stroke="#fff" stroke-width="3"/>
-      <text x="150" y="182" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">Vaison-la-Romaine</text>
-    </svg>
+    <div class="carte">
+      <div id="zmap" role="region" aria-label="Carte satellite de la zone de livraison, 40 km autour de Vaison-la-Romaine"><noscript><p class="nojs">La carte nécessite JavaScript. Nous livrons dans un rayon de 40 km autour de Vaison-la-Romaine.</p></noscript></div>
+      <button type="button" class="hint" id="zhint" hidden>Touchez pour explorer la carte</button>
+    </div>
+    <p class="zleg">Touchez ou cliquez sur la carte à l'endroit de votre chantier : on vous indique sa distance de la centrale.</p>
+    <ul class="villes" id="villes" aria-label="Communes desservies"></ul>
   </div>
 </section>
 </div>
@@ -718,10 +738,69 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     document.querySelectorAll('[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n===v));
     if((v==='beton'||v==='graviers')&&h!=='devis')tab(v);
     cur=v;
+    if(v==='accueil'&&window.zm)setTimeout(()=>zm.invalidateSize(),0);
     if(V.includes(h)&&h!=='accueil')window.scrollTo(0,0);
     else if(h){const el=document.getElementById(h);if(el)el.scrollIntoView()}
   };
   window.addEventListener('hashchange',show);show();
+
+  /* Carte de la zone de livraison (Leaflet, chargée quand la section approche) */
+  (()=>{
+    const box=document.getElementById('zmap');if(!box)return;
+    const C=[44.2411,5.0744],R=40,ul=document.getElementById('villes'),hint=document.getElementById('zhint');
+    const T=[['Malaucène',44.1736,5.1325],['Gigondas',44.1636,5.0047],['Visan',44.3136,4.9497],['Beaumes-de-Venise',44.1225,5.0306],['Nyons',44.3606,5.1406],['Sainte-Cécile-les-Vignes',44.2486,4.8878],['Bédoin',44.1244,5.1797],['Buis-les-Baronnies',44.2747,5.2714],['Valréas',44.3842,4.9906],['Carpentras',44.0556,5.0481],['Grignan',44.4197,4.9083],['Orange',44.1381,4.8075],['Bollène',44.2811,4.7486],['Avignon',43.9493,4.8055]];
+    const km=(a,b)=>{const r=Math.PI/180,x=Math.sin((b[0]-a[0])*r/2),y=Math.sin((b[1]-a[1])*r/2);return 12742*Math.asin(Math.sqrt(x*x+Math.cos(a[0]*r)*Math.cos(b[0]*r)*y*y))};
+    const fmt=d=>d<10?d.toFixed(1).replace('.',','):Math.round(d);
+    const load=()=>new Promise((ok,ko)=>{
+      const l=document.createElement('link');l.rel='stylesheet';l.href='vendor/leaflet/leaflet.css';document.head.appendChild(l);
+      const sc=document.createElement('script');sc.src='vendor/leaflet/leaflet.js';sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc);
+    });
+    const init=()=>{
+      const touch=matchMedia('(pointer:coarse)').matches;
+      const m=L.map(box,{center:C,zoom:9,minZoom:7,maxZoom:18,scrollWheelZoom:false,dragging:!touch,tap:false,zoomSnap:.5});
+      window.zm=m;
+      const att='© <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics';
+      const sat=L.layerGroup([
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,maxNativeZoom:18,attribution:att}),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,opacity:.55}),
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:18})
+      ]).addTo(m);
+      const plan=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+      L.control.layers({'Satellite':sat,'Plan':plan},null,{position:'topright'}).addTo(m);
+      L.control.scale({imperial:false}).addTo(m);
+      m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+      const ne=r=>[C[0]+r*Math.SQRT1_2/111.2,C[1]+r*Math.SQRT1_2/(111.2*Math.cos(C[0]*Math.PI/180))];
+      const zone=L.circle(C,{radius:R*1000,color:'#4fd07f',weight:3,fillColor:'#1c9a46',fillOpacity:.12,interactive:false}).addTo(m);
+      [10,20,30].forEach(r=>{L.circle(C,{radius:r*1000,color:'#fff',weight:1.2,opacity:.55,dashArray:'4 8',fill:false,interactive:false}).addTo(m);
+        L.marker(ne(r),{icon:L.divIcon({className:'vlab',html:r+' km',iconSize:[50,16],iconAnchor:[0,16]}),interactive:false,keyboard:false}).addTo(m)});
+      L.marker(ne(R),{icon:L.divIcon({className:'vlab',html:'<span style="font-size:15px;color:#4fd07f">40 km</span>',iconSize:[60,18],iconAnchor:[0,18]}),interactive:false,keyboard:false}).addTo(m);
+      const pin=L.marker(C,{icon:L.divIcon({className:'',html:'<div class="bvpin"></div>',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]}),title:'Béton Vaison Matériaux',zIndexOffset:1000}).addTo(m)
+        .bindPopup('<b>Béton Vaison Matériaux</b><br>905 quai Maréchal Foch<br>84110 Vaison-la-Romaine<br><a href="https://www.google.com/maps/dir/?api=1&destination='+C.join(',')+'" target="_blank" rel="noopener">Itinéraire</a> · <a href="tel:+33490361416">04 90 36 14 16</a>');
+      m.fitBounds(zone.getBounds(),{padding:[10,10]});
+      let tmp=null;
+      const here=(ll,nom)=>{const d=km(C,[ll.lat,ll.lng]),inz=d<=R;
+        if(tmp)m.removeLayer(tmp);
+        tmp=L.layerGroup([L.polyline([C,ll],{color:'#fff',weight:2,dashArray:'6 6',interactive:false}),
+          L.circleMarker(ll,{radius:8,color:'#fff',weight:3,fillColor:inz?'#1c9a46':'#d97706',fillOpacity:1})]).addTo(m);
+        L.popup({offset:[0,-6],maxWidth:box.clientWidth<500?220:280,autoPanPaddingTopLeft:[8,84],autoPanPaddingBottomRight:[8,40]}).setLatLng(ll).setContent((nom?'<b>'+nom+'</b><br>':'<b>Votre chantier</b><br>')+'À environ <b>'+fmt(d)+' km</b> de la centrale (à vol d\'oiseau).<br>'+(inz?'<span style="color:#1c9a46;font-weight:700">✓ Dans notre zone de livraison</span>':'<span style="color:#b45309;font-weight:700">Hors zone habituelle : appelez-nous, on trouve une solution.</span>')+'<br><a href="#contact">Demander un devis</a>').openOn(m);
+      };
+      m.on('click',e=>here(e.latlng));
+      T.forEach(([n,a,o])=>{const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.innerHTML=n+' <b>'+fmt(km(C,[a,o]))+' km</b>';
+        b.addEventListener('click',()=>{const ll=L.latLng(a,o);m.flyTo(ll,12,{duration:.8});m.once('moveend',()=>here(ll,n));box.scrollIntoView({block:'center',behavior:'smooth'})});
+        li.appendChild(b);ul.appendChild(li)});
+      box.addEventListener('focus',()=>m.scrollWheelZoom.enable());
+      m.on('click',()=>m.scrollWheelZoom.enable());
+      box.addEventListener('mouseleave',()=>m.scrollWheelZoom.disable());
+      if(touch){hint.hidden=false;
+        const on=()=>{m.dragging.enable();hint.hidden=true};
+        hint.addEventListener('click',on);
+        new IntersectionObserver(es=>{if(!es[0].isIntersecting&&m.dragging.enabled()){m.dragging.disable();hint.hidden=false}}).observe(box);
+      }
+    };
+    let started=false;
+    const go=()=>{if(started)return;started=true;load().then(init).catch(()=>{box.innerHTML='<p class="nojs">Carte indisponible pour le moment. Nous livrons dans un rayon de 40 km autour de Vaison-la-Romaine.</p>'})};
+    if('IntersectionObserver' in window)new IntersectionObserver((es,o)=>{if(es.some(e=>e.isIntersecting)){o.disconnect();go()}},{rootMargin:'600px'}).observe(box);else go();
+  })();
 
   const FORM_URL='https://api.web3forms.com/submit',FORM_KEY='d1b9f4aa-9f48-45da-b3e6-05f1d9422ac4';
   const f=document.getElementById('devis'),ok=document.getElementById('ok'),recap=document.getElementById('recap');
