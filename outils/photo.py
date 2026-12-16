@@ -5,7 +5,7 @@ Usage : python3 outils/photo.py PHOTO_SOURCE img/nom-de-la-photo.jpg
 
 - remet la photo à l'endroit (orientation du téléphone)
 - redimensionne : 1600 px maximum sur le grand côté (belle sur grand écran, légère)
-- ajoute le logo en bas à droite, avec une ombre douce pour qu'il se lise sur tout fond
+- ajoute le logo (outils/logo-photo.png) en bas à droite, avec une ombre douce pour qu'il se lise sur tout fond
 - enregistre en JPEG qualité 86, progressif
 - supprime les métadonnées (position GPS du téléphone, date, appareil…)
 """
@@ -13,11 +13,13 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageOps, ImageFilter
 
-LOGO = Path(__file__).resolve().parent.parent / "img" / "logo.png"
+LOGO = Path(__file__).resolve().parent / "logo-photo.png"  # logo avec le B noir, fourni par le client
 MAXI = 1600
 
 
 def prepare(src, dst):
+    if not LOGO.exists():
+        sys.exit("Logo manquant : déposer le logo (B noir) dans outils/logo-photo.png")
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
     im.thumbnail((MAXI, MAXI), Image.LANCZOS)
     w, h = im.size
