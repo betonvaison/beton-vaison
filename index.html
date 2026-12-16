@@ -194,8 +194,14 @@ textarea{min-height:120px;resize:vertical}
 .conseil{margin:14px 0 0;padding:12px 14px;border-left:5px solid var(--g);background:light-dark(#e6f5eb,#123221);border-radius:6px;font-size:16px}
 .conseil[hidden]{display:none}
 #cb3w[hidden],#cbmw[hidden],#cbpw[hidden],#cbplw[hidden],#cbmatw[hidden]{display:none}
-@media(max-width:560px){#cbt button:last-child:nth-child(odd){grid-column:1/-1}}
-@media(max-width:560px){#cbt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:-6px}
+@media(max-width:600px){.types{grid-template-columns:repeat(6,minmax(0,1fr))}.types button{grid-column:span 2}.types button:nth-child(4){grid-column:2/span 2}}
+.types button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:88px;padding:10px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:700 14.5px/1.2 system-ui,-apple-system,sans-serif;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.types button:hover{border-color:var(--g)}
+.types svg{width:42px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;color:var(--mute)}
+.types button[aria-selected=true]{border-color:var(--g);box-shadow:inset 0 0 0 1px var(--g);background:light-dark(#eaf6ef,#123221)}
+.types button[aria-selected=true] svg{color:var(--g)}
+.types small{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin-top:1px}
 .cpan[hidden]{display:none}
 .cpan{padding-top:clamp(24px,3vw,36px)}
 .calcgo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:16px;border-radius:10px;background:var(--deep);color:#fff;text-decoration:none;border:2px solid var(--g)}
@@ -571,12 +577,13 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     <p class="lead">Choisissez ce que vous coulez, entrez vos cotes : on vous donne le volume approximatif à commander.</p>
     <div class="calc">
       <div class="in2">
-        <div class="tabs" role="radiogroup" aria-label="Type d'ouvrage" id="cbt">
-          <button type="button" role="radio" data-s="dalle" aria-selected="true">Dalle · radier</button>
-          <button type="button" role="radio" data-s="allee" aria-selected="false">Allée · chemin</button>
-          <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
-          <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
-          <button type="button" role="radio" data-s="plancher" aria-selected="false">Plancher</button>
+        <b class="olab" style="font-size:16px">Que voulez-vous couler ?</b>
+        <div class="types" role="radiogroup" aria-label="Type d'ouvrage" id="cbt">
+          <button type="button" role="radio" data-s="dalle" aria-selected="true"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M3 17 13 8h24L27 17Z"/><path d="M3 17v4h24v-4M27 21l10-9V8"/></svg><span>Dalle<small>ou radier</small></span></button>
+          <button type="button" role="radio" data-s="allee" aria-selected="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M15 3 5 25M25 3l10 22"/><path d="M20 6v3M20 13v3M20 20v4"/></svg><span>Allée<small>ou chemin</small></span></button>
+          <button type="button" role="radio" data-s="fond" aria-selected="false"><svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 8h10v15h16V8h10"/><rect x="12" y="15" width="16" height="8" fill="currentColor" opacity=".3" stroke="none"/><path d="M12 15h16"/></svg><span>Fondation</span></button>
+          <button type="button" role="radio" data-s="mur" aria-selected="false"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="5" y="4" width="30" height="20"/><path d="M5 10.7h30M5 17.3h30M15 4v6.7M25 4v6.7M10 10.7v6.6M20 10.7v6.6M30 10.7v6.6M15 17.3V24M25 17.3V24"/></svg><span>Mur</span></button>
+          <button type="button" role="radio" data-s="plancher" aria-selected="false"><svg viewBox="0 0 40 28" aria-hidden="true"><rect x="3" y="6" width="34" height="5"/><path d="M8 11v12M20 11v12M32 11v12"/><path d="M8 20q6-7 12 0M20 20q6-7 12 0"/></svg><span>Plancher</span></button>
         </div>
         <div id="cbpw" hidden><b class="olab">Votre plancher a-t-il des hourdis ?</b>
           <div class="tabs" role="radiogroup" aria-label="Hourdis" id="cbho" style="margin-top:6px">
