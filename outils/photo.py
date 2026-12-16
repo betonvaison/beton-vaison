@@ -5,13 +5,14 @@ Usage : python3 outils/photo.py PHOTO_SOURCE img/nom-de-la-photo.jpg
 
 - remet la photo à l'endroit (orientation du téléphone)
 - redimensionne : 1600 px maximum sur le grand côté (belle sur grand écran, légère)
-- ajoute le logo (outils/logo-photo.png) en bas à droite, avec une ombre douce pour qu'il se lise sur tout fond
+- ajoute le logo HD (outils/logo-photo.png) en bas à droite, sur une petite plaque blanche
+  aux coins arrondis avec ombre douce : lisible sur tout fond
 - enregistre en JPEG qualité 86, progressif
 - supprime les métadonnées (position GPS du téléphone, date, appareil…)
 """
 import sys
 from pathlib import Path
-from PIL import Image, ImageOps, ImageFilter
+from PIL import Image, ImageOps, ImageFilter, ImageDraw
 
 LOGO = Path(__file__).resolve().parent / "logo-photo.png"  # logo avec le B noir, fourni par le client
 MAXI = 1600
@@ -24,21 +25,24 @@ def prepare(src, dst):
     im.thumbnail((MAXI, MAXI), Image.LANCZOS)
     w, h = im.size
     logo = Image.open(LOGO).convert("RGBA")
-    lw = round(min(w, h) * 0.19)                     # ~14 % de la largeur en portrait, comme les photos actuelles
+    lw = round(min(w, h) * 0.17)                     # largeur du logo
     logo = logo.resize((lw, round(logo.height * lw / logo.width)), Image.LANCZOS)
-    m = round(min(w, h) * 0.035)                     # marge au bord
-    x, y = w - logo.width - m, h - logo.height - m
-    # ombre douce sous le logo
-    a = logo.split()[3].point(lambda v: v * 0.55)
-    ombre = Image.new("RGBA", logo.size, (0, 0, 0, 0))
-    ombre.putalpha(a)
-    pad = max(4, lw // 25)
-    big = Image.new("RGBA", (logo.width + 4 * pad, logo.height + 4 * pad), (0, 0, 0, 0))
-    big.paste(ombre, (2 * pad, 2 * pad))
-    big = big.filter(ImageFilter.GaussianBlur(pad))
+    pad = round(lw * 0.11)                           # marge blanche autour du logo
+    cw, ch = logo.width + 2 * pad, logo.height + 2 * pad
+    m = round(min(w, h) * 0.03)                      # distance au bord de la photo
+    x, y = w - cw - m, h - ch - m
+    r = round(lw * 0.08)                             # coins arrondis
+    # ombre douce de la plaque
+    sh = Image.new("RGBA", (cw + 8 * r, ch + 8 * r), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((4 * r, 4 * r + r // 2, 4 * r + cw, 4 * r + ch + r // 2), r, fill=(0, 0, 0, 90))
+    sh = sh.filter(ImageFilter.GaussianBlur(r * 1.2))
     base = im.convert("RGBA")
-    base.alpha_composite(big, (x - 2 * pad + pad // 3, y - 2 * pad + pad // 2))
-    base.alpha_composite(logo, (x, y))
+    base.alpha_composite(sh, (x - 4 * r, y - 4 * r))
+    # plaque blanche légèrement transparente + logo
+    card = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, cw - 1, ch - 1), r, fill=(255, 255, 255, 235))
+    card.alpha_composite(logo, (pad, pad))
+    base.alpha_composite(card, (x, y))
     base.convert("RGB").save(dst, "JPEG", quality=86, optimize=True, progressive=True)
     print(f"{dst} : {w}×{h}, {Path(dst).stat().st_size // 1024} Ko")
 

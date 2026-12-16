@@ -16,9 +16,9 @@ Chaque photo ajoutée au site passe par le script, sans exception :
 
     python3 outils/photo.py PHOTO_SOURCE img/nom-explicite.jpg
 
-Le script : remet à l'endroit, 1600 px max, ajoute **le logo avec le B noir** (`outils/logo-photo.png`)
-en bas à droite avec une ombre douce, JPEG qualité 86, supprime les métadonnées (GPS…).
-Ne jamais utiliser `img/logo.png` sur les photos (le B blanc ne se voit pas assez).
+Le script : remet à l'endroit, 1600 px max, ajoute **le logo HD au B gris foncé** (`outils/logo-photo.png`, tiré de LOGO_BV_HD.pdf)
+en bas à droite sur une petite plaque blanche aux coins arrondis, JPEG qualité 86, supprime les métadonnées (GPS…).
+Ne jamais utiliser `img/logo.png` sur les photos (le B blanc ne se voit pas assez : refusé par le client).
 Les photos déjà en ligne portent déjà le logo : ne pas les retraiter.
 Toujours regarder le résultat avant de publier, puis ajouter la photo dans « Nos réalisations »
 (`#gal` : 5 visibles, les autres avec `hidden data-plus`) avec un `alt` descriptif.
