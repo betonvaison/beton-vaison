@@ -830,10 +830,13 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     const DX=W*sc*K*ca,DY=-W*sc*K*sa,bh=Hf*sc,ww=n*U*sc,wh=rows*bh;
     const ox=lm+((cw-lm-pad)-(ww+DX))/2,oy=pad-DY;
     const F=v=>v.toFixed(1),poly=(pts,fill,st)=>'<polygon points="'+pts.map(q=>F(q[0])+','+F(q[1])).join(' ')+'" fill="'+fill+'" stroke="'+(st||'#5c5f61')+'" stroke-width=".9" stroke-linejoin="round"/>';
-    const studsAt=(x,y,w,np,dx,dy,h)=>{let o='';const s=Math.min(w/np*0.5,h*0.45),hs=Math.max(2,h*0.14),hx=s/2*K*ca,hy=-s/2*K*sa;
+    const studsAt=(x,y,w,np,dx,dy,h)=>{let o='';const s=Math.min(w/np*0.5,h*0.45),hs=Math.max(2,h*0.13),t=Math.min(hs,s*0.3);
+      /* picot en tronc de pyramide : flancs biseautés à 45°, petit plat au-dessus */
       for(const jd of[0.75,0.25])for(let k=0;k<np;k++){const cx=x+(k+0.5)*w/np+dx*jd,cy=y+dy*jd;
-        const fl=[cx-s/2-hx,cy-hy],fr=[cx+s/2-hx,cy-hy],br=[cx+s/2+hx,cy+hy],bl=[cx-s/2+hx,cy+hy];const up=q=>[q[0],q[1]-hs];
-        o+=poly([fl,fr,up(fr),up(fl)],'#9c9fa1')+poly([fr,br,up(br),up(fr)],'#7f8284')+poly([up(fl),up(fr),up(br),up(bl)],'#d9dbdc')}
+        const P=(u,v,z)=>[cx+u+v*K*ca,cy-v*K*sa-z],a=s/2,b=s/2-t;
+        const fl=P(-a,-a,0),fr=P(a,-a,0),br=P(a,a,0),bl=P(-a,a,0),tfl=P(-b,-b,hs),tfr=P(b,-b,hs),tbr=P(b,b,hs),tbl=P(-b,b,hs);
+        o+=poly([bl,br,tbr,tbl],'#8f9294')+poly([fl,bl,tbl,tfl],'#a9acae')
+          +poly([fl,fr,tfr,tfl],'#9c9fa1')+poly([fr,br,tbr,tfr],'#7f8284')+poly([tfl,tfr,tbr,tbl],'#dcdedf')}
       return o};
     let g='<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8babc"/><stop offset="1" stop-color="#9da0a2"/></linearGradient><linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd1d2"/><stop offset="1" stop-color="#b3b6b8"/></linearGradient></defs>';
     if(rows*n<=3000){
