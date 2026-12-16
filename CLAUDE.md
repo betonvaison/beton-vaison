@@ -8,7 +8,9 @@
 
 ## Règles absolues
 - **Aucun prix sur le site** (ni dans le dépôt) : la grille tarifaire reste interne.
-- Ne jamais écrire d'e-mail personnel, de mot de passe ou d'identifiant dans le code.
+- Ne jamais écrire de mot de passe ou d'identifiant dans le code.
+- E-mail public choisi par le client : vaisonmateriaux@gmail.com, uniquement dans les mentions légales,
+  toujours protégé contre les robots (assemblé en JavaScript, jamais écrit en clair dans le HTML).
 - Ton : sobre, classe, simple d'utilisation (clients pas toujours à l'aise avec l'informatique).
 
 ## Photos envoyées par le client
