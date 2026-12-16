@@ -195,6 +195,11 @@ textarea{min-height:120px;resize:vertical}
 #cb3w[hidden],#cbmw[hidden],#cbpw[hidden],#cbplw[hidden]{display:none}
 @media(max-width:560px){#cbt button:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:560px){#cbt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calcgo{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 16px;padding:16px;border-radius:10px;background:var(--deep);color:#fff;text-decoration:none;border:2px solid var(--g)}
+.calcgo span{flex:1 1 220px;font-size:15px;color:#cfe3d6;line-height:1.4}
+.calcgo b{display:block;color:#fff;font-size:17px;margin-bottom:2px}
+.calcgo em{font-style:normal;font-weight:800;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:6px;background:var(--g);color:#fff;flex:1 1 auto;max-width:100%}
+.calcgo:hover em,.calcgo:focus-visible em{background:#178a3d}
 .added{display:block;margin-top:8px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f5eb,#123221);border:1px solid var(--g);font-weight:700}
 .added[hidden]{display:none}
 .zhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
@@ -448,7 +453,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
           <button type="button" role="radio" data-s="allee" aria-selected="false">Allée · chemin</button>
           <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
           <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
-          <button type="button" role="radio" data-s="plancher" aria-selected="false">Plancher d'étage</button>
+          <button type="button" role="radio" data-s="plancher" aria-selected="false">Plancher</button>
         </div>
         <div id="cbpw" hidden><b class="olab">Votre plancher a-t-il des hourdis (entrevous) ?</b>
           <div class="tabs" role="radiogroup" aria-label="Hourdis" id="cbho" style="margin-top:6px">
@@ -646,21 +651,22 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       <p class="f note" id="tnote" style="margin:-4px 0 0">Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.</p>
 
       <div class="f grid2" id="pb">
+        <a class="calcgo" href="#calc-beton"><span><b>Vous ne savez pas combien de m³ il vous faut ?</b>Calculez-le avec vos mesures, puis revenez ici.</span><em>Calculer mon volume</em></a>
         <div style="grid-column:1/-1"><b class="olab">Ce que vous voulez couler</b> <span class="note">avec le volume en m³ si vous le connaissez</span>
           <div class="ouv" id="bt"></div>
           <div class="more" id="more" hidden><span>Un autre ouvrage dans la même commande ?</span><button type="button" class="btn" id="moreY">Oui</button><button type="button" class="btn ghost" id="moreN">Non, c'est tout</button></div>
           <button type="button" class="addo" id="addo" hidden>+ Ajouter un ouvrage</button>
           <p class="note" id="btot" style="margin:8px 0 0"></p>
-          <p class="note" style="margin:4px 0 0">Vous ne connaissez pas le volume ? <a href="#calc-beton">Calculez-le ici</a></p>
           <span class="added" id="badd" hidden></span></div>
         <label class="chk"><input type="checkbox" id="bp"> Besoin d'une pompe</label>
         <label class="chk"><input type="checkbox" id="be"> Je viens le chercher à la centrale</label>
       </div>
 
       <div class="f grid2" id="pg" hidden>
+        <a class="calcgo" href="#calc-graviers"><span><b>Vous ne savez pas combien de tonnes il vous faut ?</b>Calculez-le avec vos mesures, puis revenez ici.</span><em>Calculer ma quantité</em></a>
         <label>Produit<select id="gp"></select></label>
         <label>Tonnage estimé (t)<input id="gt" inputmode="decimal" placeholder="ex. 10"></label>
-        <p class="note" style="grid-column:1/-1;margin:-4px 0 0">Vous ne connaissez pas le tonnage ? <a href="#calc-graviers">Calculez-le ici</a><span class="added" id="gadd" hidden></span></p>
+        <span class="added" id="gadd" hidden style="grid-column:1/-1;margin-top:0"></span>
         <label class="chk"><input type="checkbox" id="gl2"> Je souhaite être livré</label>
         <label class="chk"><input type="checkbox" id="gbb"> En big bag (1 tonne max)</label>
       </div>
@@ -935,7 +941,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     const murUI=()=>{const a=ag(),o=SB[sb];$('cbmw').hidden=sb!=='mur';$('cbpw').hidden=sb!=='plancher';$('cbplw').hidden=ho!=='oui';$('cb3w').hidden=!!a||pl0();
       $('cbho').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.h===ho));
       $('cbm').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.m===mt));
-      $('cbh').textContent=a?a.h:sb==='plancher'?(ho==='non'?'Plancher sans hourdis (dalle pleine ou prédalle) : entrez l\u2019épaisseur de béton coulé, souvent 16 à 20 cm.':'Les hourdis sont les blocs posés entre les poutrelles. La taille (par exemple 15+5) est sur votre plan de pose.'):o.h};
+      $('cbh').textContent=a?a.h:sb==='plancher'?(ho==='non'?'Plancher sans hourdis (dalle pleine ou prédalle) : entrez l\u2019épaisseur de béton coulé, souvent 16 à 20 cm.':'Plancher sur vide sanitaire ou à l\u2019étage. Les hourdis sont les blocs posés entre les poutrelles. La taille (par exemple 15+5) est sur votre plan de pose.'):o.h};
     $('cbho').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b)return;ho=b.dataset.h;murUI();cb()});
     $('cbpl').addEventListener('change',()=>{murUI();cb()});
     $('cbm').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mt=b.dataset.m;murUI();cb()});
