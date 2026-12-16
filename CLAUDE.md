@@ -36,3 +36,4 @@ Ajouter ensuite la photo dans « Nos réalisations » (`#gal` : 5 visibles, les 
 ## Calculateur sables et graviers
 - Densités = grille interne du client (sans les prix). Le client compte le volume **foisonné,
   tel quel dans la benne** : ne pas ajouter de majoration pour couche compactée (refusé par le client).
+- Exception validée par le client : Recyclé 30/80 = 1,5 (grille : 1,7 ; sans fines + béton poreux).
