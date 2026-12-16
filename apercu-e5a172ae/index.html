@@ -193,7 +193,8 @@ textarea{min-height:120px;resize:vertical}
 .calc .aide{font-size:15px;color:var(--mute);margin:0}
 .conseil{margin:14px 0 0;padding:12px 14px;border-left:5px solid var(--g);background:light-dark(#e6f5eb,#123221);border-radius:6px;font-size:16px}
 .conseil[hidden]{display:none}
-#cb3w[hidden],#cbmw[hidden]{display:none}
+#cb3w[hidden],#cbmw[hidden],#cbpw[hidden]{display:none}
+@media(max-width:560px){#cbt button:last-child:nth-child(odd){grid-column:1/-1}}
 @media(max-width:560px){#cbt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .added{display:block;margin-top:8px;padding:10px 12px;border-radius:8px;background:light-dark(#e6f5eb,#123221);border:1px solid var(--g);font-weight:700}
 .added[hidden]{display:none}
@@ -448,7 +449,13 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
           <button type="button" role="radio" data-s="allee" aria-selected="false">Allée · chemin</button>
           <button type="button" role="radio" data-s="fond" aria-selected="false">Fondation</button>
           <button type="button" role="radio" data-s="mur" aria-selected="false">Mur</button>
+          <button type="button" role="radio" data-s="plancher" aria-selected="false">Plancher</button>
         </div>
+        <label id="cbpw" hidden>Votre plancher<select id="cbpl">
+          <optgroup label="Poutrelles et hourdis (béton ou polystyrène)">
+            <option value="h124">Hourdis 12+4</option><option value="h125">Hourdis 12+5</option><option value="h155" selected>Hourdis 15+5</option><option value="h164">Hourdis 16+4</option><option value="h204">Hourdis 20+4</option><option value="h205">Hourdis 20+5</option></optgroup>
+          <optgroup label="Autres planchers"><option value="pre">Prédalle</option><option value="pleine">Dalle pleine</option></optgroup>
+        </select></label>
         <div class="row3">
           <label><span id="cb1l">Longueur (m)</span><input id="cb1" inputmode="decimal" placeholder="ex. 6"></label>
           <label><span id="cb2l">Largeur (m)</span><input id="cb2" inputmode="decimal" placeholder="ex. 4"></label>
@@ -753,7 +760,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
   document.getElementById('gl').innerHTML=G.map(([t,l])=>'<div class="grp"><h2>'+esc(t)+'</h2>'+(t.startsWith('Dépose')?'<ul class="rows">'+l.map(([n,u])=>'<li><b>'+esc(n)+'</b><span>'+esc(u)+'</span></li>').join('')+'</ul>':'<div class="cards">'+l.map(([n,u,i])=>'<div class="card"><div class="ph">'+(i?'<img src="img/'+esc(i)+'" alt="'+esc(n)+'" loading="lazy">':'Photo à venir')+'</div><div><b>'+esc(n)+'</b><span>'+esc(u)+'</span></div></div>').join('')+'</div>')+'</div>').join('');
 
   document.getElementById('gp').innerHTML=G.filter(g=>!g[0].startsWith('Dépose')).map(([t,l])=>'<optgroup label="'+esc(t)+'">'+l.map(([n])=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>').join('')+'<option>Plusieurs produits / autre</option>';
-  const OUV=['Fondations','Semelles','Dalle','Radier','Chape','Murs / voiles','Agglos à bancher','Piscine','Terrasse','Allée / chemin d\'accès','Béton désactivé','Béton imprimé','Mortier','Grave ciment','Autre'];
+  const OUV=['Fondations','Semelles','Dalle','Radier','Chape','Plancher','Murs / voiles','Agglos à bancher','Piscine','Terrasse','Allée / chemin d\'accès','Béton désactivé','Béton imprimé','Mortier','Grave ciment','Autre'];
   const bt=document.getElementById('bt'),more=document.getElementById('more'),addo=document.getElementById('addo');
   const nb=x=>{const y=parseFloat(String(x).replace(',','.'));return isFinite(y)&&y>0?y:0};
   const addRow=()=>{const d=document.createElement('div');d.className='o';d.innerHTML='<select aria-label="Ouvrage"><option value="">Choisissez…</option>'+OUV.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select><input inputmode="decimal" placeholder="m³" aria-label="Volume en m³ (facultatif)"><button type="button" class="x" aria-label="Retirer cet ouvrage">×</button>';bt.appendChild(d);more.hidden=true;addo.hidden=true;return d};
@@ -913,13 +920,20 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
     const SB={dalle:{n:'Dalle',l:['Longueur (m)','Largeur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 6','ex. 4','ex. 12'],h:'Dalle de garage ou de maison : souvent 12 à 15 cm. Terrasse : 10 à 12 cm.'},
       allee:{n:'Allée / chemin d\'accès',l:['Longueur (m)','Largeur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 20','ex. 3','ex. 12'],h:'Allée ou chemin d\u2019accès carrossable : souvent 12 à 15 cm. Allée piétonne : 8 à 10 cm.'},
       fond:{n:'Fondations',l:['Longueur totale (m)','Largeur (cm)','Profondeur (cm)'],u:[1,.01,.01],p:['ex. 40','ex. 50','ex. 60'],h:'Semelle qui fait le tour de la maison : additionnez la longueur de tous les côtés.'},
+      plancher:{n:'Plancher',l:['Longueur (m)','Largeur (m)','Épaisseur coulée (cm)'],u:[1,1,.01],p:['ex. 10','ex. 8','ex. 15'],h:''},
       mur:{n:'Murs / voiles',l:['Longueur (m)','Hauteur (m)','Épaisseur (cm)'],u:[1,1,.01],p:['ex. 8','ex. 2,5','ex. 20'],h:'Mur banché courant : 15 à 20 cm d’épaisseur.'}};
-    const AG={a20:{n:'agglos à bancher de 20',r:130},a27:{n:'agglos à bancher de 27',r:180}};
+    const AG={a20:{t:'Mur en agglos à bancher de 20',f:'Agglos à bancher',r:130,h:'Agglos à bancher de 20 : on compte 130 litres de béton par m² de mur.'},
+      a27:{t:'Mur en agglos à bancher de 27',f:'Agglos à bancher',r:180,h:'Agglos à bancher de 27 : on compte 180 litres de béton par m² de mur.'}};
+    /* Litres de béton par m² de plancher (moyenne des fiches fabricants, hors chaînages et poutres) */
+    const PL={h124:50,h125:60,h155:75,h164:60,h204:75,h205:85};
+    const PH={pre:'Prédalle : indiquez l\u2019épaisseur de béton coulée par-dessus (souvent 12 à 16 cm).',pleine:'Dalle pleine : plancher coulé sur coffrage, souvent 16 à 20 cm.'};
     let sb='dalle',vb=0,txtb='',fer='',mt='banche';
-    const ag=()=>sb==='mur'&&AG[mt];
-    const murUI=()=>{const a=ag(),o=SB[sb];$('cbmw').hidden=sb!=='mur';$('cb3w').hidden=!!a;
+    const ag=()=>{if(sb==='mur')return AG[mt];if(sb==='plancher'){const k=$('cbpl').value,r=PL[k];if(r){const nm=$('cbpl').selectedOptions[0].text,[e,t]=nm.slice(8).split('+');
+      return{t:'Plancher '+nm.toLowerCase(),f:'Plancher',r,h:nm+' : '+e+' cm de hourdis + '+t+' cm de béton au-dessus. Les fabricants comptent environ '+r+' litres de béton par m², hors chaînages et poutres. Le chiffre exact est sur votre plan de pose.'}}}return null};
+    const murUI=()=>{const a=ag(),o=SB[sb];$('cbmw').hidden=sb!=='mur';$('cbpw').hidden=sb!=='plancher';$('cb3w').hidden=!!a;
       $('cbm').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.m===mt));
-      $('cbh').textContent=a?'Agglos à bancher de '+mt.slice(1)+' : on compte '+a.r+' litres de béton par m² de mur.':o.h};
+      $('cbh').textContent=a?a.h:sb==='plancher'?PH[$('cbpl').value]:o.h};
+    $('cbpl').addEventListener('change',()=>{murUI();cb()});
     $('cbm').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mt=b.dataset.m;murUI();cb()});
     const ferOk=()=>sb==='dalle'||sb==='allee';
     const ferUI=()=>{$('cbfw').hidden=!ferOk();$('cbf').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.f===fer));$('cbft').hidden=!(ferOk()&&fer==='non')};
@@ -930,19 +944,19 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
         $('cbx').textContent=fr(v,2)+' m³';
         $('cbv').innerHTML=fr(vb,1)+'<small>m³</small>';
         $('cbs').textContent='Arrondi au demi-m³ supérieur.';
-        txtb=a?'Mur en '+a.n+' : '+fr(x[0],2)+' m × '+fr(x[1],2)+' m = '+fr(m2,2)+' m² × '+a.r+' L/m² = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³'
-          :o.n+' : '+x.map((y,i)=>fr(y,2)+' '+(o.u[i]===1?'m':'cm')).join(' × ')+' = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³';
+        txtb=a?a.t+' : '+fr(x[0],2)+' m × '+fr(x[1],2)+' m = '+fr(m2,2)+' m² × '+a.r+' L/m² = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³'
+          :(sb==='plancher'?'Plancher '+$('cbpl').selectedOptions[0].text.toLowerCase():o.n)+' : '+x.map((y,i)=>fr(y,2)+' '+(o.u[i]===1?'m':'cm')).join(' × ')+' = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³';
         $('cbgo').disabled=false}
-      else{vb=0;$('cbv').textContent='–';$('cbx').textContent='–';$('cbs').textContent=a?'Remplissez la longueur et la hauteur.':'Remplissez les trois cotes.';$('cbgo').disabled=true}};
+      else{vb=0;$('cbv').textContent='–';$('cbx').textContent='–';$('cbs').textContent=a?(sb==='mur'?'Remplissez la longueur et la hauteur.':'Remplissez la longueur et la largeur.'):'Remplissez les trois cotes.';$('cbgo').disabled=true}};
     $('cbt').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;sb=b.dataset.s;
       $('cbt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
       const o=SB[sb];[1,2,3].forEach(i=>{$('cb'+i+'l').textContent=o.l[i-1];$('cb'+i).placeholder=o.p[i-1]});$('cbh').textContent=o.h;ferUI();murUI();cb()});
     [1,2,3].forEach(i=>$('cb'+i).addEventListener('input',cb));
     $('cbgo').addEventListener('click',()=>{if(!vb)return;tab('beton');
       let row=[...bt.querySelectorAll('.o')].find(d=>!d.querySelector('select').value)||addRow();
-      row.querySelector('select').value=ag()?'Agglos à bancher':SB[sb].n;row.querySelector('input').value=fr(vb,1);
+      const fn=ag()?ag().f:SB[sb].n;row.querySelector('select').value=fn;row.querySelector('input').value=fr(vb,1);
       row.querySelector('select').dispatchEvent(new Event('change',{bubbles:true}));
-      addMsg('Calcul : '+txtb+(ferOk()&&fer?(fer==='non'?' · sans ferraille':' · avec ferraille'):''));flash($('badd'),'✓ '+(ag()?'Agglos à bancher':SB[sb].n)+' : '+fr(vb,1)+' m³ ajouté à votre demande.');toForm()});
+      addMsg('Calcul : '+txtb+(ferOk()&&fer?(fer==='non'?' · sans ferraille':' · avec ferraille'):''));flash($('badd'),'✓ '+fn+' : '+fr(vb,1)+' m³ ajouté à votre demande.');toForm()});
 
     /* Sables et graviers : poids moyen d'un m³ en tonnes */
     const DG={'Sables':1.6,'Graviers roulés':1.65,'Concassés de carrière':1.55,'Graviers décoratifs':1.5,'Terre et recyclés':1.7};
