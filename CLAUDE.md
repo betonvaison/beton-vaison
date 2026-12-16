@@ -12,13 +12,27 @@
 - Ton : sobre, classe, simple d'utilisation (clients pas toujours à l'aise avec l'informatique).
 
 ## Photos envoyées par le client
-Chaque photo ajoutée au site passe par le script, sans exception :
+Chaque photo ajoutée au site passe par le script, sans exception, en deux temps :
 
-    python3 outils/photo.py PHOTO_SOURCE img/nom-explicite.jpg
+    python3 outils/photo.py SOURCE img/nom-explicite.jpg --analyse   # propose les zones calmes
+    python3 outils/photo.py SOURCE img/nom-explicite.jpg --pos hd    # ou --xy 0.8,0.1
 
-Le script : remet à l'endroit, 1600 px max, ajoute **le logo HD au B gris foncé** (`outils/logo-photo.png`, tiré de LOGO_BV_HD.pdf)
-en bas à droite sur une petite plaque blanche aux coins arrondis, JPEG qualité 86, supprime les métadonnées (GPS…).
-Ne jamais utiliser `img/logo.png` sur les photos (le B blanc ne se voit pas assez : refusé par le client).
+1. **Regarder chaque photo** et choisir l'emplacement du logo photo par photo (demande du client) :
+   jamais devant le camion, la pompe, l'ouvrage, les personnes ou le sujet principal ;
+   de préférence dans le ciel ou une zone calme. `--analyse` aide, mais c'est l'œil qui décide.
+2. Logo posé **directement sur la photo, sans fond ni plaque** (demande du client).
+   Version auto selon la luminosité de l'endroit :
+   - `fonce` = logo HD au B gris foncé (`outils/logo-photo.png`, tiré de LOGO_BV_HD.pdf) sur zone claire ;
+   - `clair` = variante officielle au B blanc (`outils/logo-photo-clair.png`, tirée de LOGO_VARIATION_BV.pdf)
+     sur zone sombre. Préférer une zone claire avec le logo foncé quand c'est possible.
+3. Regarder le résultat avant de publier.
+
+Le script remet à l'endroit, 1600 px max, JPEG qualité 86, supprime les métadonnées (GPS…).
+Ne jamais utiliser `img/logo.png` sur les photos (refusé par le client).
 Les photos déjà en ligne portent déjà le logo : ne pas les retraiter.
-Toujours regarder le résultat avant de publier, puis ajouter la photo dans « Nos réalisations »
-(`#gal` : 5 visibles, les autres avec `hidden data-plus`) avec un `alt` descriptif.
+Ajouter ensuite la photo dans « Nos réalisations » (`#gal` : 5 visibles, les autres avec
+`hidden data-plus`) avec un `alt` descriptif.
+
+## Calculateur sables et graviers
+- Densités = grille interne du client (sans les prix). Le client compte le volume **foisonné,
+  tel quel dans la benne** : ne pas ajouter de majoration pour couche compactée (refusé par le client).
