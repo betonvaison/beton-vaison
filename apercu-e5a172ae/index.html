@@ -588,6 +588,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
             <div class="tabs" role="radiogroup" aria-label="Matière des hourdis" id="cbmat" style="margin-top:6px">
               <button type="button" role="radio" data-t="beton" aria-selected="false">Béton</button>
               <button type="button" role="radio" data-t="pse" aria-selected="false">Polystyrène</button>
+              <button type="button" role="radio" data-t="pla" aria-selected="false">Plastique</button>
             </div></div>
           <label id="cbplw" hidden style="margin-top:12px">Taille du plancher<select id="cbpl">
             <option value="h124">12+4</option><option value="h125">12+5</option><option value="h155" selected>15+5</option><option value="h164">16+4</option><option value="h204">20+4</option><option value="h205">20+5</option>
@@ -972,9 +973,11 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       a27:{t:'Mur en agglos à bancher de 27',f:'Agglos à bancher',r:180,h:'Agglos à bancher de 27 : on compte 180 litres de béton par m² de mur.'}};
     /* Litres de béton par m² de plancher (moyenne des fiches fabricants, hors chaînages et poutres) */
     /* Litres de béton par m² (fiches fabricants, hors chaînages et poutres) */
-    const PL={beton:{h124:50,h125:60,h155:75,h164:60,h204:75,h205:85},pse:{h124:55,h125:65,h155:80,h164:65,h204:80,h205:90}};
+    const PL={beton:{h124:50,h125:60,h155:75,h164:60,h204:75,h205:85},pse:{h124:55,h125:65,h155:80,h164:65,h204:80,h205:90},
+      pla:{h134:70,h135:75,h164:85,h185:90}};
+    const plOpts=()=>{const sel=$('cbpl'),cur=sel.value,ks=Object.keys(PL[ht]);sel.innerHTML=ks.map(k=>'<option value="'+k+'">'+k.slice(1,-1)+'+'+k.slice(-1)+'</option>').join('');sel.value=ks.includes(cur)?cur:(ht==='pla'?'h134':'h155')};
     let sb='dalle',vb=0,txtb='',fer='',mt='banche',ho='',ht='';
-    const ag=()=>{if(sb==='mur')return AG[mt];if(sb==='plancher'&&ho==='oui'&&ht){const r=PL[ht][$('cbpl').value],nm=$('cbpl').selectedOptions[0].text,[e,t]=nm.split('+'),mat=ht==='pse'?'polystyrène':'béton';
+    const ag=()=>{if(sb==='mur')return AG[mt];if(sb==='plancher'&&ho==='oui'&&ht){const r=PL[ht][$('cbpl').value],nm=$('cbpl').selectedOptions[0].text,[e,t]=nm.split('+'),mat={beton:'béton',pse:'polystyrène',pla:'plastique'}[ht];
       return{t:'Plancher hourdis '+mat+' '+nm,f:'Plancher',r,h:'Plancher '+nm+' en hourdis '+mat+' : '+e+' cm de hourdis + '+t+' cm de béton au-dessus. Les fabricants comptent environ '+r+' litres de béton par m², hors chaînages et poutres. Le chiffre exact est sur votre plan de pose.'}}return null};
     const pl0=()=>sb==='plancher'&&(!ho||(ho==='oui'&&!ht));
     const murUI=()=>{const a=ag(),o=SB[sb];$('cbmw').hidden=sb!=='mur';$('cbpw').hidden=sb!=='plancher';$('cbmatw').hidden=ho!=='oui';$('cbplw').hidden=!(ho==='oui'&&ht);
@@ -983,7 +986,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
       $('cbm').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x.dataset.m===mt));
       $('cbh').textContent=a?a.h:sb==='plancher'?(ho==='non'?'Plancher sans hourdis (dalle pleine ou prédalle) : entrez l\u2019épaisseur de béton coulé, souvent 16 à 20 cm.':'Plancher sur vide sanitaire ou à l\u2019étage. Les hourdis sont les blocs posés entre les poutrelles. La taille (par exemple 15+5) est sur votre plan de pose.'):o.h};
     $('cbho').addEventListener('click',e=>{const b=e.target.closest('button[data-h]');if(!b)return;ho=b.dataset.h;murUI();cb()});
-    $('cbmat').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;ht=b.dataset.t;murUI();cb()});
+    $('cbmat').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;ht=b.dataset.t;plOpts();murUI();cb()});
     $('cbpl').addEventListener('change',()=>{murUI();cb()});
     $('cbm').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;mt=b.dataset.m;murUI();cb()});
     const ferOk=()=>sb==='dalle'||sb==='allee';
@@ -998,7 +1001,7 @@ nav a.on,.sub a.on{color:#fff;background:rgba(79,208,127,.18)}
         txtb=a?a.t+' : '+fr(x[0],2)+' m × '+fr(x[1],2)+' m = '+fr(m2,2)+' m² × '+a.r+' L/m² = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³'
           :(sb==='plancher'?'Plancher sans hourdis':o.n)+' : '+x.map((y,i)=>fr(y,2)+' '+(o.u[i]===1?'m':'cm')).join(' × ')+' = '+fr(v,2)+' m³, conseillé '+fr(vb,1)+' m³';
         $('cbgo').disabled=false}
-      else{vb=0;$('cbv').textContent='–';$('cbx').textContent='–';$('cbs').textContent=pl0()?(ho?'Choisissez : hourdis béton ou polystyrène ?':'Répondez d\u2019abord : avec ou sans hourdis ?'):a?(sb==='mur'?'Remplissez la longueur et la hauteur.':'Remplissez la longueur et la largeur.'):'Remplissez les trois cotes.';$('cbgo').disabled=true}};
+      else{vb=0;$('cbv').textContent='–';$('cbx').textContent='–';$('cbs').textContent=pl0()?(ho?'Choisissez la matière de vos hourdis.':'Répondez d\u2019abord : avec ou sans hourdis ?'):a?(sb==='mur'?'Remplissez la longueur et la hauteur.':'Remplissez la longueur et la largeur.'):'Remplissez les trois cotes.';$('cbgo').disabled=true}};
     $('cbt').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;sb=b.dataset.s;
       $('cbt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
       const o=SB[sb];[1,2,3].forEach(i=>{$('cb'+i+'l').textContent=o.l[i-1];$('cb'+i).placeholder=o.p[i-1]});$('cbh').textContent=o.h;ferUI();murUI();cb()});
