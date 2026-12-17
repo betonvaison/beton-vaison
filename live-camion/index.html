@@ -116,13 +116,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* Gasoil */
 .fuel{display:inline-flex;align-items:center;gap:3px;vertical-align:2px;margin-left:4px;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;font-stretch:100%}
 .fuel.low{background:#fde8e8;color:var(--off)}
-.tk .lf{color:#8ee6a8;font-weight:800}
-.tk .lf.low{color:#ff8a8d}
+.tk .lf{color:var(--gd);font-weight:800}
+.tk .lf.low{color:#d62f33}
 .tk.sel .lf{color:#fff}
 
 /* Marqueurs */
 .tk{position:absolute;left:0;top:0;line-height:0}
-.tk .lbl{position:absolute;left:50%;top:100%;transform:translate(-50%,3px);white-space:nowrap;background:#111;color:#fff;font:700 11.5px/1 Archivo,system-ui,-apple-system,sans-serif;padding:4px 6px;border-radius:6px;pointer-events:none}
+.tk .lbl{position:absolute;left:50%;top:100%;transform:translate(-50%,3px);white-space:nowrap;background:#fff;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 11.5px/1 Archivo,system-ui,-apple-system,sans-serif;padding:4px 6px;border-radius:6px;pointer-events:none}
 .tk.sel .lbl{background:var(--g);color:#fff}
 .tk .ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid #fff;opacity:0}
 .tk.sel .ring{opacity:1;animation:ring 1.6s infinite}
@@ -162,6 +162,19 @@ body.pc .detail{flex:1}
 body.pc .leaflet-top{top:12px}
 body.pc .row{cursor:pointer}
 body.pc .row:hover{background:var(--soft)}
+
+/* Mode « étape » : quand on regarde un trajet ou un arrêt, le panneau se réduit à l'étape en cours */
+.snav{display:none;gap:8px;margin-top:8px}
+.snav button{min-height:44px;border-radius:12px;background:var(--soft);font-weight:700;font-size:14px;color:var(--ink);padding:0 12px}
+.snav .all{flex:1;background:#111;color:#fff}
+.snav button:disabled{opacity:.35}
+.sheet.focus .snav{display:flex}
+.sheet.focus .actions,.sheet.focus #dNote,.sheet.focus .segs h3,.sheet.focus .it:not(.on){display:none}
+.sheet.focus .segs{margin-top:4px;padding-top:2px}
+.sheet.focus .tl::before{display:none}
+.sheet.focus .it.all{margin-bottom:0}
+.sheet.focus .dh{padding-bottom:4px}
+body.pc .sheet.focus{bottom:auto}
 </style>
 </head>
 <body>
@@ -206,6 +219,7 @@ body.pc .row:hover{background:var(--soft)}
       <input type="range" id="rSlider" min="0" max="0" value="0">
       <div class="rinfo"><span id="rTime">--:--</span><span id="rSpeed"></span></div>
       <div class="segs" id="segs"></div>
+      <div class="snav"><button id="sPrev" aria-label="Étape précédente">◀</button><button class="all" id="sAll">☰ Toutes les étapes</button><button id="sNext" aria-label="Étape suivante">▶</button></div>
     </div>
   </div>
 </div>
@@ -547,15 +561,14 @@ function sharePoint(lat, lng, label){
       <div class="lb">${label ? esc(label) : "Point GPS"}</div>
       <div class="co">${g.c}</div>
       <div class="bt">
-        <button class="g" data-a="copy">Copier</button>
-        <a href="sms:?&body=${encodeURIComponent(g.msg)}">SMS</a>
-        ${navigator.share ? '<button data-a="share">Partager</button>' : ""}
+        <button class="g" data-a="share">Partager</button>
       </div></div>`).openOn(map);
   const el = gpsPopup.getElement();
   el.querySelectorAll("[data-a]").forEach(b => b.onclick = async ev => {
     ev.preventDefault(); ev.stopPropagation();
-    if(b.dataset.a === "copy") toast(await copyText(g.msg) ? "Point GPS copié, collez-le dans un SMS ou un message." : "Copie impossible : restez appuyé sur les chiffres pour les copier.");
-    else try{ await navigator.share({text:g.msg}); }catch(e){}
+    // Partage du téléphone (SMS, WhatsApp, mail…) ; sur un ordinateur sans partage, on copie le point.
+    if(navigator.share){ try{ await navigator.share({text:g.msg}); }catch(e){} return; }
+    toast(await copyText(g.msg) ? "Point GPS copié, collez-le où vous voulez." : "Copie impossible : sélectionnez les chiffres pour les copier.");
   });
 }
 map.on("click", e => sharePoint(e.latlng.lat, e.latlng.lng));
@@ -665,7 +678,7 @@ function select(id){
 }
 function unselect(){
   stopReplay(); clearRoute(); selId = null;
-  $("sheet").classList.remove("has-sel"); render();
+  $("sheet").classList.remove("has-sel", "focus"); render();
 }
 function renderDetail(){
   const v = vehicles.find(x => x.id === selId);
@@ -679,7 +692,7 @@ function renderDetail(){
 function clearRoute(){
   [routeLayer, routeStart, ghost, stopLayer, hiLayer].forEach(l => l && map.removeLayer(l));
   routeLayer = routeStart = ghost = stopLayer = hiLayer = null; hist = []; segs = []; segSel = -1;
-  $("replay").classList.remove("on"); $("dNote").textContent = ""; $("segs").innerHTML = "";
+  $("replay").classList.remove("on"); $("sheet").classList.remove("focus"); $("dNote").textContent = ""; $("segs").innerHTML = "";
   $("btnPlay").textContent = "▶ Replay";
 }
 function inZone(lat, lng){
@@ -769,6 +782,7 @@ function renderSegs(){
     <button class="it all${segSel===-2?" on":""}" data-i="-2"><span class="nd">☰</span>
       <span class="tx"><span class="t1">Toute la journée</span><span class="t2">${$("dNote").textContent.replace("Aujourd'hui : ", "")}</span></span><span class="go">${play(-2)}</span></button>
     <div class="tl">${rows}</div>`;
+  updNav();
 }
 function drawStops(){
   if(stopLayer) map.removeLayer(stopLayer);
@@ -799,10 +813,25 @@ function playRange(a, b, restart){
   }, every);
   renderSegs();
 }
+function setFocus(on){
+  $("sheet").classList.toggle("focus", on);
+  if(!on){ const row = document.querySelector('#segs [data-i="' + segSel + '"]'); if(row) setTimeout(() => row.scrollIntoView({block:"nearest"}), 0); }
+  updNav();
+}
+function updNav(){
+  $("sPrev").disabled = segSel <= 0; $("sNext").disabled = segSel < 0 ? !segs.length : segSel >= segs.length - 1;
+}
+$("sAll").onclick = () => setFocus(false);
+$("sPrev").onclick = () => { if(segSel > 0) showSeg(segSel - 1); };
+$("sNext").onclick = () => { showSeg(segSel < 0 ? 0 : Math.min(segs.length - 1, segSel + 1)); };
 $("segs").addEventListener("click", e => {
   const r = e.target.closest("[data-i]"); if(!r) return;
   const i = +r.dataset.i;
   if(i === segSel && playing){ stopReplay(); renderSegs(); return; }      // pause
+  showSeg(i);
+});
+function showSeg(i){
+  if(!$("sheet").classList.contains("focus")) setFocus(true);              // d'abord réduire le panneau, puis cadrer
   const resume = i === segSel;
   segSel = i;
   if(i === -2){ if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; } if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
@@ -813,10 +842,10 @@ $("segs").addEventListener("click", e => {
   else{
     stopReplay(); if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
     showGhost(x.a); $("rSlider").min = 0; $("rSlider").max = hist.length-1; $("rSlider").value = x.a;
-    map.flyTo([hist[x.a].lat, hist[x.a].lng], 17, {duration:.6});
+    focusOn(hist[x.a], 17);
     renderSegs();
   }
-});
+}
 
 /* Rejouer le trajet */
 function showGhost(i){
@@ -836,7 +865,7 @@ function stopReplay(){
 }
 $("btnPlay").onclick = () => {
   if($("replay").classList.contains("on")){
-    stopReplay(); $("replay").classList.remove("on"); $("btnPlay").textContent = "▶ Replay";
+    stopReplay(); $("replay").classList.remove("on"); $("btnPlay").textContent = "▶ Replay"; setFocus(false);
     if(ghost){ map.removeLayer(ghost); ghost = null; } if(stopLayer){ map.removeLayer(stopLayer); stopLayer = null; }
     if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; } if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
     segSel = -1;
@@ -852,7 +881,7 @@ $("btnPlay").onclick = () => {
   // on lance tout de suite le dernier trajet (celui depuis le dernier arrêt)
   let last = -1; segs.forEach((x, i) => { if(x.type === "trip") last = i; });
   if(last >= 0){
-    segSel = last; highlight(segs[last].a, segs[last].b); playRange(segs[last].a, segs[last].b, true);
+    segSel = last; setFocus(true); highlight(segs[last].a, segs[last].b); playRange(segs[last].a, segs[last].b, true);
     const row = document.querySelector('#segs [data-i="' + last + '"]');
     if(row) row.scrollIntoView({block:"nearest"});
   }
