@@ -74,7 +74,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .dh .nm{font-size:21px;font-weight:800;font-stretch:108%}
 .dh .st{color:var(--mute);font-size:13.5px}
 .dh .close{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--soft);font-size:18px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 6px}
+.actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:0 4px 6px}
+/* Point GPS à partager */
+.leaflet-popup-content-wrapper{border-radius:14px!important;box-shadow:0 6px 20px rgba(0,0,0,.3)!important}
+.leaflet-popup-content{margin:12px 14px!important;font:14px/1.35 Archivo,system-ui,sans-serif!important;color:var(--ink)}
+.gps .lb{color:var(--mute);font-size:12.5px}
+.gps .co{font-size:17px;font-weight:800;margin:2px 0 10px;user-select:all;-webkit-user-select:all}
+.gps .bt{display:flex;gap:6px}
+.gps .bt button,.gps .bt a{flex:1;min-height:40px;padding:0 10px;border-radius:10px;background:var(--soft);font-weight:700;font-size:13.5px;color:var(--ink);text-decoration:none;display:grid;place-items:center;white-space:nowrap}
+.gps .bt .g{background:var(--g);color:#fff}
 .big{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:var(--soft);font-weight:700;text-decoration:none;color:var(--ink)}
 .big.primary{background:var(--g);color:#fff}
 .big.dark{background:#111;color:#fff}
@@ -176,6 +184,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <div class="actions">
       <button class="big primary" id="btnPlay">▶ Replay</button>
       <a class="big dark" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
+      <button class="big" id="btnPos">📍 Position</button>
     </div>
     <div class="note" id="dNote"></div>
     <div class="replay" id="replay">
@@ -457,6 +466,42 @@ const FitCtl = L.Control.extend({
 });
 new FitCtl().addTo(map);
 
+/* ===== Point GPS : toucher la carte n'importe où pour obtenir et envoyer les coordonnées ===== */
+let gpsPin = null;
+const gpsPopup = L.popup({closeButton:true, autoPanPaddingTopLeft:[10, 90], className:"gps-pop"});
+function gpsMsg(lat, lng, label){
+  const c = lat.toFixed(5) + ", " + lng.toFixed(5);
+  return {c, msg:(label ? label + " : " : "Point GPS : ") + c + "\nhttps://maps.google.com/?q=" + lat.toFixed(6) + "," + lng.toFixed(6)};
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand("copy"); }catch(_){} ta.remove(); return ok;
+  }
+}
+function sharePoint(lat, lng, label){
+  const g = gpsMsg(lat, lng, label);
+  if(gpsPin) map.removeLayer(gpsPin);
+  gpsPin = label ? null : L.circleMarker([lat, lng], {radius:7, color:"#fff", weight:3, fillColor:"#111", fillOpacity:1}).addTo(map);
+  gpsPopup.setLatLng([lat, lng]).setContent(`<div class="gps">
+      <div class="lb">${label ? esc(label) : "Point GPS"}</div>
+      <div class="co">${g.c}</div>
+      <div class="bt">
+        <button class="g" data-a="copy">Copier</button>
+        <a href="sms:?&body=${encodeURIComponent(g.msg)}">SMS</a>
+        ${navigator.share ? '<button data-a="share">Partager</button>' : ""}
+      </div></div>`).openOn(map);
+  const el = gpsPopup.getElement();
+  el.querySelectorAll("[data-a]").forEach(b => b.onclick = async ev => {
+    ev.preventDefault(); ev.stopPropagation();
+    if(b.dataset.a === "copy") toast(await copyText(g.msg) ? "Point GPS copié, collez-le dans un SMS ou un message." : "Copie impossible : restez appuyé sur les chiffres pour les copier.");
+    else try{ await navigator.share({text:g.msg}); }catch(e){}
+  });
+}
+map.on("click", e => sharePoint(e.latlng.lat, e.latlng.lng));
+gpsPopup.on("remove", () => { if(gpsPin){ map.removeLayer(gpsPin); gpsPin = null; } });
+
 let source = null, timer = null, zoneLayer = null, first = true;
 const markers = {};            // id -> L.marker
 let vehicles = [];             // derniers statuts
@@ -632,6 +677,7 @@ async function loadRoute(){
   }catch(e){ console.error(e); $("dNote").textContent = "Impossible de charger le trajet."; }
 }
 $("dClose").onclick = unselect;
+$("btnPos").onclick = () => { const v = vehicles.find(x => x.id === selId); if(v){ follow = false; sharePoint(v.lat, v.lng, v.name); } };
 
 /* Liste des trajets et arrêts */
 function renderSegs(){
