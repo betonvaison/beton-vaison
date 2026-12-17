@@ -116,6 +116,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card .err{color:#fca5a5;font-size:13.5px;margin-top:10px;min-height:1em}
 .card .sep{text-align:center;color:var(--mute);font-size:13px;margin:16px 0 0}
 .card small{display:block;color:var(--mute);font-size:12px;margin-top:5px}
+.secret{-webkit-text-security:disc;text-security:disc}
+.chk{display:flex!important;align-items:center;gap:10px;color:var(--txt)!important;font-size:14.5px!important;margin-top:16px!important}
+.chk input{width:22px;height:22px;accent-color:var(--g)}
 .toast{position:fixed;z-index:3000;left:50%;top:calc(var(--safe-t) + 70px);transform:translateX(-50%);background:#111;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;display:none;max-width:90vw}
 .toast.on{display:block}
 </style>
@@ -183,7 +186,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <label for="fUser">Identifiant (e-mail)</label>
     <input type="text" id="fUser" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="username" required>
     <label for="fPass">Mot de passe</label>
-    <input type="password" id="fPass" autocomplete="current-password" required>
+    <input type="text" id="fPass" class="secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" required>
+    <label class="chk"><input type="checkbox" id="fKeep" checked> Rester connecté sur ce téléphone</label>
+    <small>Le mot de passe est gardé chiffré sur ce téléphone pour se reconnecter tout seul. Il n'est jamais affiché.</small>
     <button class="big primary" type="submit" id="btnLogin">Se connecter</button>
     <div class="err" id="loginErr"></div>
     <div class="sep">ou</div>
@@ -427,6 +432,57 @@ async function geotabLogin(database, userName, password){
   return {server: (!r.path || r.path === "ThisServer") ? "my.geotab.com" : r.path, credentials:r.credentials};
 }
 
+/* ================== Coffre (mot de passe chiffré) ==================
+   Une clé AES est créée dans ce navigateur, marquée « non exportable » et rangée dans IndexedDB.
+   Le mot de passe n'est stocké que chiffré avec cette clé : il ne s'affiche nulle part et
+   n'est lisible que par cette page, sur ce téléphone. */
+const vault = {
+  db(){ return new Promise((ok, ko) => { const r = indexedDB.open("toupies", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); },
+  async key(create){
+    const db = await this.db();
+    const get = () => new Promise((ok, ko) => { const r = db.transaction("k").objectStore("k").get("aes"); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); });
+    let k = await get();
+    if(!k && create){
+      k = await crypto.subtle.generateKey({name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+      await new Promise((ok, ko) => { const t = db.transaction("k","readwrite"); t.objectStore("k").put(k, "aes"); t.oncomplete = ok; t.onerror = () => ko(t.error); });
+    }
+    return k;
+  },
+  b64: u => btoa(String.fromCharCode(...new Uint8Array(u))),
+  unb64: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)),
+  async save(pw){
+    const k = await this.key(true), iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, k, new TextEncoder().encode(pw));
+    store.set("secret", {iv:this.b64(iv), ct:this.b64(ct)});
+  },
+  async load(){
+    const x = store.get("secret", null); if(!x) return null;
+    const k = await this.key(false); if(!k) return null;
+    const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:this.unb64(x.iv)}, k, this.unb64(x.ct));
+    return new TextDecoder().decode(pt);
+  },
+  async clear(){
+    store.del("secret");
+    try{ const db = await this.db(); db.transaction("k","readwrite").objectStore("k").delete("aes"); }catch(e){}
+  }
+};
+/* Reconnexion silencieuse quand MyGeotab fait expirer la session */
+let relogging = null;
+async function relogin(){
+  if(relogging) return relogging;
+  relogging = (async () => {
+    try{
+      const pw = await vault.load(); if(!pw) return false;
+      const s = await geotabLogin(store.get("db",""), store.get("user",""), pw);
+      store.set("session", s); source = GeotabSource(s);
+      return true;
+    }catch(e){ console.error(e); return false; }
+    finally{ setTimeout(() => relogging = null, 0); }
+  })();
+  return relogging;
+}
+
 /* ================== Carte ================== */
 const map = L.map("map", {zoomControl:false, attributionControl:true, center:CENTRALE, zoom:13, maxZoom:20});
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -493,7 +549,10 @@ async function refresh(){
   }catch(e){
     console.error(e);
     $("liveDot").classList.add("err");
-    if(e.geotab === "InvalidUserException"){ logout("Session expirée, reconnectez-vous."); return; }
+    if(e.geotab === "InvalidUserException"){
+      if(await relogin()){ refresh(); return; }
+      logout("Session expirée, reconnectez-vous."); return;
+    }
     $("liveTxt").textContent = "Hors ligne · nouvel essai…";
   }
 }
@@ -708,7 +767,7 @@ $("btnFit").onclick = () => { if(selId) unselect(); fitAll(); };
 $("btnMenu").onclick = () => {
   $("sAccount").textContent = source ? source.label : "";
   $("sHide").value = prefs.hide; $("sZone").value = prefs.zone;
-  $("sLogout").textContent = source && source.demo ? "Quitter la démo" : "Se déconnecter";
+  $("sLogout").textContent = source && source.demo ? "Quitter la démo" : "Se déconnecter (il faudra retaper le mot de passe)";
   $("settings").classList.add("on");
 };
 $("sClose").onclick = () => $("settings").classList.remove("on");
@@ -743,6 +802,7 @@ function logout(msg){
   if(zoneLayer){ map.removeLayer(zoneLayer); zoneLayer = null; }
   vehicles = []; render(); source = null;
   store.del("session"); store.del("demo");
+  if(!msg) vault.clear();
   $("loginErr").textContent = msg || "";
   $("liveTxt").textContent = "Déconnecté"; $("demoTag").hidden = true;
   $("login").classList.add("on");
@@ -751,8 +811,11 @@ $("loginForm").onsubmit = async e => {
   e.preventDefault();
   $("btnLogin").disabled = true; $("btnLogin").textContent = "Connexion…"; $("loginErr").textContent = "";
   try{
-    const s = await geotabLogin($("fDb").value.trim(), $("fUser").value.trim(), $("fPass").value);
+    const pw = $("fPass").value;
+    const s = await geotabLogin($("fDb").value.trim(), $("fUser").value.trim(), pw);
     $("fPass").value = "";
+    if($("fKeep").checked){ try{ await vault.save(pw); }catch(e){ console.error(e); } }
+    else await vault.clear();
     store.set("session", s); store.set("db", s.credentials.database); store.set("user", s.credentials.userName);
     await start(GeotabSource(s));
   }catch(err){
@@ -768,6 +831,7 @@ $("fDb").value = store.get("db", ""); $("fUser").value = store.get("user", "");
 const saved = store.get("session", null);
 if(/[?&]demo\b/.test(location.search) || store.get("demo", false)) start(DemoSource());
 else if(saved) start(GeotabSource(saved));
+else if(store.get("secret", null)) relogin().then(ok => ok ? start(source) : $("login").classList.add("on"));
 else $("login").classList.add("on");
 </script>
 </body>
