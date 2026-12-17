@@ -164,7 +164,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <button class="chip" data-h="day">Journée</button>
     </div>
     <div class="actions">
-      <button class="big primary" id="btnPlay">▶ Rejouer le trajet</button>
+      <button class="big primary" id="btnPlay">▶ Replay</button>
       <a class="big" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
     </div>
     <div class="note" id="dNote"></div>
@@ -427,7 +427,7 @@ const FitCtl = L.Control.extend({
     a.href = "#"; a.title = "Voir toutes les toupies"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Voir toutes les toupies");
     a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="#17b546" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke-linecap="round"/></svg>';
     L.DomEvent.disableClickPropagation(box);
-    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); follow = false; stopReplay(); fitAll(); });
+    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); follow = false; if(selId) unselect(); fitAll(); });
     return box;
   }
 });
@@ -543,7 +543,7 @@ function clearRoute(){
   [routeLayer, routeStart, ghost, stopLayer, hiLayer].forEach(l => l && map.removeLayer(l));
   routeLayer = routeStart = ghost = stopLayer = hiLayer = null; hist = []; segs = []; segSel = -1;
   $("replay").classList.remove("on"); $("dNote").textContent = ""; $("segs").innerHTML = "";
-  $("btnPlay").textContent = "▶ Rejouer le trajet";
+  $("btnPlay").textContent = "▶ Replay";
 }
 function inZone(lat, lng){
   if(!zoneLayer) return false;
@@ -574,7 +574,9 @@ function buildSegments(){
   let from = 0, fromT = h[0].t;
   stops.forEach(st => {
     if(st.a > from && kmOf(from, st.a) > 0.3) out.push({type:"trip", a:from, b:st.a, start:fromT, end:st.start, km:kmOf(from, st.a)});
-    out.push(Object.assign({type:"stop", place: inZone(h[st.a].lat, h[st.a].lng) ? "Centrale" : ""}, st));
+    const prev = out[out.length-1];
+    if(prev && prev.type === "stop"){ prev.b = st.b; prev.end = st.end; prev.ongoing = st.ongoing; }   // deux arrêts collés = un seul
+    else out.push(Object.assign({type:"stop", place: inZone(h[st.a].lat, h[st.a].lng) ? "Centrale" : ""}, st));
     from = st.b; fromT = st.end;
   });
   if(n-1 > from && kmOf(from, n-1) > 0.3) out.push({type:"trip", a:from, b:n-1, start:fromT, end:h[n-1].t, km:kmOf(from, n-1), ongoing:true});
@@ -626,7 +628,7 @@ function renderSegs(){
       <span>${x.ongoing ? "Arrêté depuis <b>" + dur(x.end - x.start) + "</b>" : "Arrêt <b>" + dur(x.end - x.start) + "</b>"}${x.place ? " · " + x.place : ""}
       · ${hhmm(x.start)}${x.ongoing ? "" : "–" + hhmm(x.end)}</span></button>`;
   }).join("");
-  $("segs").innerHTML = `<h3>Touchez un trajet pour le rejouer</h3>
+  $("segs").innerHTML = `<h3>Dernier trajet en lecture · touchez une ligne pour en voir un autre</h3>
     <button class="seg${segSel===-2?" on":""}" data-i="-2"><span class="px">${segSel===-2 && playing ? "❚❚" : "▶"}</span><span><b>Tout le trajet</b><small>${kmTxt(kmOf(0, hist.length-1))}</small></span></button>` + rows;
 }
 function drawStops(){
@@ -695,10 +697,12 @@ function stopReplay(){
 }
 $("btnPlay").onclick = () => {
   if($("replay").classList.contains("on")){
-    stopReplay(); $("replay").classList.remove("on"); $("btnPlay").textContent = "▶ Rejouer le trajet";
+    stopReplay(); $("replay").classList.remove("on"); $("btnPlay").textContent = "▶ Replay";
     if(ghost){ map.removeLayer(ghost); ghost = null; } if(stopLayer){ map.removeLayer(stopLayer); stopLayer = null; }
     if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; } if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
-    segSel = -1; return;
+    segSel = -1;
+    follow = true; const v = vehicles.find(x => x.id === selId); if(v) focusOn(v, 16);   // on revient sur la toupie
+    return;
   }
   if(hist.length < 2){ toast("Pas de trajet sur cette période."); return; }
   follow = false;
@@ -706,6 +710,13 @@ $("btnPlay").onclick = () => {
   $("rSlider").min = 0; $("rSlider").max = hist.length-1; $("rSlider").value = 0;
   $("rTime").textContent = "--:--"; $("rSpeed").textContent = "";
   segSel = -1; drawStops(); renderSegs();
+  // on lance tout de suite le dernier trajet (celui depuis le dernier arrêt)
+  let last = -1; segs.forEach((x, i) => { if(x.type === "trip") last = i; });
+  if(last >= 0){
+    segSel = last; highlight(segs[last].a, segs[last].b); playRange(segs[last].a, segs[last].b, true);
+    const row = document.querySelector('#segs [data-i="' + last + '"]');
+    if(row) row.scrollIntoView({block:"nearest"});
+  }
 };
 $("rSlider").oninput = e => { stopReplay(); showGhost(+e.target.value); renderSegs(); };
 
