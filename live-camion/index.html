@@ -30,6 +30,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .leaflet-control-attribution{font-size:9px;background:rgba(0,0,0,.45)!important;color:#ddd!important}
 .leaflet-control-attribution a{color:#ddd!important}
 .leaflet-top{top:calc(var(--safe-t) + 64px)}
+.leaflet-bar{border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35)!important}
+.leaflet-bar a,.leaflet-bar a:hover{width:40px!important;height:40px!important;line-height:40px!important;background:var(--panel)!important;color:#fff!important;border-bottom-color:var(--line)!important;font-size:20px!important}
+.leaflet-bar a.fit{display:grid;place-items:center}
+.leaflet-bar a:active{background:var(--gd)!important}
 
 /* Barre du haut */
 .top{position:fixed;z-index:1000;top:calc(var(--safe-t) + 10px);left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
@@ -133,7 +137,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">Connexion…</span></div>
     </div>
   </div>
-  <button class="ibtn" id="btnFit" title="Voir tous les camions">⤢</button>
   <button class="ibtn" id="btnMenu" title="Paramètres">⚙︎</button>
 </div>
 
@@ -414,7 +417,21 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/Worl
   {maxNativeZoom:19, maxZoom:20, opacity:.55}).addTo(map);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
   {maxNativeZoom:19, maxZoom:20}).addTo(map);
-L.control.zoom({position:"topright"}).addTo(map);
+L.control.zoom({position:"topright", zoomInTitle:"Zoomer", zoomOutTitle:"Dézoomer"}).addTo(map);
+/* Bouton « voir toutes les toupies » : une cible discrète sous le zoom */
+const FitCtl = L.Control.extend({
+  options:{position:"topright"},
+  onAdd(){
+    const box = L.DomUtil.create("div", "leaflet-bar");
+    const a = L.DomUtil.create("a", "fit", box);
+    a.href = "#"; a.title = "Voir toutes les toupies"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Voir toutes les toupies");
+    a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="#17b546" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke-linecap="round"/></svg>';
+    L.DomEvent.disableClickPropagation(box);
+    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); stopReplay(); fitAll(); });
+    return box;
+  }
+});
+new FitCtl().addTo(map);
 
 let source = null, timer = null, zoneLayer = null, first = true;
 const markers = {};            // id -> L.marker
@@ -686,7 +703,6 @@ $("btnToggle").onclick = () => {
   $("btnToggle").textContent = s.classList.contains("collapsed") ? "Liste ▴" : "Masquer ▾";
 };
 $("grab").onclick = () => $("btnToggle").click();
-$("btnFit").onclick = () => { if(selId) unselect(); fitAll(); };
 $("btnMenu").onclick = () => {
   $("sAccount").textContent = source ? source.label : "";
   $("sHide").value = prefs.hide; $("sZone").value = prefs.zone;
