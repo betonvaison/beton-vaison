@@ -287,19 +287,29 @@ const AVATARS = [
 ];
 const avatarOf = name => { const n = String(name || "").toUpperCase(); const a = AVATARS.find(x => n.includes(x.match)); return a ? a.face : null; };
 const FACES = {
-  moustache: `<circle cx="20" cy="20" r="13" fill="#f6c7a1"/>
-    <path d="M7 19.5C7 10 12.5 6.5 20 6.5S33 10 33 19.5Z" fill="#e0262c"/>
-    <path d="M6.5 19.6C13 16.8 27 16.8 33.5 19.6V21.4C27 18.8 13 18.8 6.5 21.4Z" fill="#a81b20"/>
-    <ellipse cx="16.6" cy="22.6" rx="1.2" ry="1.6" fill="#1d1d1d"/><ellipse cx="23.4" cy="22.6" rx="1.2" ry="1.6" fill="#1d1d1d"/>
-    <circle cx="20" cy="25.6" r="2.9" fill="#eea57f"/>
-    <path d="M12.5 28.6C14.5 25.8 17.6 26.6 20 28C22.4 26.6 25.5 25.8 27.5 28.6C25.6 30.6 22.6 30 20 29C17.4 30 14.4 30.6 12.5 28.6Z" fill="#1d1d1d"/>`,
-  cochon: `<circle cx="20" cy="20" r="13" fill="#f7b8b0"/>
-    <path d="M8.5 15L10 6.8L16 11.5Z" fill="#ee8a92"/><path d="M31.5 15L30 6.8L24 11.5Z" fill="#ee8a92"/>
-    <circle cx="16" cy="18.6" r="1.5" fill="#1d1d1d"/><circle cx="24" cy="18.6" r="1.5" fill="#1d1d1d"/>
-    <circle cx="16.5" cy="18.1" r=".45" fill="#fff"/><circle cx="24.5" cy="18.1" r=".45" fill="#fff"/>
-    <ellipse cx="20" cy="24.4" rx="4.6" ry="3.3" fill="#ee8a92"/>
-    <ellipse cx="18.5" cy="24.4" rx=".85" ry="1.3" fill="#6b2f2f"/><ellipse cx="21.5" cy="24.4" rx=".85" ry="1.3" fill="#6b2f2f"/>
-    <path d="M16.8 29.2Q20 31.4 23.2 29.2" stroke="#6b2f2f" stroke-width="1" fill="none" stroke-linecap="round"/>`
+  moustache: `<ellipse cx="8.8" cy="22.5" rx="2" ry="2.6" fill="#f3b98e" stroke="#111" stroke-width=".8"/><ellipse cx="31.2" cy="22.5" rx="2" ry="2.6" fill="#f3b98e" stroke="#111" stroke-width=".8"/>
+    <circle cx="20" cy="21" r="12" fill="#f8c9a0" stroke="#111" stroke-width="1.2"/>
+    <path d="M9.6 17.5Q9.2 22 11 24L12.4 18Z" fill="#4a2a12"/><path d="M30.4 17.5Q30.8 22 29 24L27.6 18Z" fill="#4a2a12"/>
+    <path d="M7.2 18.4C7 10 12.6 6 20 6S33 10 32.8 18.4Z" fill="#e0262c" stroke="#111" stroke-width="1.1"/>
+    <path d="M11 13.6Q13 9 18 7.6" stroke="#ff8a8e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M6.4 18.2Q20 14.6 33.6 18.2Q34.4 20.6 32.6 20.4Q20 17.6 7.4 20.4Q5.6 20.6 6.4 18.2Z" fill="#a81b20" stroke="#111" stroke-width=".9"/>
+    <circle cx="20" cy="11.8" r="3.6" fill="#fff" stroke="#111" stroke-width=".6"/>
+    <text x="20" y="13.3" font-size="4" font-weight="900" font-family="Archivo,Arial,sans-serif" text-anchor="middle" fill="#13753a">BV</text>
+    <path d="M14 21.8Q16 20.6 18 21.6" stroke="#3a2210" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M22 21.6Q24 20.6 26 21.8" stroke="#3a2210" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <ellipse cx="16.3" cy="24.2" rx="1.6" ry="2.1" fill="#fff" stroke="#111" stroke-width=".5"/><ellipse cx="23.7" cy="24.2" rx="1.6" ry="2.1" fill="#fff" stroke="#111" stroke-width=".5"/>
+    <ellipse cx="16.7" cy="24.5" rx=".9" ry="1.3" fill="#1f4fa8"/><ellipse cx="23.3" cy="24.5" rx=".9" ry="1.3" fill="#1f4fa8"/>
+    <circle cx="17" cy="24" r=".35" fill="#fff"/><circle cx="23.6" cy="24" r=".35" fill="#fff"/>
+    <ellipse cx="20" cy="27.2" rx="3" ry="2.5" fill="#f0a77c" stroke="#111" stroke-width=".6"/><circle cx="19" cy="26.4" r=".7" fill="#fff" opacity=".7"/>
+    <path d="M11.6 30.4C12.8 27.6 16.4 27.6 20 29.2C23.6 27.6 27.2 27.6 28.4 30.4C26.8 31.6 25.2 30.8 24.4 31.8C22.6 32.4 21 31.4 20 30.8C19 31.4 17.4 32.4 15.6 31.8C14.8 30.8 13.2 31.6 11.6 30.4Z" fill="#2a170a"/>`,
+  cochon: `<path d="M9 14L8.6 6.4L16 10.6Z" fill="#f7b8b0" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/><path d="M31 14L31.4 6.4L24 10.6Z" fill="#f7b8b0" stroke="#111" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M10 12.4L9.8 8.6L13.8 10.8Z" fill="#ee8a92"/><path d="M30 12.4L30.2 8.6L26.2 10.8Z" fill="#ee8a92"/>
+    <circle cx="20" cy="21" r="12" fill="#f7b8b0" stroke="#111" stroke-width="1.4"/>
+    <circle cx="12.8" cy="24.6" r="1.8" fill="#f48fa0" opacity=".7"/><circle cx="27.2" cy="24.6" r="1.8" fill="#f48fa0" opacity=".7"/>
+    <circle cx="16" cy="19.6" r="1.6" fill="#111"/><circle cx="24" cy="19.6" r="1.6" fill="#111"/>
+    <circle cx="16.5" cy="19.1" r=".5" fill="#fff"/><circle cx="24.5" cy="19.1" r=".5" fill="#fff"/>
+    <ellipse cx="20" cy="25.2" rx="5" ry="3.6" fill="#ee8a92" stroke="#111" stroke-width=".9"/>
+    <ellipse cx="18.3" cy="25.2" rx=".9" ry="1.4" fill="#6b2f2f"/><ellipse cx="21.7" cy="25.2" rx=".9" ry="1.4" fill="#6b2f2f"/>
+    <path d="M17 30.4Q20 32.4 23 30.4" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/>`
 };
 let avN = 0;
 
@@ -316,9 +326,9 @@ function iconHTML(state, bearing, size, name){
   if(face){
     const id = "av" + (++avN), s2 = Math.round(size * 1.15);
     return `<svg width="${s2}" height="${s2}" viewBox="0 0 40 40" style="display:block;overflow:visible">
-      ${ptr}<circle cx="20" cy="20" r="18.5" fill="#fff"/><circle cx="20" cy="20" r="17" fill="${c}"/>
-      <clipPath id="${id}"><circle cx="20" cy="20" r="13"/></clipPath>
-      <g clip-path="url(#${id})"${state === "off" ? ' opacity=".55"' : ""}>${FACES[face]}</g></svg>`;
+      ${ptr}<circle cx="20" cy="20" r="19" fill="#fff"/><circle cx="20" cy="20" r="18" fill="${c}"/><circle cx="20" cy="20" r="12.4" fill="#fff"/>
+      <g transform="translate(20 20) scale(.8) translate(-20 -20)"><clipPath id="${id}"><circle cx="20" cy="20" r="14.6"/></clipPath>
+      <g clip-path="url(#${id})"${state === "off" ? ' opacity=".5"' : ""}>${FACES[face]}</g></g></svg>`;
   }
   const flip = state === "drive" && b > 180;          // regarde à gauche quand il va vers l'ouest
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="display:block;overflow:visible">
