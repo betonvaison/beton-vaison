@@ -421,7 +421,7 @@ function GeotabSource(session){
         else state = "stop";
         let sinceD = new Date(Date.now() - parseDur(s.currentStateDuration));
         if(state === "off" && ig && !ig.on) sinceD = ig.at;
-        return {id, name:names[id], lat:s.latitude, lng:s.longitude, state, speed:s.speed, bearing:s.bearing, since:sinceD, updated:new Date(s.dateTime), fuel:fuel[id]};
+        return {id, name:names[id], lat:s.latitude, lng:s.longitude, state, speed:s.speed, bearing:s.bearing, since:sinceD, updated:new Date(s.dateTime), fuel:fuel[id], ign: ig ? ig.on : null, ignAt: ig ? ig.at : null};
       });
     },
     async history(id, from, to){
@@ -653,7 +653,8 @@ function renderDetail(){
   if(!v){ $("dStatus").textContent = "Plus de données"; return; }
   $("dIco").innerHTML = iconHTML(v.state, v.bearing, 36, v.name);
   $("dName").innerHTML = esc(v.name) + " " + fuelHTML(v);
-  $("dStatus").textContent = statusText(v) + " · màj " + hhmm(v.updated);
+  $("dStatus").textContent = statusText(v) + " · màj " + hhmm(v.updated)
+    + (v.state === "drive" ? "" : v.ign == null ? " · contact : pas d'info" : " · contact " + (v.ign ? "mis" : "coupé") + " (" + hhmm(v.ignAt) + ")");
   $("btnGo").href = "https://www.google.com/maps/dir/?api=1&destination=" + v.lat.toFixed(6) + "," + v.lng.toFixed(6);
 }
 function clearRoute(){
