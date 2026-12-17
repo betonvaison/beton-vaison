@@ -183,11 +183,32 @@ body.pc .sheet.focus{bottom:auto}
 .days .dlab{flex:1;position:relative;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14.5px}
 .days .dlab input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .sheet.focus .days{display:none}
+
+/* Recherche d'adresse */
+.search{position:fixed;z-index:1100;top:calc(var(--safe-t) + 10px);left:10px;right:10px;display:none;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:6px}
+.search.on{display:block}
+.search form{display:flex;gap:6px;align-items:center}
+.search input{flex:1;min-width:0;height:44px;border:0;outline:0;font-size:16px;padding:0 10px;background:var(--soft);border-radius:10px}
+.search .x{width:44px;height:44px;border-radius:10px;font-size:18px;background:var(--soft)}
+.sres{max-height:50vh;overflow:auto}
+.sres button{display:block;width:100%;text-align:left;padding:10px;border-radius:10px}
+.sres button:hover,.sres button:active{background:var(--soft)}
+.sres b{display:block;font-size:15px}
+.sres span{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sres .sn{padding:10px;color:var(--mute);font-size:14px}
+body.pc .search{left:calc(clamp(320px,28vw,400px) + 24px);right:auto;width:440px;top:12px}
+.gps .bt{flex-wrap:wrap}
+
+.lbl-places{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgba(0,0,0,.9)) brightness(1.15)}
 </style>
 </head>
 <body>
 <div id="map"></div>
 
+<div class="search" id="search">
+  <form id="sForm"><input type="search" id="sQ" placeholder="Adresse, ville, lieu…" autocomplete="off" enterkeyhint="search"><button type="button" class="x" id="sX" aria-label="Fermer">✕</button></form>
+  <div class="sres" id="sRes"></div>
+</div>
 <div class="top">
   <div class="pill brand">
     <img src="img/logo.png" alt="Béton Vaison">
@@ -196,6 +217,7 @@ body.pc .sheet.focus{bottom:auto}
       <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">Connexion…</span></div>
     </div>
   </div>
+  <button class="ibtn" id="btnSearch" title="Rechercher une adresse" aria-label="Rechercher une adresse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
   <button class="ibtn" id="btnMenu" title="Paramètres">⚙︎</button>
 </div>
 
@@ -537,8 +559,9 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/
   {maxNativeZoom:19, maxZoom:20, attribution:"Imagerie © Esri"}).addTo(map);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
   {maxNativeZoom:19, maxZoom:20, opacity:.55}).addTo(map);
+// Noms des villes : tuiles affichées en double taille + contour sombre pour bien les lire sur le satellite
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-  {maxNativeZoom:19, maxZoom:20}).addTo(map);
+  {tileSize:512, zoomOffset:-1, minZoom:1, maxNativeZoom:19, maxZoom:20, className:"lbl-places"}).addTo(map);
 L.control.zoom({position:"topright", zoomInTitle:"Zoomer", zoomOutTitle:"Dézoomer"}).addTo(map);
 /* Bouton « voir toutes les toupies » : une cible discrète sous le zoom */
 const FitCtl = L.Control.extend({
@@ -578,6 +601,8 @@ function sharePoint(lat, lng, label){
       <div class="lb">${label ? esc(label) : "Point GPS"}</div>
       <div class="co">${g.c}</div>
       <div class="bt">
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Y aller</a>
+        <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener">🚶 Vue réelle</a>
         <button class="g" data-a="share">Partager</button>
       </div></div>`).openOn(map);
   const el = gpsPopup.getElement();
@@ -589,6 +614,28 @@ function sharePoint(lat, lng, label){
   });
 }
 map.on("click", e => sharePoint(e.latlng.lat, e.latlng.lng));
+
+/* Recherche d'adresse (OpenStreetMap / Nominatim), résultats proches de Vaison en premier */
+$("btnSearch").onclick = () => { $("search").classList.add("on"); setTimeout(() => $("sQ").focus(), 30); };
+$("sX").onclick = () => { $("search").classList.remove("on"); $("sRes").innerHTML = ""; $("sQ").value = ""; $("sQ").blur(); };
+$("sForm").onsubmit = async e => {
+  e.preventDefault();
+  const q = $("sQ").value.trim(); if(!q) return;
+  $("sRes").innerHTML = '<div class="sn">Recherche…</div>';
+  try{
+    const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=fr&accept-language=fr&viewbox=4.6,44.55,5.6,43.95&q=" + encodeURIComponent(q);
+    const r = await (await fetch(u)).json();
+    if(!r.length){ $("sRes").innerHTML = '<div class="sn">Aucun résultat. Essayez avec la ville (ex. « 12 rue … Vaison »).</div>'; return; }
+    $("sRes").innerHTML = r.map((x, i) => { const parts = x.display_name.split(", ");
+      return `<button data-i="${i}"><b>${esc(parts.slice(0, 2).join(", "))}</b><span>${esc(parts.slice(2).join(", "))}</span></button>`; }).join("");
+    $("sRes").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+      const x = r[+b.dataset.i], lat = +x.lat, lng = +x.lon, name = x.display_name.split(", ").slice(0, 2).join(", ");
+      $("sX").click(); follow = false;
+      map.once("moveend", () => sharePoint(lat, lng, name));
+      map.flyTo(focusPt(lat, lng, 17), 17, {duration:.8});
+    });
+  }catch(err){ console.error(err); $("sRes").innerHTML = '<div class="sn">Recherche impossible pour le moment.</div>'; }
+};
 gpsPopup.on("remove", () => { if(gpsPin){ map.removeLayer(gpsPin); gpsPin = null; } });
 
 let source = null, timer = null, zoneLayer = null, first = true;
@@ -696,6 +743,10 @@ let segs = [], segSel = -1, stopLayer = null, hiLayer = null;
 let follow = false;                         // la carte suit la toupie sélectionnée
 map.on("dragstart", () => follow = false);  // si on bouge la carte à la main, on arrête de suivre
 /* Centre la toupie dans la partie visible de la carte (au-dessus du panneau du bas) */
+function focusPt(lat, lng, zoom){
+  const pt = map.project([lat, lng], zoom).add(isPC() ? [-sheetW()/2, 0] : [0, sheetH()/2 - 30]);
+  return map.unproject(pt, zoom);
+}
 function focusOn(v, zoom, pan){
   const pt = map.project([v.lat, v.lng], zoom).add(isPC() ? [-sheetW()/2, 0] : [0, sheetH()/2 - 30]);
   const c = map.unproject(pt, zoom);
