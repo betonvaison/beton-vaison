@@ -51,7 +51,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 /* Panneau du bas : blanc */
 .sheet{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;padding:8px 12px calc(var(--safe-b) + 10px);box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:64vh;display:flex;flex-direction:column}
-.grab{width:40px;height:5px;border-radius:3px;background:#d5d9d6;margin:2px auto 8px}
+.grab{width:40px;height:5px;border-radius:3px;background:#d5d9d6;margin:2px auto 8px;position:relative;cursor:grab}
+.grab::before{content:"";position:absolute;left:-60px;right:-60px;top:-12px;bottom:-10px}
+.grab,.summary{touch-action:none}
+.sheet.dragging .list{display:block!important}
 .summary{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
 .counts{display:flex;gap:12px;font-size:13.5px;color:var(--mute)}
 .counts span{display:flex;align-items:center;gap:5px}
@@ -841,7 +844,48 @@ $("btnToggle").onclick = () => {
   const s = $("sheet"); s.classList.toggle("collapsed");
   $("btnToggle").textContent = s.classList.contains("collapsed") ? "Liste ▴" : "Masquer ▾";
 };
-$("grab").onclick = () => $("btnToggle").click();
+$("grab").onclick = () => { if(!dragDone) $("btnToggle").click(); };
+
+// Glisser le haut du panneau avec le doigt (ou la souris) pour descendre / remonter la liste.
+let drag = null, dragDone = false;
+function setCollapsed(c){
+  $("sheet").classList.toggle("collapsed", c);
+  $("btnToggle").textContent = c ? "Liste ▴" : "Masquer ▾";
+}
+function dragStart(e){
+  const sh = $("sheet");
+  if(sh.classList.contains("has-sel") || !e.target.closest(".grab,.summary")) return;
+  const list = $("list"), was = sh.classList.contains("collapsed");
+  sh.classList.add("dragging"); list.style.transition = "none"; list.style.maxHeight = "";
+  const full = Math.max(list.offsetHeight, 1);
+  drag = {y:e.clientY, full, start: was ? 0 : full, h: was ? 0 : full, was, moved:false, id:e.pointerId};
+  list.style.maxHeight = drag.start + "px"; dragDone = false;
+}
+function dragMove(e){
+  if(!drag || e.pointerId !== drag.id) return;
+  const dy = e.clientY - drag.y;
+  if(!drag.moved && Math.abs(dy) < 6) return;
+  if(!drag.moved){ drag.moved = true; try{ e.target.setPointerCapture(e.pointerId); }catch(_){} }
+  drag.h = Math.min(drag.full, Math.max(0, drag.start - dy));
+  $("list").style.maxHeight = drag.h + "px";
+  e.preventDefault();
+}
+function dragEnd(e){
+  if(!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag, list = $("list"), sh = $("sheet"); drag = null;
+  if(!d.moved){ sh.classList.remove("dragging"); list.style.maxHeight = ""; list.style.transition = ""; return; }
+  dragDone = true; setTimeout(() => dragDone = false, 350);
+  // Décision : il suffit de tirer d'un quart dans un sens pour basculer.
+  const collapse = d.was ? d.h < d.full * 0.25 : d.h < d.full * 0.75;
+  list.style.transition = "max-height .2s ease";
+  list.style.maxHeight = (collapse ? 0 : d.full) + "px";
+  setTimeout(() => { list.style.transition = ""; list.style.maxHeight = ""; sh.classList.remove("dragging"); setCollapsed(collapse); }, 210);
+}
+$("sheet").addEventListener("pointerdown", dragStart);
+window.addEventListener("pointermove", dragMove, {passive:false});
+window.addEventListener("pointerup", dragEnd);
+window.addEventListener("pointercancel", dragEnd);
+$("btnToggle").addEventListener("click", e => { if(dragDone) e.stopImmediatePropagation(); }, true);
 $("btnMenu").onclick = () => {
   $("sAccount").textContent = source ? source.label : "";
   $("sHide").value = prefs.hide; $("sZone").value = prefs.zone;
