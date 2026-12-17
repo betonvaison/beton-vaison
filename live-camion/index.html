@@ -18,111 +18,126 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
+/* Noir, blanc et une touche de vert Béton Vaison */
 :root{
-  --bg:#0d2618;--panel:rgba(13,38,24,.94);--line:rgba(255,255,255,.13);--txt:#fff;--mute:#a9c4b2;
-  --g:#17b546;--gd:#13753a;--go:#17b546;--stop:#f59e0b;--off:#e5484d;--zone:#facc15;--route:#17b546;
+  --ink:#111;--paper:#fff;--soft:#f2f4f3;--line:#e3e6e4;--mute:#667068;
+  --g:#17b546;--gd:#13753a;--gl:#e7f7ec;--stop:#f59e0b;--off:#e5484d;
   --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:15px/1.4 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#111;color:var(--ink);font:15px/1.4 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-#map{position:fixed;inset:0;background:#1b2a22}
+#map{position:fixed;inset:0;background:#2b2f2c}
 .leaflet-control-attribution{font-size:9px;background:rgba(0,0,0,.45)!important;color:#ddd!important}
 .leaflet-control-attribution a{color:#ddd!important}
 .leaflet-top{top:calc(var(--safe-t) + 64px)}
-.leaflet-bar{border:1px solid var(--line)!important;border-radius:12px!important;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35)!important}
-.leaflet-bar a,.leaflet-bar a:hover{width:40px!important;height:40px!important;line-height:40px!important;background:var(--panel)!important;color:#fff!important;border-bottom-color:var(--line)!important;font-size:20px!important}
+.leaflet-bar{border:0!important;border-radius:12px!important;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.3)!important}
+.leaflet-bar a,.leaflet-bar a:hover{width:42px!important;height:42px!important;line-height:42px!important;background:#fff!important;color:var(--ink)!important;border-bottom-color:var(--line)!important;font-size:20px!important}
 .leaflet-bar a.fit{display:grid;place-items:center}
-.leaflet-bar a:active{background:var(--gd)!important}
+.leaflet-bar a:active{background:var(--gl)!important}
 
-/* Barre du haut */
+/* Barre du haut : noire, logo lisible */
 .top{position:fixed;z-index:1000;top:calc(var(--safe-t) + 10px);left:10px;right:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
-.pill{pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:14px;padding:9px 14px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.pill{pointer-events:auto;display:flex;align-items:center;gap:10px;background:#111;color:#fff;border-radius:14px;padding:9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .brand{flex:1;min-width:0}
-.brand b{font-size:17px;font-weight:800;font-stretch:112%;white-space:nowrap;letter-spacing:.01em}
+.brand b{font-size:17px;font-weight:800;font-stretch:112%;white-space:nowrap}
 .brand img{height:30px;width:auto;flex:none}
-.live{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12.5px;white-space:nowrap}
+.live{display:flex;align-items:center;gap:6px;color:#b9bfbb;font-size:12.5px;white-space:nowrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(23,181,70,.6);animation:pulse 2s infinite}
 .dot.err{background:var(--off);animation:none}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(23,181,70,0)}100%{box-shadow:0 0 0 0 rgba(23,181,70,0)}}
-.ibtn{pointer-events:auto;width:44px;height:44px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.ibtn{pointer-events:auto;width:46px;height:46px;display:grid;place-items:center;background:#fff;color:var(--ink);border-radius:14px;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 
-/* Panneau du bas */
-.sheet{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:8px 12px calc(var(--safe-b) + 10px);box-shadow:0 -8px 30px rgba(0,0,0,.4);max-height:62vh;display:flex;flex-direction:column}
-.grab{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:2px auto 8px}
-.summary{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 4px 8px}
+/* Panneau du bas : blanc */
+.sheet{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;padding:8px 12px calc(var(--safe-b) + 10px);box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:64vh;display:flex;flex-direction:column}
+.grab{width:40px;height:5px;border-radius:3px;background:#d5d9d6;margin:2px auto 8px}
+.summary{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
 .counts{display:flex;gap:12px;font-size:13.5px;color:var(--mute)}
 .counts span{display:flex;align-items:center;gap:5px}
+.counts b{color:var(--ink)}
 .counts i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .toggle{font-size:13px;color:var(--mute);padding:6px 8px}
-.list{overflow:auto;max-height:34vh;-webkit-overflow-scrolling:touch;margin:0 -4px}
+.list{overflow:auto;max-height:36vh;-webkit-overflow-scrolling:touch;margin:4px -4px 0}
 .sheet.collapsed .list{display:none}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 8px;border-radius:12px}
-.row:active,.row.sel{background:rgba(255,255,255,.07)}
-.row .ico{width:30px;height:30px;flex:none;display:grid;place-items:center}
-.row .nm{font-weight:700;font-size:15.5px;font-stretch:105%}
+.row:active,.row.sel{background:var(--soft)}
+.row .ico{width:32px;height:32px;flex:none;display:grid;place-items:center}
+.row .nm{font-weight:800;font-size:15.5px;font-stretch:105%}
 .row .st{color:var(--mute);font-size:13px}
-.row .chev{margin-left:auto;color:var(--mute)}
+.row .chev{margin-left:auto;color:#a3aaa5;font-size:20px}
 
 /* Fiche camion */
-.detail{display:none}
+.detail{display:none;overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .sheet.has-sel .detail{display:block}
 .sheet.has-sel .summary,.sheet.has-sel .list{display:none}
 .dh{display:flex;align-items:center;gap:12px;padding:0 4px 10px}
-.dh .nm{font-size:20px;font-weight:800;font-stretch:108%}
+.dh .nm{font-size:21px;font-weight:800;font-stretch:108%}
 .dh .st{color:var(--mute);font-size:13.5px}
-.dh .close{margin-left:auto;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);font-size:18px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 4px 10px}
-.chip{padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.08);font-size:13.5px;font-weight:600}
-.chip.on{background:var(--g);color:#fff}
+.dh .close{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--soft);font-size:18px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 6px}
-.big{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:12px;background:rgba(255,255,255,.1);font-weight:700;text-decoration:none;color:var(--txt)}
+.big{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;background:var(--soft);font-weight:700;text-decoration:none;color:var(--ink)}
 .big.primary{background:var(--g);color:#fff}
-.replay{display:none;padding:6px 4px 4px}
+.big.dark{background:#111;color:#fff}
+.note{color:var(--mute);font-size:13px;padding:4px 4px 2px}
+.replay{display:none;padding:4px 4px 4px}
 .replay.on{display:block}
 .replay input{width:100%;accent-color:var(--g)}
 .rinfo{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:2px}
-.note{color:var(--mute);font-size:12.5px;padding:2px 4px 4px}
-.detail{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
-.segs{margin-top:8px;border-top:1px solid var(--line)}
-.segs h3{font-size:13px;font-weight:600;color:var(--mute);margin:10px 4px 4px}
-.seg{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 8px;border-radius:12px}
-.seg .px{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);font-size:11px}
-.seg b{display:block;font-size:15px;font-weight:700}
-.seg small{color:var(--mute);font-size:13px}
-.seg.on{background:rgba(23,181,70,.18)}
-.seg.on .px{background:var(--g)}
-.stp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:4px 8px 4px 8px;color:var(--mute);font-size:13px}
-.stp .ln{width:30px;flex:none;display:flex;justify-content:center}
-.stp .ln i{width:10px;height:10px;border-radius:50%;background:var(--stop);border:2px solid #fff}
-.stp.on{color:#fff}
-.stp b{color:#fff;font-weight:700}
+
+/* Journée : frise verticale trajets / arrêts */
+.segs{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+.segs h3{font-size:13px;font-weight:600;color:var(--mute);margin:8px 4px 6px}
+.tl{position:relative}
+.tl::before{content:"";position:absolute;left:24px;top:22px;bottom:22px;width:2px;background:var(--line)}
+.it{position:relative;display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 8px;border-radius:12px}
+.it .nd{width:32px;height:32px;flex:none;display:grid;place-items:center;position:relative;z-index:1;background:var(--paper);border-radius:50%}
+.it .tx{min-width:0}
+.it .t1{display:block;font-size:15.5px;font-weight:800}
+.it .t2{display:block;color:var(--mute);font-size:13px}
+.it .go{margin-left:auto;width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:12px}
+.it.stop .t1{font-weight:700}
+.it.on{background:var(--gl)}
+.it.on .go{background:var(--g);color:#fff}
+.it.all{border:1px solid var(--line);margin-bottom:6px}
+.it.all .nd{background:#111;color:#fff;font-size:14px}
+
+/* Gasoil */
+.fuel{display:inline-flex;align-items:center;gap:3px;vertical-align:2px;margin-left:4px;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;font-stretch:100%}
+.fuel.low{background:#fde8e8;color:var(--off)}
+.tk .lf{color:#8ee6a8;font-weight:800}
+.tk .lf.low{color:#ff8a8d}
+.tk.sel .lf{color:#fff}
 
 /* Marqueurs */
 .tk{position:absolute;left:0;top:0;line-height:0}
-.tk .lbl{position:absolute;left:50%;top:100%;transform:translate(-50%,3px);white-space:nowrap;background:rgba(13,38,24,.85);color:#fff;font:700 11.5px/1 Archivo,system-ui,-apple-system,sans-serif;padding:4px 6px;border-radius:6px;pointer-events:none}
-.tk.sel .lbl{background:#fff;color:#000}
+.tk .lbl{position:absolute;left:50%;top:100%;transform:translate(-50%,3px);white-space:nowrap;background:#111;color:#fff;font:700 11.5px/1 Archivo,system-ui,-apple-system,sans-serif;padding:4px 6px;border-radius:6px;pointer-events:none}
+.tk.sel .lbl{background:var(--g);color:#fff}
 .tk .ring{position:absolute;inset:-6px;border-radius:50%;border:3px solid #fff;opacity:0}
 .tk.sel .ring{opacity:1;animation:ring 1.6s infinite}
 @keyframes ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.5);opacity:0}}
 
-/* Écrans connexion / paramètres */
-.modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,12,8,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* Connexion (noir, logo) / paramètres (blanc) */
+.modal{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .modal.on{display:flex}
-.card{width:min(420px,100%);max-height:90vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card{width:min(420px,100%);max-height:90vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:18px;padding:22px}
+#login{background:#111}
+#login .card{background:#111;color:#fff;border:1px solid #2a2a2a}
 .card h2{margin:0 0 4px;font-size:24px;font-weight:800;font-stretch:112%}
 .card .logo{height:54px;width:auto;display:block;margin:0 0 14px}
 .card p{color:var(--mute);margin:0 0 16px;font-size:14px}
+#login .card p,#login .card label,#login .card small{color:#b9bfbb}
 .card label{display:block;font-size:13px;color:var(--mute);margin:12px 0 5px}
-.card input[type=text],.card input[type=password]{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--line);background:#08190f;color:var(--txt);padding:0 12px;font:inherit;font-size:16px}
-.card .big{width:100%;margin-top:16px}
-.card .err{color:#fca5a5;font-size:13.5px;margin-top:10px;min-height:1em}
-.card .sep{text-align:center;color:var(--mute);font-size:13px;margin:16px 0 0}
+.card input[type=text]{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+#login .card input[type=text]{background:#1c1c1c;border-color:#333;color:#fff}
+.card input:focus{outline:2px solid var(--g);outline-offset:1px}
+.card .big{width:100%;margin-top:14px}
+.card .err{color:var(--off);font-size:13.5px;margin-top:10px;min-height:1em}
+#login .card .err{color:#ff8a8d}
 .card small{display:block;color:var(--mute);font-size:12px;margin-top:5px}
 .secret{-webkit-text-security:disc;text-security:disc}
-.chk{display:flex!important;align-items:center;gap:10px;color:var(--txt)!important;font-size:14.5px!important;margin-top:16px!important}
+.chk{display:flex!important;align-items:center;gap:10px;color:inherit!important;font-size:14.5px!important;margin-top:16px!important}
 .chk input{width:22px;height:22px;accent-color:var(--g)}
-.toast{position:fixed;z-index:3000;left:50%;top:calc(var(--safe-t) + 70px);transform:translateX(-50%);background:#111;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-size:14px;display:none;max-width:90vw}
+.toast{position:fixed;z-index:3000;left:50%;top:calc(var(--safe-t) + 70px);transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;display:none;max-width:90vw;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .toast.on{display:block}
 </style>
 </head>
@@ -144,7 +159,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="grab" id="grab"></div>
   <div class="summary">
     <div class="counts">
-      <span><i style="background:var(--go)"></i><b id="cGo">0</b>&nbsp;en route</span>
+      <span><i style="background:var(--g)"></i><b id="cGo">0</b>&nbsp;en route</span>
       <span><i style="background:var(--stop)"></i><b id="cStop">0</b>&nbsp;arrêtés</span>
       <span><i style="background:var(--off)"></i><b id="cOff">0</b>&nbsp;éteints</span>
     </div>
@@ -158,14 +173,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       <div><div class="nm" id="dName"></div><div class="st" id="dStatus"></div></div>
       <button class="close" id="dClose">✕</button>
     </div>
-    <div class="chips" id="chips">
-      <button class="chip" data-h="1">1 h</button>
-      <button class="chip on" data-h="3">3 h</button>
-      <button class="chip" data-h="day">Journée</button>
-    </div>
     <div class="actions">
       <button class="big primary" id="btnPlay">▶ Replay</button>
-      <a class="big" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
+      <a class="big dark" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
     </div>
     <div class="note" id="dNote"></div>
     <div class="replay" id="replay">
@@ -255,7 +265,7 @@ function toast(msg, ms){
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("on"), ms || 3500);
 }
 const STATE = {
-  drive:{label:"En route",  color:"var(--go)"},
+  drive:{label:"En route",  color:"var(--g)"},
   stop: {label:"Arrêté",    color:"var(--stop)"},
   off:  {label:"Éteint",    color:"var(--off)"}
 };
@@ -281,6 +291,12 @@ function iconHTML(state, bearing, size){
       <circle cx="19.2" cy="18.5" r="2.1" stroke="${c}" stroke-width="1"/>
     </g></svg>`;
 }
+// Petit badge gasoil à côté du nom (rouge sous 15 %)
+function fuelHTML(v){
+  if(v.fuel == null) return "";
+  const f = Math.round(v.fuel);
+  return `<span class="fuel${f < 15 ? " low" : ""}" title="Gasoil"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h9v18H4zM6 5v5h5V5zM15 8l3 1.5V18a1 1 0 0 0 2 0v-7l-2-3 1.5-1L22 10v8a3 3 0 0 1-6 0v-7h-1z"/></svg>${f} %</span>`;
+}
 function statusText(v){
   if(v.state === "drive") return "En route" + (v.speed != null ? " · " + Math.round(v.speed) + " km/h" : "");
   const s = since(v.since);
@@ -301,6 +317,7 @@ function GeotabSource(session){
     return j.result;
   }
   let devices = null, devicesAt = 0;
+  const fuel = {}; let fuelAt = 0;          // niveau de gasoil (%), relu toutes les 60 s
   const nowIso = () => new Date().toISOString();
   async function loadDevices(){
     if(devices && Date.now() - devicesAt < 5*60000) return devices;
@@ -327,11 +344,18 @@ function GeotabSource(session){
       const calls = [{method:"Get", params:{typeName:"DeviceStatusInfo"}}];
       ids.forEach(id => calls.push({method:"Get", params:{typeName:"StatusData",
         search:{deviceSearch:{id}, diagnosticSearch:{id:"DiagnosticIgnitionId"}, fromDate:now, toDate:now}}}));
+      const withFuel = Date.now() - fuelAt > 60000;
+      if(withFuel) ids.forEach(id => calls.push({method:"Get", params:{typeName:"StatusData",
+        search:{deviceSearch:{id}, diagnosticSearch:{id:"DiagnosticFuelLevelId"}, fromDate:now, toDate:now}}}));
       let res;
       try{ res = await rpc("ExecuteMultiCall", {calls}); }
       catch(e){ if(e.geotab) throw e; res = [await rpc("Get", {typeName:"DeviceStatusInfo"})]; }
       const ign = {};
       ids.forEach((id, i) => { const r = res[i+1]; if(r && r.length){ const x = r[r.length-1]; ign[id] = {on:x.data >= 1, at:new Date(x.dateTime)}; } });
+      if(withFuel && res.length > ids.length + 1){
+        fuelAt = Date.now();
+        ids.forEach((id, i) => { const r = res[ids.length + 1 + i]; if(r && r.length){ const x = r[r.length-1]; if(x.data >= 0 && x.data <= 100) fuel[id] = x.data; } });
+      }
       return (res[0] || []).filter(s => s.device && names[s.device.id] && s.latitude && s.longitude).map(s => {
         const id = s.device.id, ig = ign[id];
         let state;
@@ -340,7 +364,7 @@ function GeotabSource(session){
         else state = "stop";
         let sinceD = new Date(Date.now() - parseDur(s.currentStateDuration));
         if(state === "off" && ig && !ig.on) sinceD = ig.at;
-        return {id, name:names[id], lat:s.latitude, lng:s.longitude, state, speed:s.speed, bearing:s.bearing, since:sinceD, updated:new Date(s.dateTime)};
+        return {id, name:names[id], lat:s.latitude, lng:s.longitude, state, speed:s.speed, bearing:s.bearing, since:sinceD, updated:new Date(s.dateTime), fuel:fuel[id]};
       });
     },
     async history(id, from, to){
@@ -425,7 +449,7 @@ const FitCtl = L.Control.extend({
     const box = L.DomUtil.create("div", "leaflet-bar");
     const a = L.DomUtil.create("a", "fit", box);
     a.href = "#"; a.title = "Voir toutes les toupies"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Voir toutes les toupies");
-    a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="#17b546" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke-linecap="round"/></svg>';
+    a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="#17b546" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke-linecap="round"/></svg>';
     L.DomEvent.disableClickPropagation(box);
     L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); follow = false; if(selId) unselect(); fitAll(); });
     return box;
@@ -436,7 +460,7 @@ new FitCtl().addTo(map);
 let source = null, timer = null, zoneLayer = null, first = true;
 const markers = {};            // id -> L.marker
 let vehicles = [];             // derniers statuts
-let selId = null, hours = "3";
+let selId = null, hours = "day";
 let routeLayer = null, routeStart = null, ghost = null, hist = [], playing = null;
 
 function hidden(name){
@@ -445,14 +469,14 @@ function hidden(name){
 }
 function makeIcon(v){
   return L.divIcon({className:"tk-wrap", iconSize:[0,0],
-    html:`<div class="tk${v.id === selId ? " sel" : ""}" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(v.state, v.bearing, 34)}<span class="lbl">${esc(v.name)}</span></div>`});
+    html:`<div class="tk${v.id === selId ? " sel" : ""}" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(v.state, v.bearing, 34)}<span class="lbl">${esc(v.name)}${v.fuel != null ? ' <span class="lf' + (v.fuel < 15 ? ' low' : '') + '">' + Math.round(v.fuel) + '%</span>' : ''}</span></div>`});
 }
 function render(){
   const seen = {};
   let c = {drive:0, stop:0, off:0};
   vehicles.forEach(v => {
     seen[v.id] = 1; c[v.state]++;
-    const key = v.state + "|" + Math.round(v.bearing||0) + "|" + (v.id === selId) + "|" + v.name;
+    const key = v.state + "|" + Math.round(v.bearing||0) + "|" + (v.id === selId) + "|" + v.name + "|" + Math.round(v.fuel ?? -1);
     let m = markers[v.id];
     if(!m){
       m = markers[v.id] = L.marker([v.lat, v.lng], {icon:makeIcon(v), zIndexOffset: v.state === "drive" ? 500 : 0}).addTo(map);
@@ -471,7 +495,7 @@ function render(){
   const sorted = vehicles.slice().sort((a,b) => order[a.state]-order[b.state] || a.name.localeCompare(b.name, "fr", {numeric:true}));
   $("list").innerHTML = sorted.map(v => `<button class="row${v.id===selId?" sel":""}" data-id="${esc(v.id)}">
       <span class="ico">${iconHTML(v.state, v.bearing, 32)}</span>
-      <span><div class="nm">${esc(v.name)}</div><div class="st">${esc(statusText(v))}</div></span>
+      <span><div class="nm">${esc(v.name)} ${fuelHTML(v)}</div><div class="st">${esc(statusText(v))}</div></span>
       <span class="chev">›</span></button>`).join("") || `<div class="note" style="padding:12px">Aucun camion à afficher.</div>`;
   if(selId) renderDetail();
 }
@@ -535,7 +559,7 @@ function renderDetail(){
   const v = vehicles.find(x => x.id === selId);
   if(!v){ $("dStatus").textContent = "Plus de données"; return; }
   $("dIco").innerHTML = iconHTML(v.state, v.bearing, 36);
-  $("dName").textContent = v.name;
+  $("dName").innerHTML = esc(v.name) + " " + fuelHTML(v);
   $("dStatus").textContent = statusText(v) + " · màj " + hhmm(v.updated);
   $("btnGo").href = "https://www.google.com/maps/dir/?api=1&destination=" + v.lat.toFixed(6) + "," + v.lng.toFixed(6);
 }
@@ -594,7 +618,7 @@ async function loadRoute(){
     const h = await source.history(id, from, to);
     if(selId !== id) return;
     hist = h;
-    if(h.length < 2){ $("dNote").textContent = "Pas de déplacement sur cette période."; return; }
+    if(h.length < 2){ $("dNote").textContent = "Pas encore de déplacement aujourd'hui."; return; }
     const ll = h.map(p => [p.lat, p.lng]);
     routeLayer = L.layerGroup([
       L.polyline(ll, {color:"#fff", weight:7, opacity:.55}),
@@ -604,32 +628,32 @@ async function loadRoute(){
       .bindTooltip("Départ " + hhmm(h[0].t), {direction:"top"});
     segs = buildSegments();
     const nTrips = segs.filter(x => x.type === "trip").length, nStops = segs.filter(x => x.type === "stop").length;
-    $("dNote").textContent = "Depuis " + hhmm(h[0].t) + " · " + kmTxt(kmOf(0, h.length-1)) + " · " + nTrips + " trajet" + (nTrips>1?"s":"") + ", " + nStops + " arrêt" + (nStops>1?"s":"");
+    $("dNote").textContent = "Aujourd'hui : " + nTrips + " trajet" + (nTrips>1?"s":"") + " · " + nStops + " arrêt" + (nStops>1?"s":"") + " · " + kmTxt(kmOf(0, h.length-1));
   }catch(e){ console.error(e); $("dNote").textContent = "Impossible de charger le trajet."; }
 }
-$("chips").addEventListener("click", e => {
-  const c = e.target.closest(".chip"); if(!c) return;
-  document.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
-  hours = c.dataset.h; stopReplay(); loadRoute();
-});
 $("dClose").onclick = unselect;
 
 /* Liste des trajets et arrêts */
 function renderSegs(){
   let k = 0;
+  const play = i => (i === segSel && playing) ? "❚❚" : "▶";
   const rows = segs.map((x, i) => {
+    const on = i === segSel ? " on" : "";
     if(x.type === "trip"){
       k++;
-      return `<button class="seg${i===segSel?" on":""}" data-i="${i}"><span class="px">${i===segSel && playing ? "❚❚" : "▶"}</span>
-        <span><b>${hhmm(x.start)} → ${x.ongoing ? "en cours" : hhmm(x.end)}</b>
-        <small>Trajet ${k} · ${kmTxt(x.km)} · ${dur(x.end - x.start)}</small></span></button>`;
+      return `<button class="it trip${on}" data-i="${i}"><span class="nd">${iconHTML("drive", 90, 32)}</span>
+        <span class="tx"><span class="t1">Trajet ${k} · ${hhmm(x.start)} → ${x.ongoing ? "en route" : hhmm(x.end)}</span>
+        <span class="t2">${kmTxt(x.km)} en ${dur(x.end - x.start)}</span></span><span class="go">${play(i)}</span></button>`;
     }
-    return `<button class="stp${i===segSel?" on":""}" data-i="${i}"><span class="ln"><i></i></span>
-      <span>${x.ongoing ? "Arrêté depuis <b>" + dur(x.end - x.start) + "</b>" : "Arrêt <b>" + dur(x.end - x.start) + "</b>"}${x.place ? " · " + x.place : ""}
-      · ${hhmm(x.start)}${x.ongoing ? "" : "–" + hhmm(x.end)}</span></button>`;
+    const where = x.place ? " à la " + x.place.toLowerCase() : "";
+    return `<button class="it stop${on}" data-i="${i}"><span class="nd">${iconHTML("stop", 0, 32)}</span>
+      <span class="tx"><span class="t1">${x.ongoing ? "Arrêté depuis " + dur(x.end - x.start) : "Arrêt de " + dur(x.end - x.start)}${where}</span>
+      <span class="t2">${x.ongoing ? "depuis " + hhmm(x.start) : "de " + hhmm(x.start) + " à " + hhmm(x.end)}</span></span><span class="go">📍</span></button>`;
   }).join("");
-  $("segs").innerHTML = `<h3>Dernier trajet en lecture · touchez une ligne pour en voir un autre</h3>
-    <button class="seg${segSel===-2?" on":""}" data-i="-2"><span class="px">${segSel===-2 && playing ? "❚❚" : "▶"}</span><span><b>Tout le trajet</b><small>${kmTxt(kmOf(0, hist.length-1))}</small></span></button>` + rows;
+  $("segs").innerHTML = `<h3>Touchez une ligne pour la voir sur la carte</h3>
+    <button class="it all${segSel===-2?" on":""}" data-i="-2"><span class="nd">☰</span>
+      <span class="tx"><span class="t1">Toute la journée</span><span class="t2">${$("dNote").textContent.replace("Aujourd'hui : ", "")}</span></span><span class="go">${play(-2)}</span></button>
+    <div class="tl">${rows}</div>`;
 }
 function drawStops(){
   if(stopLayer) map.removeLayer(stopLayer);
@@ -729,7 +753,7 @@ $("grab").onclick = () => $("btnToggle").click();
 $("btnMenu").onclick = () => {
   $("sAccount").textContent = source ? source.label : "";
   $("sHide").value = prefs.hide; $("sZone").value = prefs.zone;
-  $("sLogout").textContent = "Se déconnecter (il faudra retaper le mot de passe)";
+  $("sLogout").textContent = "Se déconnecter";
   $("settings").classList.add("on");
 };
 $("sClose").onclick = () => $("settings").classList.remove("on");
