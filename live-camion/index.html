@@ -427,7 +427,7 @@ const FitCtl = L.Control.extend({
     a.href = "#"; a.title = "Voir toutes les toupies"; a.setAttribute("role", "button"); a.setAttribute("aria-label", "Voir toutes les toupies");
     a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="#17b546" stroke="none"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke-linecap="round"/></svg>';
     L.DomEvent.disableClickPropagation(box);
-    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); stopReplay(); fitAll(); });
+    L.DomEvent.on(a, "click", e => { L.DomEvent.preventDefault(e); follow = false; stopReplay(); fitAll(); });
     return box;
   }
 });
@@ -484,6 +484,9 @@ async function refresh(){
     vehicles = list.filter(v => !hidden(v.name));
     render();
     if(first && vehicles.length){ first = false; fitAll(); }
+    if(follow && selId && !playing && !$("replay").classList.contains("on")){
+      const v = vehicles.find(x => x.id === selId); if(v) focusOn(v, map.getZoom(), true);
+    }
     $("liveDot").classList.remove("err");
     $("liveTxt").textContent = "En direct · " + hhmm(new Date());
   }catch(e){
@@ -506,13 +509,22 @@ const sheetH = () => $("sheet").getBoundingClientRect().height;
 
 /* ================== Fiche + trajet ================== */
 let segs = [], segSel = -1, stopLayer = null, hiLayer = null;
+let follow = false;                         // la carte suit la toupie sélectionnée
+map.on("dragstart", () => follow = false);  // si on bouge la carte à la main, on arrête de suivre
+/* Centre la toupie dans la partie visible de la carte (au-dessus du panneau du bas) */
+function focusOn(v, zoom, pan){
+  const pt = map.project([v.lat, v.lng], zoom).add([0, sheetH()/2 - 30]);
+  const c = map.unproject(pt, zoom);
+  if(pan) map.panTo(c, {animate:true, duration:.8}); else map.flyTo(c, zoom, {duration:.7});
+}
 function select(id){
   if(selId === id){ return; }
   stopReplay(); clearRoute();
   selId = id; $("sheet").classList.add("has-sel"); $("sheet").classList.remove("collapsed");
   render();
   const v = vehicles.find(x => x.id === id);
-  if(v) map.flyTo([v.lat, v.lng], Math.max(map.getZoom(), 14), {duration:.6});
+  follow = true;
+  if(v) setTimeout(() => focusOn(v, 16), 30);   // après l'ouverture du panneau
   loadRoute();
 }
 function unselect(){
@@ -591,7 +603,6 @@ async function loadRoute(){
     segs = buildSegments();
     const nTrips = segs.filter(x => x.type === "trip").length, nStops = segs.filter(x => x.type === "stop").length;
     $("dNote").textContent = "Depuis " + hhmm(h[0].t) + " · " + kmTxt(kmOf(0, h.length-1)) + " · " + nTrips + " trajet" + (nTrips>1?"s":"") + ", " + nStops + " arrêt" + (nStops>1?"s":"");
-    map.fitBounds(L.latLngBounds(ll).pad(.12), {paddingBottomRight:[0, sheetH()], maxZoom:16});
   }catch(e){ console.error(e); $("dNote").textContent = "Impossible de charger le trajet."; }
 }
 $("chips").addEventListener("click", e => {
@@ -690,6 +701,7 @@ $("btnPlay").onclick = () => {
     segSel = -1; return;
   }
   if(hist.length < 2){ toast("Pas de trajet sur cette période."); return; }
+  follow = false;
   $("replay").classList.add("on"); $("btnPlay").textContent = "✕ Fermer les trajets";
   $("rSlider").min = 0; $("rSlider").max = hist.length-1; $("rSlider").value = 0;
   $("rTime").textContent = "--:--"; $("rSpeed").textContent = "";
