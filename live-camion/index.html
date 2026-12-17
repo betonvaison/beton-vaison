@@ -544,7 +544,8 @@ let gpsPin = null;
 const gpsPopup = L.popup({closeButton:true, autoPanPaddingTopLeft:[10, 90], className:"gps-pop"});
 function gpsMsg(lat, lng, label){
   const c = lat.toFixed(5) + ", " + lng.toFixed(5);
-  return {c, msg:(label ? label + " : " : "Point GPS : ") + c + "\nhttps://maps.google.com/?q=" + lat.toFixed(6) + "," + lng.toFixed(6)};
+  // On n'envoie que les coordonnées (+ lien carte), jamais le nom du camion.
+  return {c, msg:c + "\nhttps://maps.google.com/?q=" + lat.toFixed(6) + "," + lng.toFixed(6)};
 }
 async function copyText(t){
   try{ await navigator.clipboard.writeText(t); return true; }
