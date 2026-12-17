@@ -254,6 +254,8 @@ body.pc .sheet.focus{bottom:auto}
     <small>Plusieurs mots possibles, séparés par des virgules.</small>
     <label for="sZone">Nom de la zone de la centrale dans MyGeotab</label>
     <input type="text" id="sZone" placeholder="Centrale">
+    <label class="chk"><input type="checkbox" id="sAlert"> Envoyer l'alerte « arrive 🔥 » quand une toupie entre à la centrale</label>
+    <small>À cocher sur <b>un seul appareil</b> qui reste allumé avec Live Camion ouvert (ex. le PC du bureau). L'alerte part sur ntfy pour tous les téléphones abonnés.</small>
     <button class="big primary" id="sSave">Enregistrer</button>
     <button class="big" id="sLogout">Se déconnecter</button>
     <button class="big" id="sClose">Fermer</button>
@@ -273,7 +275,8 @@ const store = {
   set(k, v){ try{ localStorage.setItem("tl_"+k, JSON.stringify(v)); }catch(e){} },
   del(k){ try{ localStorage.removeItem("tl_"+k); }catch(e){} }
 };
-const prefs = Object.assign({hide:"", zone:"Centrale"}, store.get("prefs", {}));
+const prefs = Object.assign({hide:"", zone:"Centrale", alert:false}, store.get("prefs", {}));
+const NTFY_TOPIC = "beton-vaison773773";      // même sujet ntfy que l'alerte MyGeotab
 
 /* ================== Outils ================== */
 const $ = id => document.getElementById(id);
@@ -624,7 +627,7 @@ async function refresh(){
   try{
     const list = await source.statuses();
     vehicles = list.filter(v => !hidden(v.name));
-    render();
+    render(); checkArrivals(vehicles);
     if(first && vehicles.length){ first = false; fitAll(); }
     if(follow && selId && !playing && !$("replay").classList.contains("on")){
       const v = vehicles.find(x => x.id === selId); if(v) focusOn(v, map.getZoom(), true);
@@ -640,6 +643,20 @@ async function refresh(){
     }
     $("liveTxt").textContent = "Hors ligne · nouvel essai…";
   }
+}
+// Alerte d'arrivée : un camion passe de « hors zone » à « dans la zone » entre deux mises à jour.
+let wasIn = {};
+function checkArrivals(list){
+  if(!zoneLayer) return;
+  const sent = store.get("arr", {});
+  list.forEach(v => {
+    const now = inZone(v.lat, v.lng), before = wasIn[v.id]; wasIn[v.id] = now;
+    if(!(before === false && now)) return;          // rien au démarrage, seulement une vraie entrée
+    toast(v.name + " arrive à la centrale 🔥");
+    if(!prefs.alert || Date.now() - (sent[v.id] || 0) < 10 * 60e3) return;   // pas deux fois en 10 min
+    sent[v.id] = Date.now(); store.set("arr", sent);
+    fetch("https://ntfy.sh/" + NTFY_TOPIC + "/publish?priority=high&message=" + encodeURIComponent(v.name + " arrive 🔥"), {mode:"no-cors"}).catch(() => {});
+  });
 }
 function fitAll(){
   const pts = vehicles.map(v => [v.lat, v.lng]);
@@ -938,13 +955,13 @@ window.addEventListener("pointercancel", dragEnd);
 $("btnToggle").addEventListener("click", e => { if(dragDone) e.stopImmediatePropagation(); }, true);
 $("btnMenu").onclick = () => {
   $("sAccount").textContent = source ? source.label : "";
-  $("sHide").value = prefs.hide; $("sZone").value = prefs.zone;
+  $("sHide").value = prefs.hide; $("sZone").value = prefs.zone; $("sAlert").checked = !!prefs.alert;
   $("sLogout").textContent = "Se déconnecter";
   $("settings").classList.add("on");
 };
 $("sClose").onclick = () => $("settings").classList.remove("on");
 $("sSave").onclick = async () => {
-  prefs.hide = $("sHide").value.trim(); prefs.zone = $("sZone").value.trim() || "Centrale";
+  prefs.hide = $("sHide").value.trim(); prefs.zone = $("sZone").value.trim() || "Centrale"; prefs.alert = $("sAlert").checked;
   store.set("prefs", prefs); $("settings").classList.remove("on");
   await drawZone(); refresh(); toast("Paramètres enregistrés");
 };
