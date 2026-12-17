@@ -175,6 +175,14 @@ body.pc .row:hover{background:var(--soft)}
 .sheet.focus .it.all{margin-bottom:0}
 .sheet.focus .dh{padding-bottom:4px}
 body.pc .sheet.focus{bottom:auto}
+
+/* Choix du jour */
+.days{display:flex;align-items:center;gap:8px;padding:2px 4px 4px}
+.days button{width:44px;height:40px;border-radius:10px;background:var(--soft);font-size:18px;font-weight:800;color:var(--ink)}
+.days button:disabled{opacity:.3}
+.days .dlab{flex:1;position:relative;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14.5px}
+.days .dlab input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.sheet.focus .days{display:none}
 </style>
 </head>
 <body>
@@ -214,6 +222,9 @@ body.pc .sheet.focus{bottom:auto}
       <a class="big dark" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
       <button class="big" id="btnPos">📍 Position</button>
     </div>
+    <div class="days"><button id="dPrev" aria-label="Jour précédent">‹</button>
+      <label class="dlab"><span id="dLab">Aujourd'hui</span><input type="date" id="dDate" aria-label="Choisir un jour"></label>
+      <button id="dNext" aria-label="Jour suivant">›</button></div>
     <div class="note" id="dNote"></div>
     <div class="replay" id="replay">
       <input type="range" id="rSlider" min="0" max="0" value="0">
@@ -446,6 +457,8 @@ function GeotabSource(session){
         let state;
         if(s.isDriving) state = "drive";
         else if(s.isDeviceCommunicating === false || (ig && !ig.on)) state = "off";
+        // Pas d'info de contact du boîtier : immobile depuis 20 min ou plus = considéré éteint
+        else if(!ig && parseDur(s.currentStateDuration) >= 20 * 60000) state = "off";
         else state = "stop";
         let sinceD = new Date(Date.now() - parseDur(s.currentStateDuration));
         if(state === "off" && ig && !ig.on) sinceD = ig.at;
@@ -581,7 +594,11 @@ gpsPopup.on("remove", () => { if(gpsPin){ map.removeLayer(gpsPin); gpsPin = null
 let source = null, timer = null, zoneLayer = null, first = true;
 const markers = {};            // id -> L.marker
 let vehicles = [];             // derniers statuts
-let selId = null, hours = "day";
+let selId = null;
+let day = null;                         // jour affiché dans la fiche (null = aujourd'hui)
+const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+const dayStart = () => day ? new Date(day) : today0();
+const isToday = () => !day;
 let routeLayer = null, routeStart = null, ghost = null, hist = [], playing = null;
 
 function hidden(name){
@@ -692,10 +709,10 @@ function select(id){
   const v = vehicles.find(x => x.id === id);
   follow = true;
   if(v) setTimeout(() => focusOn(v, 16), 30);   // après l'ouverture du panneau
-  loadRoute();
+  updDayBar(); loadRoute();
 }
 function unselect(){
-  stopReplay(); clearRoute(); selId = null;
+  stopReplay(); clearRoute(); selId = null; day = null; updDayBar();
   $("sheet").classList.remove("has-sel", "focus"); render();
 }
 function renderDetail(){
@@ -734,8 +751,8 @@ function buildSegments(){
     if((h[i].speed||0) < STILL){
       let j = i;
       while(j+1 < n && (h[j+1].speed||0) < STILL && distKm([h[i].lat,h[i].lng],[h[j+1].lat,h[j+1].lng]) < RAD) j++;
-      const last = j+1 >= n, end = last ? new Date() : h[j+1].t;
-      if(end - h[i].t >= MIN){ stops.push({a:i, b:j, start:h[i].t, end, ongoing:last}); i = j+1; continue; }
+      const last = j+1 >= n, end = last ? (isToday() ? new Date() : h[j].t) : h[j+1].t;
+      if(end - h[i].t >= MIN){ stops.push({a:i, b:j, start:h[i].t, end, ongoing:last && isToday()}); i = j+1; continue; }
     }
     i++;
   }
@@ -747,34 +764,86 @@ function buildSegments(){
     else out.push(Object.assign({type:"stop", place: inZone(h[st.a].lat, h[st.a].lng) ? "Centrale" : ""}, st));
     from = st.b; fromT = st.end;
   });
-  if(n-1 > from && kmOf(from, n-1) > 0.3) out.push({type:"trip", a:from, b:n-1, start:fromT, end:h[n-1].t, km:kmOf(from, n-1), ongoing:true});
+  if(n-1 > from && kmOf(from, n-1) > 0.3) out.push({type:"trip", a:from, b:n-1, start:fromT, end:h[n-1].t, km:kmOf(from, n-1), ongoing:isToday()});
   return out;
 }
-async function loadRoute(){
-  clearRoute();
+// Charge les positions du jour choisi. quiet = mise à jour en douce (fiche déjà ouverte).
+async function loadRoute(quiet){
   if(!selId) return;
-  const id = selId, to = new Date();
-  let from;
-  if(hours === "day"){ from = new Date(); from.setHours(0,0,0,0); }
-  else from = new Date(to.getTime() - (+hours)*3600000);
-  $("dNote").textContent = "Chargement du trajet…";
+  const id = selId, d0 = dayStart(), to = isToday() ? new Date() : new Date(d0.getTime() + 86400000 - 1);
+  if(!quiet){ clearRoute(); $("dNote").textContent = "Chargement du trajet…"; }
   try{
-    const h = await source.history(id, from, to);
-    if(selId !== id) return;
-    hist = h;
-    if(h.length < 2){ $("dNote").textContent = "Pas encore de déplacement aujourd'hui."; return; }
-    const ll = h.map(p => [p.lat, p.lng]);
-    routeLayer = L.layerGroup([
-      L.polyline(ll, {color:"#fff", weight:7, opacity:.55}),
-      L.polyline(ll, {color:"#17b546", weight:4, opacity:.95})
-    ]).addTo(map);
-    routeStart = L.circleMarker(ll[0], {radius:5, color:"#fff", weight:2, fillColor:"#0d2618", fillOpacity:1}).addTo(map)
-      .bindTooltip("Départ " + hhmm(h[0].t), {direction:"top"});
-    segs = buildSegments();
-    const nTrips = segs.filter(x => x.type === "trip").length, nStops = segs.filter(x => x.type === "stop").length;
-    $("dNote").textContent = "Aujourd'hui : " + nTrips + " trajet" + (nTrips>1?"s":"") + " · " + nStops + " arrêt" + (nStops>1?"s":"") + " · " + kmTxt(kmOf(0, h.length-1));
-  }catch(e){ console.error(e); $("dNote").textContent = "Impossible de charger le trajet."; }
+    const h = await source.history(id, d0, to);
+    if(selId !== id || dayStart().getTime() !== d0.getTime()) return;     // on a changé de camion ou de jour entre-temps
+    if(quiet && (playing || h.length === hist.length)) return;           // replay en lecture ou rien de neuf
+    applyRoute(h, quiet);
+  }catch(e){ console.error(e); if(!quiet) $("dNote").textContent = "Impossible de charger le trajet."; }
 }
+function applyRoute(h, keep){
+  [routeLayer, routeStart].forEach(l => l && map.removeLayer(l)); routeLayer = routeStart = null;
+  hist = h;
+  if(h.length < 2){ segs = []; $("dNote").textContent = isToday() ? "Pas encore de déplacement aujourd'hui." : "Aucun déplacement ce jour-là."; return; }
+  const ll = h.map(p => [p.lat, p.lng]), dim = !!hiLayer;
+  routeLayer = L.layerGroup([
+    L.polyline(ll, {color:"#fff", weight:7, opacity:dim ? .3 : .55}),
+    L.polyline(ll, {color:"#17b546", weight:4, opacity:dim ? .3 : .95})
+  ]).addTo(map);
+  if(hiLayer) hiLayer.eachLayer(l => l.bringToFront());
+  routeStart = L.circleMarker(ll[0], {radius:5, color:"#fff", weight:2, fillColor:"#0d2618", fillOpacity:1}).addTo(map)
+    .bindTooltip("Départ " + hhmm(h[0].t), {direction:"top"});
+  segs = buildSegments();
+  $("dNote").textContent = daySummary();
+  if(keep && $("replay").classList.contains("on")){
+    if(segSel >= segs.length) segSel = -1;
+    if(segSel < 0) $("rSlider").max = hist.length - 1;
+    drawStops(); renderSegs();
+  }
+}
+// Rotations : départ de la centrale, au moins un arrêt ailleurs (chantier), retour à la centrale.
+function dayStats(){
+  let rot = 0, seenC = false, visited = false, tC = 0, tCh = 0;
+  segs.forEach(x => {
+    if(x.type !== "stop") return;
+    if(x.place){ if(seenC && visited) rot++; seenC = true; visited = false; tC += x.end - x.start; }
+    else { if(seenC) visited = true; tCh += x.end - x.start; }
+  });
+  return {rot, enCours: seenC && visited && isToday(), tC, tCh,
+          trips: segs.filter(x => x.type === "trip").length, stops: segs.filter(x => x.type === "stop").length, km: kmOf(0, hist.length-1)};
+}
+function daySummary(){
+  const st = dayStats(), out = [];
+  if(zoneLayer){
+    out.push(st.rot + " rotation" + (st.rot > 1 ? "s" : "") + (st.enCours ? " (+1 en cours)" : ""));
+    out.push(kmTxt(st.km));
+    if(st.tC) out.push(dur(st.tC) + " à la centrale");
+    if(st.tCh) out.push(dur(st.tCh) + " sur chantiers");
+  }else out.push(st.trips + " trajet" + (st.trips>1?"s":""), st.stops + " arrêt" + (st.stops>1?"s":""), kmTxt(st.km));
+  return out.join(" · ");
+}
+function dayName(d){
+  d = d || dayStart(); const t = today0(), diff = Math.round((t - d) / 86400000);
+  if(diff === 0) return "Aujourd'hui";
+  if(diff === 1) return "Hier";
+  const s = d.toLocaleDateString("fr-FR", {weekday:"short", day:"numeric", month:"short"});
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+const isoDay = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+function updDayBar(){
+  $("dLab").textContent = dayName(); $("dNext").disabled = isToday();
+  $("dDate").max = isoDay(today0()); $("dDate").value = isoDay(dayStart());
+}
+function setDay(d){
+  if(d && d >= today0()) d = null;
+  day = d; updDayBar();
+  const wasOn = $("replay").classList.contains("on");
+  stopReplay();
+  loadRoute().then(() => { if(wasOn && hist.length >= 2 && !$("replay").classList.contains("on")) $("btnPlay").click(); });
+}
+$("dPrev").onclick = () => { const d = dayStart(); d.setDate(d.getDate() - 1); setDay(d); };
+$("dNext").onclick = () => { const d = dayStart(); d.setDate(d.getDate() + 1); setDay(d); };
+$("dDate").onchange = e => { const v = e.target.value; if(!v) return; const [y, m, dd] = v.split("-").map(Number); setDay(new Date(y, m - 1, dd)); };
+// Fiche ouverte sur aujourd'hui : on met à jour les trajets toutes les minutes.
+setInterval(() => { if(selId && source && isToday() && !document.hidden) loadRoute(true); }, 60000);
 $("dClose").onclick = unselect;
 $("btnPos").onclick = () => { const v = vehicles.find(x => x.id === selId); if(v){ follow = false; sharePoint(v.lat, v.lng, v.name); } };
 
@@ -798,7 +867,7 @@ function renderSegs(){
   }).join("");
   $("segs").innerHTML = `<h3>Touchez une ligne pour la voir sur la carte</h3>
     <button class="it all${segSel===-2?" on":""}" data-i="-2"><span class="nd">☰</span>
-      <span class="tx"><span class="t1">Toute la journée</span><span class="t2">${$("dNote").textContent.replace("Aujourd'hui : ", "")}</span></span><span class="go">${play(-2)}</span></button>
+      <span class="tx"><span class="t1">Toute la journée</span><span class="t2">${(st => st.trips + " trajet" + (st.trips>1?"s":"") + " · " + st.stops + " arrêt" + (st.stops>1?"s":"") + " · " + kmTxt(st.km))(dayStats())}</span></span><span class="go">${play(-2)}</span></button>
     <div class="tl">${rows}</div>`;
   updNav();
 }
