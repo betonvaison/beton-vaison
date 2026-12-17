@@ -282,7 +282,8 @@ const STATE = {
    Dessins originaux (pas d'images reprises d'ailleurs). Ajouter une ligne ici pour un autre camion. */
 const AVATARS = [
   {match:"MARIO",  face:"moustache"},
-  {match:"LIONEL", face:"cochon"}
+  {match:"LIONEL", face:"cochon"},
+  {match:"YOULE",  face:"cochon"}
 ];
 const avatarOf = name => { const n = String(name || "").toUpperCase(); const a = AVATARS.find(x => n.includes(x.match)); return a ? a.face : null; };
 const FACES = {
