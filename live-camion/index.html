@@ -422,23 +422,34 @@ let avN = 0;
 // Icône d'un camion : pastille de la couleur de l'état (vert = roule, orange = arrêté, rouge = éteint).
 // En route : petit repère blanc qui indique la direction.
 // Toupie dessinée, ou tête personnalisée entourée d'un anneau de la couleur de l'état.
+// Forme du contour selon l'état : en route = pointe vers l'avant (tourne avec le sens de marche),
+// contact mis à l'arrêt = carré, éteint = rond.
+function frameSVG(state, c, b, R, sw){
+  if(state === "drive"){
+    const D = R * 1.6, th = Math.acos(R / D), sx = (R * Math.sin(th)).toFixed(2), sy = (R * Math.cos(th)).toFixed(2);
+    return `<g class="rot" transform="rotate(${Math.round(b)} 20 20)"><path d="M20 ${(20 - D).toFixed(2)} L${20 + +sx} ${(20 - sy).toFixed(2)} A${R} ${R} 0 1 1 ${(20 - sx).toFixed(2)} ${(20 - sy).toFixed(2)} Z" fill="${c}" stroke="#fff" stroke-width="${sw}" stroke-linejoin="round"/></g>`;
+  }
+  if(state === "stop"){
+    const h = R * .92;
+    return `<rect x="${20 - h}" y="${20 - h}" width="${2 * h}" height="${2 * h}" rx="${(h * .32).toFixed(1)}" fill="${c}" stroke="#fff" stroke-width="${sw}"/>`;
+  }
+  return `<circle cx="20" cy="20" r="${R}" fill="${c}" stroke="#fff" stroke-width="${sw}"/>`;
+}
 function iconHTML(state, bearing, size, name){
   size = size || 30;
   const c = state === "drive" ? "#17b546" : state === "stop" ? "#f59e0b" : "#e5484d";
   const b = ((bearing || 0) % 360 + 360) % 360;
   const face = avatarOf(name);
-  const ptr = state === "drive"
-    ? `<path d="M20 ${face ? -1.5 : 1.5} L24.5 ${face ? 4.5 : 7.5} H15.5 Z" fill="#fff" stroke="#111" stroke-width=".6" transform="rotate(${b} 20 20)"/>` : "";
   if(face){
     const id = "av" + (++avN), s2 = Math.round(size * 1.15);
     return `<svg width="${s2}" height="${s2}" viewBox="0 0 40 40" style="display:block;overflow:visible">
-      ${ptr}<circle cx="20" cy="20" r="19" fill="#fff"/><circle cx="20" cy="20" r="18" fill="${c}"/><circle cx="20" cy="20" r="12.4" fill="#fff"/>
+      ${frameSVG(state, c, b, 18, 2)}<circle cx="20" cy="20" r="12.4" fill="#fff"/>
       <g transform="translate(20 20) scale(.8) translate(-20 -20)"><clipPath id="${id}"><circle cx="20" cy="20" r="14.6"/></clipPath>
       <g clip-path="url(#${id})"${state === "off" ? ' opacity=".5"' : ""}>${FACES[face]}</g></g></svg>`;
   }
   const flip = state === "drive" && b > 180;          // regarde à gauche quand il va vers l'ouest
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="display:block;overflow:visible">
-    ${ptr}<circle cx="20" cy="20" r="13" fill="${c}" stroke="#fff" stroke-width="2.5"/>
+    ${frameSVG(state, c, b, 13, 2.5)}
     <g transform="translate(20 20) scale(${flip?-0.78:0.78} 0.78) translate(-12 -12.5)" fill="#fff">
       <ellipse cx="9" cy="10.3" rx="7.2" ry="4.4" transform="rotate(-20 9 10.3)"/>
       <path d="M5.6 7.6l2.1 5.6M9.4 6.3l2.1 5.6" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/>
@@ -919,8 +930,8 @@ function shownPos(m){
 function turnPointer(m, h){
   if(!m._icon || h == null) return;
   if(m._h != null && angDiff(m._h, h) < 4) return;
-  const ptr = m._icon.querySelector("path[transform^='rotate']"); if(!ptr) return;
-  ptr.setAttribute("transform", "rotate(" + Math.round(h) + " 20 20)"); m._h = h;
+  const g = m._icon.querySelector(".rot"); if(!g) return;
+  g.setAttribute("transform", "rotate(" + Math.round(h) + " 20 20)"); m._h = h;
 }
 let animRaf = 0;
 function animOn(){ if(!animRaf) animRaf = requestAnimationFrame(animStep); }
