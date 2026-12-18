@@ -324,7 +324,7 @@ body.pc .svbar{padding-top:8px}
 "use strict";
 /* ================== Réglages ================== */
 const CENTRALE = [44.2411, 5.0744];           // 905 quai Maréchal Foch, Vaison-la-Romaine
-const REFRESH_MS = 10000;                       // rafraîchissement des positions
+const REFRESH_MS = 5000;                        // rafraîchissement des positions (5 s)
 const store = {
   get(k, d){ try{ const v = localStorage.getItem("tl_"+k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem("tl_"+k, JSON.stringify(v)); }catch(e){} },
@@ -458,6 +458,7 @@ function GeotabSource(session){
   }
   let devices = null, devicesAt = 0;
   const fuel = {}; let fuelAt = 0;          // niveau de gasoil (%), relu toutes les 60 s
+  const ign = {}; let ignAt = 0;            // contact, relu toutes les 30 s
   const nowIso = () => new Date().toISOString();
   async function loadDevices(){
     if(devices && Date.now() - devicesAt < 5*60000) return devices;
@@ -482,7 +483,8 @@ function GeotabSource(session){
       const ids = Object.keys(names);
       const now = nowIso();
       const calls = [{method:"Get", params:{typeName:"DeviceStatusInfo"}}];
-      ids.forEach(id => calls.push({method:"Get", params:{typeName:"StatusData",
+      const withIgn = Date.now() - ignAt > 30000;
+      if(withIgn) ids.forEach(id => calls.push({method:"Get", params:{typeName:"StatusData",
         search:{deviceSearch:{id}, diagnosticSearch:{id:"DiagnosticIgnitionId"}, fromDate:now, toDate:now}}}));
       const withFuel = Date.now() - fuelAt > 60000;
       if(withFuel) ids.forEach(id => calls.push({method:"Get", params:{typeName:"StatusData",
@@ -490,11 +492,14 @@ function GeotabSource(session){
       let res;
       try{ res = await rpc("ExecuteMultiCall", {calls}); }
       catch(e){ if(e.geotab) throw e; res = [await rpc("Get", {typeName:"DeviceStatusInfo"})]; }
-      const ign = {};
-      ids.forEach((id, i) => { const r = res[i+1]; if(r && r.length){ const x = r[r.length-1]; ign[id] = {on:x.data >= 1, at:new Date(x.dateTime)}; } });
-      if(withFuel && res.length > ids.length + 1){
+      const nI = withIgn ? ids.length : 0;
+      if(withIgn && res.length > ids.length){
+        ignAt = Date.now();
+        ids.forEach((id, i) => { const r = res[i+1]; if(r && r.length){ const x = r[r.length-1]; ign[id] = {on:x.data >= 1, at:new Date(x.dateTime)}; } else delete ign[id]; });
+      }
+      if(withFuel && res.length > nI + 1){
         fuelAt = Date.now();
-        ids.forEach((id, i) => { const r = res[ids.length + 1 + i]; if(r && r.length){ const x = r[r.length-1]; if(x.data >= 0 && x.data <= 100) fuel[id] = x.data; } });
+        ids.forEach((id, i) => { const r = res[nI + 1 + i]; if(r && r.length){ const x = r[r.length-1]; if(x.data >= 0 && x.data <= 100) fuel[id] = x.data; } });
       }
       return (res[0] || []).filter(s => s.device && names[s.device.id] && s.latitude && s.longitude).map(s => {
         const id = s.device.id, ig = ign[id];
@@ -748,6 +753,48 @@ function makeIcon(v){
   return L.divIcon({className:"tk-wrap", iconSize:[0,0],
     html:`<div class="tk${v.id === selId ? " sel" : ""}" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(v.state, v.bearing, 34, v.name)}<span class="lbl">${esc(v.name)}${v.fuel != null ? ' <span class="lf' + (v.fuel < 15 ? ' low' : '') + '">' + Math.round(v.fuel) + '%</span>' : ''}</span></div>`});
 }
+/* ===== Déplacement fluide =====
+   Entre deux positions reçues, la toupie qui roule continue d'avancer dans son sens de marche
+   (vitesse + cap donnés par le boîtier), puis on corrige en douceur quand la vraie position arrive. */
+const GLIDE_MS = 2500, PREDICT_MAX = 20000;
+function predict(g, t){
+  if(!g.moving) return [g.lat, g.lng];
+  const dt = Math.min(Math.max(t - g.t, 0), PREDICT_MAX) / 1000;
+  const d = g.speed / 3.6 * dt, b = g.bearing * Math.PI / 180;     // mètres parcourus
+  return [g.lat + d * Math.cos(b) / 111320, g.lng + d * Math.sin(b) / (111320 * Math.cos(g.lat * Math.PI / 180))];
+}
+function glideTo(m, v){
+  const now = Date.now(), cur = m._g ? m.getLatLng() : L.latLng(v.lat, v.lng);
+  const g = {lat:v.lat, lng:v.lng, t:v.updated ? +v.updated : now, speed:v.speed || 0, bearing:v.bearing || 0,
+             moving:v.state === "drive" && (v.speed || 0) > 5 && v.bearing != null && v.bearing >= 0};
+  const p = predict(g, now);
+  // trop loin (première fois, appli revenue après une pause…) : on place directement
+  const jump = map.distance(cur, p) > 3000;
+  g.off = jump ? [0, 0] : [cur.lat - p[0], cur.lng - p[1]];       // écart à rattraper doucement
+  g.c0 = now; m._g = g; animOn();
+}
+function shownPos(m){
+  const g = m._g, now = Date.now(), p = predict(g, now);
+  const k = Math.min((now - g.c0) / GLIDE_MS, 1), e = 1 - (1 - k) * (1 - k) * (1 - k);   // easing
+  return [p[0] + g.off[0] * (1 - e), p[1] + g.off[1] * (1 - e)];
+}
+let animRaf = 0;
+function animOn(){ if(!animRaf) animRaf = requestAnimationFrame(animStep); }
+function animStep(){
+  animRaf = 0; let busy = false;
+  if(document.hidden) return;
+  Object.values(markers).forEach(m => {
+    if(!m._g) return;
+    const g = m._g, done = Date.now() - g.c0 > GLIDE_MS;
+    if(done && (!g.moving || Date.now() - g.t > PREDICT_MAX)){
+      if(!g.fixed){ m.setLatLng(predict(g, Date.now())); g.fixed = true; }
+      return;
+    }
+    m.setLatLng(shownPos(m)); busy = true;
+  });
+  if(busy) animOn();
+}
+document.addEventListener("visibilitychange", () => { if(!document.hidden) animOn(); });
 function render(){
   const seen = {};
   let c = {drive:0, stop:0, off:0};
@@ -758,9 +805,9 @@ function render(){
     if(!m){
       m = markers[v.id] = L.marker([v.lat, v.lng], {icon:makeIcon(v), zIndexOffset: v.state === "drive" ? 500 : 0}).addTo(map);
       m.on("click", () => select(v.id));
-      m._key = key;
+      m._key = key; glideTo(m, v);
     }else{
-      m.setLatLng([v.lat, v.lng]);
+      glideTo(m, v);
       if(m._key !== key){ m.setIcon(makeIcon(v)); m._key = key; }
       m.setZIndexOffset(v.id === selId ? 1000 : v.state === "drive" ? 500 : 0);
     }
@@ -786,7 +833,11 @@ async function refresh(){
     render(); checkArrivals(vehicles);
     if(first && vehicles.length){ first = false; fitAll(); }
     if(follow && selId && !playing && !$("replay").classList.contains("on")){
-      const v = vehicles.find(x => x.id === selId); if(v) focusOn(v, map.getZoom(), true);
+      const m = markers[selId];
+      if(m && m._g){   // la carte accompagne la toupie là où elle sera à la fin du glissement
+        const p = predict(m._g, Date.now() + GLIDE_MS), z = map.getZoom();
+        map.panTo(focusPt(p[0], p[1], z), {animate:true, duration:GLIDE_MS / 1000, easeLinearity:.9});
+      }
     }
     $("liveDot").classList.remove("err");
     $("liveTxt").textContent = "En direct · " + hhmm(new Date());
@@ -840,7 +891,8 @@ function focusPt(lat, lng, zoom){
   return map.unproject(pt, zoom);
 }
 function focusOn(v, zoom, pan){
-  const pt = map.project([v.lat, v.lng], zoom).add(isPC() ? [-sheetW()/2, 0] : [0, sheetH()/2 - 30]);
+  const m = markers[v.id], ll = m ? m.getLatLng() : L.latLng(v.lat, v.lng);
+  const pt = map.project(ll, zoom).add(isPC() ? [-sheetW()/2, 0] : [0, sheetH()/2 - 30]);
   const c = map.unproject(pt, zoom);
   if(pan) map.panTo(c, {animate:true, duration:.8}); else map.flyTo(c, zoom, {duration:.7});
 }
