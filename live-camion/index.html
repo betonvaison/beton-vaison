@@ -200,6 +200,11 @@ body.pc .search{left:calc(clamp(320px,28vw,400px) + 24px);right:auto;width:440px
 .gps .bt{flex-wrap:wrap}
 
 .lbl-places{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 2px rgba(0,0,0,.9)) brightness(1.15)}
+
+/* Noms des communes, écrits en texte (nets à tous les zooms) */
+.city{color:#fff;font-family:Archivo,system-ui,-apple-system,sans-serif;font-weight:800;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.2px;
+  text-shadow:0 0 2px #000,0 0 3px #000,1px 1px 2px #000,-1px -1px 2px #000,0 0 6px rgba(0,0,0,.8)}
+.city.c1{font-size:12px}.city.c2{font-size:13.5px}.city.c3{font-size:15.5px}.city.c4{font-size:18px;letter-spacing:.4px}
 </style>
 </head>
 <body>
@@ -559,9 +564,10 @@ L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/
   {maxNativeZoom:19, maxZoom:20, attribution:"Imagerie © Esri"}).addTo(map);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
   {maxNativeZoom:19, maxZoom:20, opacity:.55}).addTo(map);
-// Noms des villes : tuiles affichées en double taille + contour sombre pour bien les lire sur le satellite
-L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-  {tileSize:512, zoomOffset:-1, minZoom:1, maxNativeZoom:19, maxZoom:20, className:"lbl-places"}).addTo(map);
+// Noms des hameaux / lieux-dits (Esri) seulement de très près ; les noms des communes sont écrits par l'appli (plus nets).
+const placesUrl = "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}";
+let placesLayer = L.tileLayer(placesUrl, {minZoom:16, maxNativeZoom:19, maxZoom:20}).addTo(map);
+map.createPane("cities"); map.getPane("cities").style.zIndex = 450; map.getPane("cities").style.pointerEvents = "none";
 L.control.zoom({position:"topright", zoomInTitle:"Zoomer", zoomOutTitle:"Dézoomer"}).addTo(map);
 /* Bouton « voir toutes les toupies » : une cible discrète sous le zoom */
 const FitCtl = L.Control.extend({
@@ -615,26 +621,82 @@ function sharePoint(lat, lng, label){
 }
 map.on("click", e => sharePoint(e.latlng.lat, e.latlng.lng));
 
-/* Recherche d'adresse (OpenStreetMap / Nominatim), résultats proches de Vaison en premier */
-$("btnSearch").onclick = () => { $("search").classList.add("on"); setTimeout(() => $("sQ").focus(), 30); };
-$("sX").onclick = () => { $("search").classList.remove("on"); $("sRes").innerHTML = ""; $("sQ").value = ""; $("sQ").blur(); };
-$("sForm").onsubmit = async e => {
-  e.preventDefault();
-  const q = $("sQ").value.trim(); if(!q) return;
-  $("sRes").innerHTML = '<div class="sn">Recherche…</div>';
+/* Noms des communes autour de Vaison (données publiques IGN, gardées 60 jours sur l'appareil) */
+let communes = null, cityLayer = L.layerGroup().addTo(map);
+async function loadCommunes(){
+  const c = store.get("communes", null);
+  if(c && Date.now() - c.t < 60 * 86400000 && c.list.length){ communes = c.list; return drawCities(); }
   try{
-    const u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=fr&accept-language=fr&viewbox=4.6,44.55,5.6,43.95&q=" + encodeURIComponent(q);
-    const r = await (await fetch(u)).json();
-    if(!r.length){ $("sRes").innerHTML = '<div class="sn">Aucun résultat. Essayez avec la ville (ex. « 12 rue … Vaison »).</div>'; return; }
-    $("sRes").innerHTML = r.map((x, i) => { const parts = x.display_name.split(", ");
-      return `<button data-i="${i}"><b>${esc(parts.slice(0, 2).join(", "))}</b><span>${esc(parts.slice(2).join(", "))}</span></button>`; }).join("");
-    $("sRes").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
-      const x = r[+b.dataset.i], lat = +x.lat, lng = +x.lon, name = x.display_name.split(", ").slice(0, 2).join(", ");
-      $("sX").click(); follow = false;
-      map.once("moveend", () => sharePoint(lat, lng, name));
-      map.flyTo(focusPt(lat, lng, 17), 17, {duration:.8});
-    });
-  }catch(err){ console.error(err); $("sRes").innerHTML = '<div class="sn">Recherche impossible pour le moment.</div>'; }
+    const B = "&count=5000&BBOX=43.75,4.45,44.75,5.85,urn:ogc:def:crs:EPSG::4326", W = "https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&outputFormat=application/json&TYPENAMES=ADMINEXPRESS-COG-CARTO-PE.LATEST:";
+    const [cl, pop] = await Promise.all([
+      fetch(W + "chef_lieu_de_commune&PROPERTYNAME=nom_officiel,code_insee_de_la_commune,geometrie" + B).then(r => r.json()),
+      fetch(W + "commune&PROPERTYNAME=code_insee,population" + B).then(r => r.json())]);
+    const P = {}; pop.features.forEach(f => P[f.properties.code_insee] = f.properties.population || 0);
+    communes = cl.features.map(f => [f.properties.nom_officiel, +f.geometry.coordinates[1].toFixed(5), +f.geometry.coordinates[0].toFixed(5), P[f.properties.code_insee_de_la_commune] || 0]);
+    if(communes.length) store.set("communes", {t:Date.now(), list:communes});
+    drawCities();
+  }catch(e){
+    console.error(e);   // secours : on remet les noms Esri agrandis
+    map.removeLayer(placesLayer);
+    placesLayer = L.tileLayer(placesUrl, {tileSize:512, zoomOffset:-1, minZoom:1, maxNativeZoom:19, maxZoom:20}).addTo(map);
+  }
+}
+function drawCities(){
+  cityLayer.clearLayers();
+  const z = map.getZoom(); if(!communes || z > 15) return;
+  const min = z <= 9 ? 20000 : z === 10 ? 8000 : z === 11 ? 2500 : z === 12 ? 700 : 0;
+  const b = map.getBounds().pad(.2);
+  communes.forEach(([n, lat, lng, pop]) => {
+    if(pop < min || !b.contains([lat, lng])) return;
+    const c = pop >= 20000 ? "c4" : pop >= 5000 ? "c3" : pop >= 1500 ? "c2" : "c1";
+    L.marker([lat, lng], {pane:"cities", interactive:false, keyboard:false,
+      icon:L.divIcon({className:"", iconSize:[0,0], html:`<div class="city ${c}">${esc(n)}</div>`})}).addTo(cityLayer);
+  });
+}
+map.on("zoomend moveend", drawCities);
+loadCommunes();
+
+/* Recherche d'adresse : Base Adresse Nationale (IGN), propositions pendant la frappe, les plus proches d'abord */
+let sSeq = 0, sTimer = null, sList = [];
+$("btnSearch").onclick = () => { $("search").classList.add("on"); setTimeout(() => $("sQ").focus(), 30); };
+$("sX").onclick = () => { $("search").classList.remove("on"); $("sRes").innerHTML = ""; $("sQ").value = ""; $("sQ").blur(); sList = []; };
+async function ban(q, dep){
+  const qs = "?q=" + encodeURIComponent(q) + "&autocomplete=1&limit=10&lat=" + CENTRALE[0] + "&lon=" + CENTRALE[1] + (dep ? "&depcode=" + dep : "");
+  try{ return (await (await fetch("https://data.geopf.fr/geocodage/search" + qs)).json()).features || []; }
+  catch(e){ try{ return (await (await fetch("https://api-adresse.data.gouv.fr/search/" + qs)).json()).features || []; }catch(e2){ return []; } }
+}
+async function suggest(q){
+  const n = ++sSeq;
+  // 3 recherches en même temps : partout, puis en Vaucluse (84) et en Drôme (26), et on classe par pertinence + proximité
+  const all = (await Promise.all([ban(q), ban(q, "84"), ban(q, "26")])).flat();
+  if(n !== sSeq) return;                                          // une frappe plus récente a pris le relais
+  const seen = {}, out = [];
+  all.forEach(f => { const p = f.properties || {}, id = p.id || p.label; if(!p.label || seen[id]) return; seen[id] = 1;
+    const km = (p.distance || 0) / 1000; out.push({p, lat:f.geometry.coordinates[1], lng:f.geometry.coordinates[0], km, rank:(p.score || 0) - Math.min(km, 400) / 120}); });
+  out.sort((a, b) => b.rank - a.rank);
+  const near = out.filter(x => x.km < 150);                       // s'il y a des adresses dans le coin, on cache celles à l'autre bout de la France
+  sList = (near.length ? near : out).slice(0, 6);
+  if(!sList.length){ $("sRes").innerHTML = '<div class="sn">Aucune adresse trouvée.</div>'; return; }
+  $("sRes").innerHTML = sList.map((x, i) => `<button type="button" data-i="${i}"><b>${esc(x.p.name || x.p.label)}</b>
+    <span>${esc([x.p.postcode, x.p.city].filter(Boolean).join(" "))}${x.km ? " · " + (x.km < 10 ? x.km.toFixed(1).replace(".", ",") : Math.round(x.km)) + " km" : ""}</span></button>`).join("");
+  $("sRes").querySelectorAll("[data-i]").forEach(b => b.onclick = () => goTo(sList[+b.dataset.i]));
+}
+function goTo(x){
+  if(!x) return;
+  const name = x.p.label; $("sX").click(); follow = false;
+  const z = x.p.type === "municipality" ? 14 : x.p.type === "street" ? 16 : 18;
+  map.once("moveend", () => sharePoint(x.lat, x.lng, name));
+  map.flyTo(focusPt(x.lat, x.lng, z), z, {duration:.8});
+}
+$("sQ").addEventListener("input", () => {
+  clearTimeout(sTimer); const q = $("sQ").value.trim();
+  if(q.length < 3){ sSeq++; $("sRes").innerHTML = ""; sList = []; return; }
+  sTimer = setTimeout(() => suggest(q), 250);
+});
+$("sForm").onsubmit = async e => {
+  e.preventDefault(); const q = $("sQ").value.trim(); if(q.length < 3) return;
+  if(!sList.length){ clearTimeout(sTimer); await suggest(q); }
+  goTo(sList[0]);
 };
 gpsPopup.on("remove", () => { if(gpsPin){ map.removeLayer(gpsPin); gpsPin = null; } });
 
