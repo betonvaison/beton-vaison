@@ -205,11 +205,28 @@ body.pc .search{left:calc(clamp(320px,28vw,400px) + 24px);right:auto;width:440px
 .city{color:#fff;font-family:Archivo,system-ui,-apple-system,sans-serif;font-weight:800;white-space:nowrap;transform:translate(-50%,-50%);letter-spacing:.2px;
   text-shadow:0 0 2px #000,0 0 3px #000,1px 1px 2px #000,-1px -1px 2px #000,0 0 6px rgba(0,0,0,.8)}
 .city.c1{font-size:12px}.city.c2{font-size:13.5px}.city.c3{font-size:15.5px}.city.c4{font-size:18px;letter-spacing:.4px}
+
+/* Vue réelle : plein écran sur téléphone, grande fenêtre sur ordinateur */
+.sv{position:fixed;z-index:2500;inset:0;display:none;flex-direction:column;background:#111}
+.sv.on{display:flex}
+.svbar{display:flex;align-items:center;gap:10px;padding:calc(var(--safe-t) + 8px) 10px 8px 14px;color:#fff}
+.svbar b{font-size:16px}
+.svbar a{margin-left:auto;color:#b9f5cb;font-size:13.5px;font-weight:700;text-decoration:none}
+.svbar button{width:44px;height:44px;border-radius:12px;background:#fff;color:#111;font-size:18px}
+.sv iframe{flex:1;width:100%;border:0;background:#222}
+.svnote{color:#9aa39d;font-size:12px;padding:6px 14px calc(var(--safe-b) + 8px)}
+body.pc .sv{inset:40px 60px;border-radius:16px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+body.pc .svbar{padding-top:8px}
 </style>
 </head>
 <body>
 <div id="map"></div>
 
+<div class="sv" id="sv">
+  <div class="svbar"><b>🚶 Vue réelle</b><a id="svOpen" target="_blank" rel="noopener">Ouvrir dans Google Maps ↗</a><button id="svClose" aria-label="Fermer">✕</button></div>
+  <iframe id="svFrame" title="Vue réelle" allowfullscreen referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>
+  <div class="svnote">Pas d'image à cet endroit ? Touchez un point sur une route, Google n'a des photos que dans les rues.</div>
+</div>
 <div class="search" id="search">
   <form id="sForm"><input type="search" id="sQ" placeholder="Adresse, ville, lieu…" autocomplete="off" enterkeyhint="search"><button type="button" class="x" id="sX" aria-label="Fermer">✕</button></form>
   <div class="sres" id="sRes"></div>
@@ -608,18 +625,31 @@ function sharePoint(lat, lng, label){
       <div class="co">${g.c}</div>
       <div class="bt">
         <a href="https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener">🧭 Y aller</a>
-        <a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}" target="_blank" rel="noopener">🚶 Vue réelle</a>
+        <button data-a="sv">🚶 Vue réelle</button>
         <button class="g" data-a="share">Partager</button>
       </div></div>`).openOn(map);
   const el = gpsPopup.getElement();
   el.querySelectorAll("[data-a]").forEach(b => b.onclick = async ev => {
     ev.preventDefault(); ev.stopPropagation();
+    if(b.dataset.a === "sv"){ openStreetView(lat, lng); return; }
     // Partage du téléphone (SMS, WhatsApp, mail…) ; sur un ordinateur sans partage, on copie le point.
     if(navigator.share){ try{ await navigator.share({text:g.msg}); }catch(e){} return; }
     toast(await copyText(g.msg) ? "Point GPS copié, collez-le où vous voulez." : "Copie impossible : sélectionnez les chiffres pour les copier.");
   });
 }
 map.on("click", e => sharePoint(e.latlng.lat, e.latlng.lng));
+
+/* Vue réelle (Google Street View) dans l'appli.
+   Clé Google « Maps Embed API » : elle est faite pour être visible dans la page,
+   et elle est limitée dans Google Cloud au site beton-vaison.fr. */
+const GMAPS_EMBED_KEY = "AIzaSyB4SCfy0AY2wWKBU84GfznmevAxD9CL4DE";
+function openStreetView(lat, lng){
+  const ll = lat.toFixed(6) + "," + lng.toFixed(6);
+  $("svOpen").href = "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + ll;
+  $("svFrame").src = "https://www.google.com/maps/embed/v1/streetview?key=" + GMAPS_EMBED_KEY + "&location=" + ll + "&fov=90&language=fr&region=FR";
+  $("sv").classList.add("on");
+}
+$("svClose").onclick = () => { $("sv").classList.remove("on"); $("svFrame").src = "about:blank"; };
 
 /* Noms des communes autour de Vaison (données publiques IGN, gardées 60 jours sur l'appareil) */
 let communes = null, cityLayer = L.layerGroup().addTo(map);
