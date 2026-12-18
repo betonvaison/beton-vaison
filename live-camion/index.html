@@ -371,9 +371,11 @@ const AVATARS = [
   {match:"MARIO",  face:"moustache"},
   {match:"LIONEL", face:"cochon"},
   {match:"YOULE",  face:"cochon"},
-  {match:"JEAN-PHI", face:"lutin"}, {match:"JEAN PHI", face:"lutin"}, {match:"JEANPHI", face:"lutin"}
+  {match:"JEANPHI", face:"lutin"}, {match:"JPHI", face:"lutin"}
 ];
-const avatarOf = name => { const n = String(name || "").toUpperCase(); const a = AVATARS.find(x => n.includes(x.match)); return a ? a.face : null; };
+// nom simplifié : majuscules, sans accents, sans espaces ni tirets (« 84 Jean-Phi » → « 84JEANPHI »)
+const avatarOf = name => { const n = String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const a = AVATARS.find(x => n.includes(x.match)); return a ? a.face : null; };
 const FACES = {
   moustache: `<ellipse cx="8.8" cy="22.5" rx="2" ry="2.6" fill="#f3b98e" stroke="#111" stroke-width=".8"/><ellipse cx="31.2" cy="22.5" rx="2" ry="2.6" fill="#f3b98e" stroke="#111" stroke-width=".8"/>
     <circle cx="20" cy="21" r="12" fill="#f8c9a0" stroke="#111" stroke-width="1.2"/>
