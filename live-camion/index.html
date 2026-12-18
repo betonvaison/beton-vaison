@@ -772,20 +772,138 @@ function makeIcon(v){
   return L.divIcon({className:"tk-wrap", iconSize:[0,0],
     html:`<div class="tk${v.id === selId ? " sel" : ""}" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(v.state, v.bearing, 34, v.name)}<span class="lbl">${esc(v.name)}${v.fuel != null ? ' <span class="lf' + (v.fuel < 15 ? ' low' : '') + '">' + Math.round(v.fuel) + '%</span>' : ''}</span></div>`});
 }
-/* ===== Déplacement fluide =====
-   Entre deux positions reçues, la toupie qui roule continue d'avancer dans son sens de marche
-   (vitesse + cap donnés par le boîtier), puis on corrige en douceur quand la vraie position arrive. */
-const GLIDE_MS = 2500, PREDICT_MAX = 20000;
+/* ===== Déplacement fluide qui suit la route =====
+   Entre deux positions reçues (Geotab en envoie une toutes les 20-30 s environ), la toupie qui roule
+   continue d'avancer à sa vitesse, mais EN SUIVANT LES ROUTES de la carte IGN (BD TOPO) : virages,
+   ronds-points, sens uniques. Aucune route trouvée à proximité : elle attend sur place (jamais à travers champs).
+   À chaque vraie position, on recale doucement. */
+const GLIDE_MS = 2500, PREDICT_MAX = 30000;
+const ROAD_CELL = 0.01;                          // les routes sont chargées par carrés de ~1 km
+const roadCells = {}, roads = {}, roadNodes = {};
+const mPerLat = 111320, mPerLng = lat => 111320 * Math.cos(lat * Math.PI / 180);
+const headingOf = (a, b) => (Math.atan2((b[1] - a[1]) * mPerLng(a[0]), (b[0] - a[0]) * mPerLat) * 180 / Math.PI + 360) % 360;
+const angDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+const distM = (a, b) => Math.hypot((b[0] - a[0]) * mPerLat, (b[1] - a[1]) * mPerLng(a[0]));
+const nodeKey = (p, dx, dy) => (Math.round(p[0] * 2e4) + (dx || 0)) + ":" + (Math.round(p[1] * 2e4) + (dy || 0));   // grille ~5 m
+function loadRoadCell(k){
+  if(roadCells[k]) return;
+  roadCells[k] = "loading";
+  const [a, b] = k.split(":").map(Number), la = a * ROAD_CELL, lo = b * ROAD_CELL;
+  const cql = `nature NOT IN ('Sentier','Escalier','Chemin','Piste cyclable','Bac ou liaison maritime') AND BBOX(geometrie,${lo},${la},${lo + ROAD_CELL},${la + ROAD_CELL},'EPSG:4326')`;
+  fetch("https://data.geopf.fr/wfs/ows?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetFeature&outputFormat=application/json&TYPENAMES=BDTOPO_V3:troncon_de_route&PROPERTYNAME=geometrie,sens_de_circulation&count=5000&CQL_FILTER=" + encodeURIComponent(cql))
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(j => {
+      (j.features || []).forEach(f => {
+        if(!f.geometry || roads[f.id]) return;
+        const lines = f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [f.geometry.coordinates];
+        const s = (f.properties || {}).sens_de_circulation;
+        lines.forEach((ln, i) => {
+          const r = {p:ln.map(c => [c[1], c[0]]), dir: s === "Sens direct" ? 1 : s === "Sens inverse" ? -1 : 0};
+          if(r.p.length < 2) return;
+          const id = f.id + "/" + i; roads[id] = r; r.id = id;
+          [0, r.p.length - 1].forEach(e => { const nk = nodeKey(r.p[e]); (roadNodes[nk] = roadNodes[nk] || []).push({r, e}); });
+        });
+      });
+      roadCells[k] = "ok"; roadsLoaded();
+    })
+    .catch(() => { roadCells[k] = "err"; setTimeout(() => { if(roadCells[k] === "err") delete roadCells[k]; }, 60000); });
+}
+// charge le carré de la toupie et les carrés voisins si elle est près d'un bord
+function needRoads(lat, lng){
+  const ok = [];
+  for(const dy of [-1, 0, 1]) for(const dx of [-1, 0, 1]){
+    const la = lat + dy * 0.004, lo = lng + dx * 0.005;
+    const k = Math.floor(la / ROAD_CELL) + ":" + Math.floor(lo / ROAD_CELL);
+    if(!ok.includes(k)) ok.push(k);
+  }
+  ok.forEach(loadRoadCell);
+  return ok.every(k => roadCells[k] === "ok" || roadCells[k] === "err");
+}
+// la route la plus proche qui va dans le même sens que la toupie
+function snapRoad(lat, lng, bearing){
+  const P = [lat, lng], cl = mPerLng(lat); let best = null;
+  Object.values(roads).forEach(r => {
+    for(let i = 0; i < r.p.length - 1; i++){
+      const A = r.p[i], B = r.p[i + 1];
+      if(Math.abs(A[0] - lat) > 0.006 && Math.abs(B[0] - lat) > 0.006) continue;
+      const ax = (A[1] - lng) * cl, ay = (A[0] - lat) * mPerLat, bx = (B[1] - lng) * cl, by = (B[0] - lat) * mPerLat;
+      const vx = bx - ax, vy = by - ay, L2 = vx * vx + vy * vy; if(!L2) continue;
+      const u = Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L2));
+      const d = Math.hypot(ax + u * vx, ay + u * vy); if(d > 40) continue;
+      const h = headingOf(A, B);
+      [[1, h], [-1, (h + 180) % 360]].forEach(([way, hh]) => {
+        if(r.dir && r.dir !== way) return;                       // sens interdit
+        const a = angDiff(hh, bearing); if(a > 75) return;
+        const score = d + a * 0.6;
+        if(!best || score < best.score) best = {score, r, i, u, way, pt:[A[0] + u * (B[0] - A[0]), A[1] + u * (B[1] - A[1])]};
+      });
+    }
+  });
+  return best;
+}
+// le chemin que la toupie va suivre : on avance sur la route, et aux carrefours on prend la suite la plus droite
+function buildPath(lat, lng, bearing, need){
+  const s = snapRoad(lat, lng, bearing); if(!s) return null;
+  const pts = [s.pt]; let len = 0, r = s.r, way = s.way, idx = way === 1 ? s.i + 1 : s.i, guard = 0;
+  const visited = new Set([r.id]);
+  while(len < need && guard++ < 60){
+    // avance jusqu'au bout de ce tronçon
+    while(idx >= 0 && idx < r.p.length && len < need){ const q = r.p[idx]; len += distM(pts[pts.length - 1], q); pts.push(q); idx += way; }
+    if(len >= need) break;
+    const end = pts[pts.length - 1], hIn = headingOf(pts[Math.max(0, pts.length - 2)], end);
+    let next = null;
+    for(const dx of [-1, 0, 1]) for(const dy of [-1, 0, 1]) (roadNodes[nodeKey(end, dx, dy)] || []).forEach(n => {
+      if(n.r === r || visited.has(n.r.id) || distM(end, n.r.p[n.e]) > 6) return;
+      const w = n.e === 0 ? 1 : -1; if(n.r.dir && n.r.dir !== w) return;
+      const p1 = n.r.p[n.e], p2 = n.r.p[n.e + w], turn = angDiff(headingOf(p1, p2), hIn);
+      if(turn < 110 && (!next || turn < next.turn)) next = {r:n.r, w, turn, start:n.e};
+    });
+    if(!next) break;                                  // impasse : la toupie s'arrêtera au bout
+    r = next.r; way = next.w; idx = next.start + way; visited.add(r.id);
+  }
+  const cum = [0]; for(let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + distM(pts[i - 1], pts[i]));
+  return {pts, cum};
+}
+function alongPath(path, d){
+  const {pts, cum} = path; if(d <= 0) return {p:pts[0], h:pts.length > 1 ? headingOf(pts[0], pts[1]) : null};
+  for(let i = 1; i < pts.length; i++) if(cum[i] >= d){
+    const k = (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), A = pts[i - 1], B = pts[i];
+    return {p:[A[0] + k * (B[0] - A[0]), A[1] + k * (B[1] - A[1])], h:headingOf(A, B)};
+  }
+  const n = pts.length; return {p:pts[n - 1], h:n > 1 ? headingOf(pts[n - 2], pts[n - 1]) : null};
+}
 function predict(g, t){
-  if(!g.moving) return [g.lat, g.lng];
+  if(!g.moving || !g.path) return [g.lat, g.lng];
   const dt = Math.min(Math.max(t - g.t, 0), PREDICT_MAX) / 1000;
-  const d = g.speed / 3.6 * dt, b = g.bearing * Math.PI / 180;     // mètres parcourus
-  return [g.lat + d * Math.cos(b) / 111320, g.lng + d * Math.sin(b) / (111320 * Math.cos(g.lat * Math.PI / 180))];
+  return alongPath(g.path, g.speed / 3.6 * dt).p;
+}
+function headingNow(g, t){
+  if(!g.moving || !g.path) return g.bearing;
+  const dt = Math.min(Math.max(t - g.t, 0), PREDICT_MAX) / 1000, h = alongPath(g.path, g.speed / 3.6 * dt).h;
+  return h == null ? g.bearing : h;
+}
+function planPath(g){
+  if(!g.moving) return;
+  if(needRoads(g.lat, g.lng) || Object.keys(roads).length){
+    g.path = buildPath(g.lat, g.lng, g.bearing, g.speed / 3.6 * PREDICT_MAX / 1000 + 30);
+  }
+}
+// des routes viennent d'arriver : on recalcule le chemin des toupies qui n'en avaient pas encore
+function roadsLoaded(){
+  const now = Date.now();
+  Object.values(markers).forEach(m => {
+    const g = m._g; if(!g || !g.moving) return;
+    const cur = m.getLatLng(); const had = !!g.path; planPath(g);
+    if(!g.path || had) return;
+    const p = predict(g, now); g.off = [cur.lat - p[0], cur.lng - p[1]]; g.c0 = now; g.fixed = false;
+  });
+  animOn();
 }
 function glideTo(m, v){
   const now = Date.now(), cur = m._g ? m.getLatLng() : L.latLng(v.lat, v.lng);
   const g = {lat:v.lat, lng:v.lng, t:v.updated ? +v.updated : now, speed:v.speed || 0, bearing:v.bearing || 0,
              moving:v.state === "drive" && (v.speed || 0) > 5 && v.bearing != null && v.bearing >= 0};
+  planPath(g);
   const p = predict(g, now);
   // trop loin (première fois, appli revenue après une pause…) : on place directement
   const jump = map.distance(cur, p) > 3000;
@@ -797,19 +915,27 @@ function shownPos(m){
   const k = Math.min((now - g.c0) / GLIDE_MS, 1), e = 1 - (1 - k) * (1 - k) * (1 - k);   // easing
   return [p[0] + g.off[0] * (1 - e), p[1] + g.off[1] * (1 - e)];
 }
+// la petite flèche de direction tourne avec la route
+function turnPointer(m, h){
+  if(!m._icon || h == null) return;
+  if(m._h != null && angDiff(m._h, h) < 4) return;
+  const ptr = m._icon.querySelector("path[transform^='rotate']"); if(!ptr) return;
+  ptr.setAttribute("transform", "rotate(" + Math.round(h) + " 20 20)"); m._h = h;
+}
 let animRaf = 0;
 function animOn(){ if(!animRaf) animRaf = requestAnimationFrame(animStep); }
 function animStep(){
   animRaf = 0; let busy = false;
   if(document.hidden) return;
+  const now = Date.now();
   Object.values(markers).forEach(m => {
     if(!m._g) return;
-    const g = m._g, done = Date.now() - g.c0 > GLIDE_MS;
-    if(done && (!g.moving || Date.now() - g.t > PREDICT_MAX)){
-      if(!g.fixed){ m.setLatLng(predict(g, Date.now())); g.fixed = true; }
+    const g = m._g, done = now - g.c0 > GLIDE_MS;
+    if(done && (!g.moving || !g.path || now - g.t > PREDICT_MAX)){
+      if(!g.fixed){ m.setLatLng(predict(g, now)); g.fixed = true; }
       return;
     }
-    m.setLatLng(shownPos(m)); busy = true;
+    m.setLatLng(shownPos(m)); turnPointer(m, headingNow(g, now)); busy = true;
   });
   if(busy) animOn();
 }
@@ -827,7 +953,7 @@ function render(){
       m._key = key; glideTo(m, v);
     }else{
       glideTo(m, v);
-      if(m._key !== key){ m.setIcon(makeIcon(v)); m._key = key; }
+      if(m._key !== key){ m.setIcon(makeIcon(v)); m._key = key; m._h = null; }
       m.setZIndexOffset(v.id === selId ? 1000 : v.state === "drive" ? 500 : 0);
     }
   });
