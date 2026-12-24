@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Construit le site public Béton Vaison à partir de src/.
+
+Usage : python3 outils/build.py DOSSIER_DE_SORTIE [--date AAAA-MM-JJ]
+
+DOSSIER_DE_SORTIE = une copie de la branche main (celle que GitHub Pages publie).
+Le script écrit les pages et les fichiers du site, sans toucher au reste
+(CNAME, .nojekyll, outils internes comme live-camion/ ou toupies/).
+
+Sources :
+  src/layout.html        gabarit commun (en-tête, menu, pied de page)
+  src/pages/*.html       contenu de chaque page
+  src/footer.html        pied de page
+  src/produits.json      sables & graviers (liste, formulaire, densités du calculateur)
+  src/assets/            site.css, site.js
+  src/static/            404, mentions légales, manifest, sw.js, robots.txt
+  img/, vendor/          images et Leaflet
+"""
+import argparse, datetime, hashlib, html, json, shutil, sys
+from pathlib import Path
+
+ICI = Path(__file__).resolve().parent.parent
+SRC = ICI / "src"
+SITE = "https://www.beton-vaison.fr"
+
+NAV = [("beton", "/beton/", "Béton"), ("pompe-a-beton", "/pompe-a-beton/", "Pompe à béton"),
+       ("sables-graviers", "/sables-graviers/", "Sables &amp; graviers"), ("blocs-beton", "/blocs-beton/", "Blocs béton"),
+       ("calculateur", "/calculateur/", "Calculer un volume"), ("contact", "/contact/", "Contact")]
+
+PAGES = [
+    dict(key="accueil", path="/", image="pompe-hero.jpg", org=True,
+         title="Béton, Sables & graviers à Vaison-la-Romaine · Béton Vaison",
+         desc="Béton prêt à l'emploi, pompes à béton, sables & graviers et blocs béton à Vaison-la-Romaine. Livraison dans un rayon de 40 km. Devis gratuit."),
+    dict(key="beton", path="/beton/", image="deux-toupies.jpg", nom="Béton",
+         title="Béton prêt à l'emploi, Vaison-la-Romaine · Béton Vaison",
+         desc="Béton prêt à l'emploi fabriqué à la demande (NF EN 206) : fondations, dalles, planchers, murs, piscines, béton désactivé ou imprimé. Devis gratuit."),
+    dict(key="pompe-a-beton", path="/pompe-a-beton/", image="pompe-rue.jpg", nom="Pompe à béton",
+         title="Pompe à béton de 24 à 42 m · Béton Vaison Matériaux",
+         desc="Pompes à béton de 24 à 42 m et pompe à tuyaux pour couler là où le camion ne passe pas. Livraison en toupie, accès 6x4. Devis gratuit."),
+    dict(key="sables-graviers", path="/sables-graviers/", image="graviers.jpg", nom="Sables & graviers",
+         title="Sables & graviers, au dépôt ou livrés · Béton Vaison",
+         desc="Sables, graviers roulés, concassés, graviers décoratifs, terre végétale et recyclés, vendus à la tonne : au dépôt, en big bag ou livrés en camion benne."),
+    dict(key="blocs-beton", path="/blocs-beton/", image="bloc-picots.jpg", nom="Blocs béton",
+         title="Blocs béton à picots ou plats · Béton Vaison Matériaux",
+         desc="Blocs béton fabriqués dans notre centrale : 160 × 80 × 80 et 180 × 60 × 60 cm, entiers ou demi-blocs, picot ou plat. Murs de soutènement, box de stockage."),
+    dict(key="calculateur", path="/calculateur/", image="pompe-dalle.jpg", nom="Calculer un volume",
+         title="Calculer un volume : béton, sables & graviers · Béton Vaison",
+         desc="Calculez le volume de béton ou le tonnage de sables & graviers de votre dalle, allée, fondation, mur ou plancher, et la quantité à commander."),
+    dict(key="contact", path="/contact/", image="pompe-hero.jpg", nom="Contact", org=True, nocta=True,
+         title="Contact et devis gratuit · Béton Vaison Matériaux",
+         desc="Demandez un devis gratuit pour du béton, une pompe à béton, des sables & graviers ou des blocs béton. Centrale au 905 quai Maréchal Foch, Vaison-la-Romaine."),
+]
+AUTRES = ["/mentions-legales.html"]  # pages hors gabarit, ajoutées au sitemap
+
+ORG = {"@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": SITE + "/#entreprise",
+       "name": "Béton Vaison Matériaux", "alternateName": "Béton Vaison", "slogan": "La maison du bon béton",
+       "description": "Centrale à béton prêt à l'emploi, pompes à béton, blocs béton, sables & graviers à Vaison-la-Romaine.",
+       "url": SITE + "/", "logo": SITE + "/img/icon-512.png", "image": SITE + "/img/pompe-hero.jpg",
+       "telephone": "+33614707127", "vatID": "FR85309586550", "taxID": "30958655000019",
+       "address": {"@type": "PostalAddress", "streetAddress": "905 quai Maréchal Foch", "postalCode": "84110",
+                   "addressLocality": "Vaison-la-Romaine", "addressRegion": "Vaucluse", "addressCountry": "FR"},
+       "contactPoint": [{"@type": "ContactPoint", "telephone": "+33614707127", "contactType": "sales", "areaServed": "FR", "availableLanguage": "fr"},
+                        {"@type": "ContactPoint", "telephone": "+33490361416", "contactType": "customer service", "availableLanguage": "fr"}],
+       "openingHoursSpecification": [
+           {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:30", "closes": "12:00"},
+           {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "13:30", "closes": "17:30"}],
+       "areaServed": {"@type": "GeoCircle", "geoMidpoint": {"@type": "GeoCoordinates", "latitude": 44.2411, "longitude": 5.0744}, "geoRadius": "40000"},
+       "hasMap": "https://maps.app.goo.gl/SWYmdxQS135BAyum6",
+       "sameAs": ["https://www.instagram.com/beton_vaison_materiaux_/", "https://www.facebook.com/share/19yZVqj4L3/"]}
+
+CTA = """<section class="band ctaband">
+  <div class="in">
+    <div><span class="tag">Contact et devis</span><h2>Un projet ? Devis gratuit et rapide</h2><p class="lead">Dites-nous ce que vous voulez couler ou livrer, où et quand. On vous rappelle avec un prix.</p></div>
+    <div class="cta"><a class="btn" href="/contact/#devis">Demander un devis gratuit</a><a class="btn ghost" href="tel:+33614707127">06 14 70 71 27</a></div>
+  </div>
+</section>
+"""
+
+
+def produits_html(G):
+    e = html.escape
+    out = []
+    for g in G:
+        t, l = g["groupe"], g["produits"]
+        if t.startswith("Dépose"):
+            corps = '<ul class="rows">' + "".join(f"<li><b>{e(p[0])}</b><span>{e(p[1])}</span></li>" for p in l) + "</ul>"
+        else:
+            corps = '<div class="cards">' + "".join(
+                f'<div class="card"><div class="ph">Photo à venir</div><div><b>{e(p[0])}</b><span>{e(p[1])}</span></div></div>' for p in l) + "</div>"
+        out.append(f'    <div class="grp"><h2>{e(t)}</h2>{corps}</div>')
+    return "\n".join(out)
+
+
+def jsonld(obj):
+    return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n</script>"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("sortie")
+    ap.add_argument("--date", default=datetime.date.today().isoformat())
+    a = ap.parse_args()
+    out = Path(a.sortie).resolve()
+    if not (out / "CNAME").exists():
+        sys.exit(f"{out} ne ressemble pas à une copie de main (pas de CNAME) : arrêt.")
+
+    G = json.loads((SRC / "produits.json").read_text("utf-8"))
+    css = (SRC / "assets/site.css").read_text("utf-8")
+    js = (SRC / "assets/site.js").read_text("utf-8").replace("/*@@PRODUITS@@*/[]", json.dumps(G, ensure_ascii=False, separators=(",", ":")))
+    v = lambda s: hashlib.sha1(s.encode()).hexdigest()[:8]
+    (out / "assets").mkdir(exist_ok=True)
+    (out / "assets/site.css").write_text(css, "utf-8")
+    (out / "assets/site.js").write_text(js, "utf-8")
+
+    layout = (SRC / "layout.html").read_text("utf-8")
+    footer = (SRC / "footer.html").read_text("utf-8")
+    fnav = " ".join(f'<a href="{h}">{t}</a>' for _, h, t in NAV[:-1]) + ' <a href="/#realisations">Réalisations</a> <a href="/#zone">Zone de livraison</a> <a href="/contact/">Contact</a>'
+    footer = footer.replace("@@FNAV@@", fnav)
+    for p in PAGES:
+        url = SITE + p["path"]
+        nav = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "") + f">{t}</a>" for k, h, t in NAV)
+        contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G))
+        ld = []
+        if p.get("org"):
+            ld.append(jsonld(ORG))
+        if p["path"] != "/":
+            ld.append(jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": p["nom"], "item": url}]}))
+        q = lambda t: html.escape(t, quote=False).replace('"', "&quot;")
+        r = {"@@TITLE@@": q(p["title"]), "@@DESC@@": q(p["desc"]), "@@URL@@": url,
+             "@@IMAGE@@": p["image"], "@@JSONLD@@": "\n".join(ld), "@@HEADEXTRA@@": "", "@@NAV@@": nav,
+             "@@CONTENT@@": contenu.rstrip(), "@@CTABAND@@": "" if p.get("nocta") else CTA, "@@FOOTER@@": footer.rstrip(),
+             "@@CSSV@@": v(css), "@@JSV@@": v(js)}
+        page = layout
+        for k, val in r.items():
+            page = page.replace(k, val)
+        assert "@@" not in page, (p["key"], page[page.index("@@") - 40:page.index("@@") + 40])
+        dest = out / p["path"].lstrip("/") / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(page, "utf-8")
+
+    for f in (SRC / "static").iterdir():
+        shutil.copy2(f, out / f.name)
+    for d in ["img", "vendor"]:
+        shutil.copytree(ICI / d, out / d, dirs_exist_ok=True)
+    urls = [p["path"] for p in PAGES] + AUTRES
+    prio = {"/": "1.0", "/mentions-legales.html": "0.2"}
+    (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{SITE}{u}</loc><lastmod>{a.date}</lastmod><priority>{prio.get(u, '0.8')}</priority></url>\n" for u in urls)
+        + "</urlset>\n", "utf-8")
+    print(f"{len(PAGES)} pages construites dans {out}")
+
+
+if __name__ == "__main__":
+    main()

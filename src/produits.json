@@ -1,0 +1,53 @@
+[
+ {
+  "groupe": "Sables","produits": [
+   ["Sable à bâtir","Maçonnerie, mortier, enduits",1.6],
+   ["Sable lavé 0/4","Chapes et pose de carrelage",1.6],
+   ["Sable de filtration silicieux","Filtres de piscine",1.5],
+   ["Sable lapin","Enrobage des réseaux en tranchée",1.5]
+  ]
+ },
+ {
+  "groupe": "Graviers roulés","produits": [
+   ["Gravier roulé 6/16","Béton, drainage, déco",1.65],
+   ["Gravier roulé 11/22","Béton, drainage",1.65],
+   ["Gravier roulé 22/40 de rivière","Drainage, déco de massifs",1.7],
+   ["Mélange à béton 0/12,5","Béton fait sur place",2]
+  ]
+ },
+ {
+  "groupe": "Concassés de carrière","produits": [
+   ["Concassé 0/20 beige","Sous-couche d'allées et de cours",1.7],
+   ["Concassé 0/31,5 beige","Fond de forme, chemins",1.7],
+   ["Concassé 0/63","Remblais, accès de chantier",1.7],
+   ["Concassé 6/14 beige","Allées, cours, déco",1.5],
+   ["Concassé 11/22 gris","Allées, drainage",1.5],
+   ["Ballast 40/80","Empierrement, drainage",1.7],
+   ["Grain de riz 4/6","Tranchées et réseaux",1.5],
+   ["Clapicette 0/6","Allées, terrains de pétanque",1.65]
+  ]
+ },
+ {
+  "groupe": "Graviers décoratifs","produits": [
+   ["Gravier roulé déco 4/8 et 6/16","Massifs, allées, cours",1.5],
+   ["Concassé orange 6/14 et 16/22","Massifs, allées",1.5],
+   ["Concassé de Roussas 4/6 et 6/12","Allées, cours",1.5],
+   ["Pierres à muret","Murets en pierre sèche"]
+  ]
+ },
+ {
+  "groupe": "Terre et recyclés","produits": [
+   ["Terre végétale non tamisée","Jardins, talus, espaces verts",1.3],
+   ["0/30 noir de rabotage","Chemins et parkings",1.5],
+   ["Recyclé 0/30","Remblais, plateformes",1.7],
+   ["Recyclé 0/80","Remblais",1.7],
+   ["Recyclé 30/80","Drainage, empierrement",1.5]
+  ]
+ },
+ {
+  "groupe": "Dépose de déchets au dépôt","produits": [
+   ["Déchets inertes","Béton, briques, tuiles, pierres"],
+   ["Déblais terreux","Terre de terrassement"]
+  ]
+ }
+]

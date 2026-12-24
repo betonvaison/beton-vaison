@@ -1,0 +1,96 @@
+<section class="band" id="contact">
+  <div class="in two">
+    <div>
+      <span class="tag">Un projet ? Devis gratuit et rapide</span>
+      <h1>Contact et devis gratuit</h1>
+      <p class="devise" style="color:var(--g);font-size:18px;margin-top:-6px">Béton Vaison, la maison du bon béton</p>
+      <p class="lead">Dites-nous ce que vous voulez couler ou livrer, où et quand. On vous rappelle avec un prix.</p>
+      <div class="coord">
+        <div><b>Téléphone</b><a href="tel:+33614707127">06 14 70 71 27</a></div>
+        <div><b>Bureau</b><a href="tel:+33490361416">04 90 36 14 16</a></div>
+        <div><b>Email</b><a data-m href="/contact/">vaisonmateriaux [arobase] gmail.com</a></div>
+        <div><b>Dépôt et centrale</b><span>905 quai Maréchal Foch<br>84110 Vaison-la-Romaine</span>
+          <div class="go"><a class="btn" id="maps" href="https://maps.app.goo.gl/SWYmdxQS135BAyum6">Itinéraire Google Maps</a><button class="btn ghost" type="button" id="copymaps">Copier le lien</button></div></div>
+        <div><b>Horaires</b><span>Du lundi au vendredi<br>7h30 – 12h et 13h30 – 17h30</span></div>
+      </div>
+      <div class="app" id="app">
+        <img src="/img/icon-192.png" alt="">
+        <div><b>Béton Vaison sur votre téléphone</b>
+          <p id="howto">iPhone : touchez Partager puis « Sur l'écran d'accueil ». Android : menu ⋮ puis « Installer l'application ».</p>
+          <button class="btn" type="button" id="inst">Installer l'appli</button>
+        </div>
+      </div>
+    </div>
+    <form id="devis" novalidate>
+      <div class="f tabs" role="tablist">
+        <button type="button" role="tab" id="t-beton" data-k="beton" aria-selected="true">Béton</button>
+        <button type="button" role="tab" id="t-graviers" data-k="graviers" aria-selected="false">Sables &amp; graviers</button>
+        <button type="button" role="tab" id="t-blocs" data-k="blocs" aria-selected="false">Blocs béton</button>
+      </div>
+      <p class="f note" id="tnote" style="margin:-4px 0 0">Bétons, chapes, mortiers, graves ciment : tout ce qui sort de la centrale.</p>
+
+      <div class="f grid2" id="pb">
+        <a class="calcgo" href="/calculateur/#beton"><span><b>Vous ne savez pas combien de m³ il vous faut ?</b>Notre configurateur de quantité le calcule avec vos mesures.</span><em>Calculer un volume</em></a>
+        <div style="grid-column:1/-1"><b class="olab">Ce que vous voulez couler</b> <span class="note">avec le volume en m³ si vous le connaissez</span>
+          <div class="ouv" id="bt"></div>
+          <div class="more" id="more" hidden><span>Un autre ouvrage dans la même commande ?</span><button type="button" class="btn" id="moreY">Oui</button><button type="button" class="btn ghost" id="moreN">Non, c'est tout</button></div>
+          <button type="button" class="addo" id="addo" hidden>+ Ajouter un ouvrage</button>
+          <p class="note" id="btot" style="margin:8px 0 0"></p>
+          <span class="added" id="badd" hidden></span></div>
+        <label class="chk"><input type="checkbox" id="bp"> Besoin d'une pompe</label>
+        <label class="chk"><input type="checkbox" id="be"> Je viens le chercher à la centrale</label>
+      </div>
+
+      <div class="f grid2" id="pg" hidden>
+        <a class="calcgo" href="/calculateur/#graviers"><span><b>Vous ne savez pas combien de tonnes il vous faut ?</b>Notre configurateur de quantité le calcule avec vos mesures.</span><em>Calculer un volume</em></a>
+        <label>Produit<select id="gp"></select></label>
+        <label>Tonnage estimé (t)<input id="gt" inputmode="decimal" placeholder="ex. 10"></label>
+        <span class="added" id="gadd" hidden style="grid-column:1/-1;margin-top:0"></span>
+        <label class="chk"><input type="checkbox" id="gl2"> Je souhaite être livré</label>
+        <label class="chk"><input type="checkbox" id="gbb"> En big bag (1 tonne max)</label>
+      </div>
+
+      <div class="f kpan" id="pk" hidden>
+        <div class="tabs" role="radiogroup" aria-label="Largeur du mur">
+          <button type="button" id="w80" aria-selected="true">Largeur 80 cm</button>
+          <button type="button" id="w60" aria-selected="false">Largeur 60 cm</button>
+        </div>
+        <p class="note" id="wnote" style="margin:6px 0 12px">Blocs 160 × 80 × 80 cm et demi-blocs 80 × 80 × 80 cm.</p>
+        <div class="grid2" style="padding:0;border:0;background:none">
+          <label>Longueur du mur (m)<input id="cl" inputmode="decimal" placeholder="ex. 6"></label>
+          <label>Hauteur du mur (m)<input id="ch" inputmode="decimal" placeholder="ex. 2,4"></label>
+          <label class="chk"><input type="checkbox" id="ctop" checked> Dernier rang en finition plate</label>
+          <label class="chk"><input type="checkbox" id="kl"> Je souhaite être livré</label>
+        </div>
+        <div class="wall"><b class="wt">Votre mur</b><svg id="cwall" role="img" aria-label="Schéma du mur en blocs béton" width="320" height="160"></svg></div>
+        <div class="cout"><div class="tot" id="ctot"></div><p class="note" id="cinfo" style="margin:8px 0 0"></p></div>
+        <p class="note" style="margin:10px 0 0">Rangs décalés d'un demi-bloc pour croiser les joints : le mur se tient mieux. Les blocs à picot s'emboîtent dans le rang du dessus. Calcul indicatif, confirmé avec le devis.</p>
+      </div>
+
+      <div class="f seg" role="radiogroup" aria-label="Vous êtes">
+        <label><input type="radio" name="type" value="Particulier" checked> Particulier</label>
+        <label><input type="radio" name="type" value="Professionnel"> Professionnel</label>
+      </div>
+      <label>Nom et prénom<input id="nom" name="nom" autocomplete="name" required></label>
+      <label>Téléphone portable<input id="tel" name="tel" type="tel" autocomplete="tel" required></label>
+      <label>Email<input id="mail" name="mail" type="email" autocomplete="email"></label>
+      <label>Commune du chantier<input id="ville" name="ville" autocomplete="address-level2"></label>
+      <label>Date souhaitée<input id="date" name="date" type="date"></label>
+      <label class="f">Précisions<textarea id="msg" name="msg" placeholder="Accès au chantier, dimensions, questions…"></textarea></label>
+      <input type="text" id="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <div class="f"><button class="btn" type="submit" id="send" style="width:100%">Envoyer ma demande de devis</button>
+        <p class="note" style="margin:8px 0 0">Vos coordonnées servent uniquement à répondre à votre demande. <a href="/mentions-legales.html#donnees">Données personnelles</a></p></div>
+      <div id="sent" role="status" aria-live="polite" hidden style="grid-column:1/-1;background:light-dark(#e6f5eb,#123221);border:1px solid var(--g);border-radius:8px;padding:16px">
+        <strong style="font-size:18px">Merci, votre demande est bien envoyée.</strong>
+        <p style="margin:6px 0 0">On vous rappelle rapidement avec un prix. Pour une urgence : <a href="tel:+33614707127"><b>06 14 70 71 27</b></a>.</p>
+        <p class="avis">Si vous avez déjà travaillé avec Béton Vaison, votre avis sur Google nous aide beaucoup. <a href="https://maps.app.goo.gl/SWYmdxQS135BAyum6">Laisser un avis</a></p>
+      </div>
+      <div id="ok" role="status" aria-live="polite">
+        <strong>L'envoi n'a pas fonctionné.</strong> Pas de souci, envoyez-nous ce message directement :
+        <pre id="recap"></pre>
+        <p style="margin:0;font-size:15px"><a class="btn" id="smsgo" href="sms:+33614707127" style="min-height:40px;margin-top:8px">Envoyer par SMS</a> <a class="btn" id="mailgo" href="/contact/" style="min-height:40px;margin-top:8px">Envoyer par email</a> <button class="btn ghost" type="button" id="copy" style="min-height:40px;margin-top:8px">Copier le message</button></p>
+        <p class="avis">Merci pour votre demande. Si vous avez déjà travaillé avec Béton Vaison, votre avis sur Google nous aide beaucoup. <a href="https://maps.app.goo.gl/SWYmdxQS135BAyum6">Laisser un avis</a></p>
+      </div>
+    </form>
+  </div>
+</section>

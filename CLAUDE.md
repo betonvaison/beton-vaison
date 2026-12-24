@@ -1,16 +1,26 @@
 # Site Béton Vaison Matériaux — consignes permanentes
 
-## Branches
-- `site-complet` : le site complet (branche de travail). Ce fichier et `outils/` n'existent qu'ici.
-- `main` : servie par GitHub Pages. Page d'attente « Bientôt en ligne » + aperçu caché
-  `apercu-e5a172ae/` (index.html = celui de site-complet avec `<meta name="robots" content="noindex, nofollow">`).
-- Le site ne doit pas être public tant que le client ne l'a pas dit.
+## Branches et publication
+- `site-complet` : branche de travail. Les sources du site sont dans `src/` (gabarit `layout.html`,
+  une page par fichier dans `src/pages/`, `produits.json` pour les sables & graviers, `assets/`, `static/`)
+  et le script `outils/build.py` construit le site. Ce fichier et `outils/` n'existent qu'ici.
+- `main` : servie par GitHub Pages (www.beton-vaison.fr). Contient le site construit + l'outil interne
+  « Live camion » (`live-camion/`, `toupies*/`, géré dans une autre conversation : ne pas y toucher,
+  il garde son `noindex`).
+- `ouverture-publique` : le site public prêt (multi-pages), à fusionner dans `main` seulement
+  avec l'accord du client (ouverture prévue vers le 3 janvier 2027).
+- Publier une modification : éditer `src/`, puis
+  `python3 outils/build.py <copie de main> --date AAAA-MM-JJ`, vérifier, committer dans main.
+- Pages : / , /beton/, /pompe-a-beton/, /sables-graviers/, /blocs-beton/, /calculateur/, /contact/,
+  /mentions-legales.html. Chacune a son titre, sa description, son H1 et son adresse canonique
+  (définis dans `PAGES` de build.py). Le sitemap est généré.
 
 ## Règles absolues
 - **Aucun prix sur le site** (ni dans le dépôt) : la grille tarifaire reste interne.
 - Ne jamais écrire de mot de passe ou d'identifiant dans le code.
 - E-mail public choisi par le client : vaisonmateriaux@gmail.com, uniquement dans les mentions légales,
   toujours protégé contre les robots (assemblé en JavaScript, jamais écrit en clair dans le HTML).
+- Pas de liste de villes sur le site. Toujours « Sables & graviers », dans cet ordre.
 - Ton : sobre, classe, simple d'utilisation (clients pas toujours à l'aise avec l'informatique).
 
 ## Photos envoyées par le client
@@ -32,7 +42,7 @@ Chaque photo ajoutée au site passe par le script, sans exception, en deux temps
 Le script remet à l'endroit, 1600 px max, JPEG qualité 86, supprime les métadonnées (GPS…).
 Ne jamais utiliser `img/logo.png` sur les photos (refusé par le client).
 Les photos déjà en ligne portent déjà le logo : ne pas les retraiter.
-Ajouter ensuite la photo dans « Nos réalisations » (`#gal` : 5 visibles, les autres avec
+Ajouter ensuite la photo dans « Nos réalisations » (`#gal` dans `src/pages/accueil.html` : 5 visibles, les autres avec
 `hidden data-plus`) avec un `alt` descriptif.
 
 ## Calculateur sables et graviers
