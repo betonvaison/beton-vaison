@@ -227,7 +227,7 @@
     let lw=0;const roW=new ResizeObserver(()=>{const x=svgW.parentNode.clientWidth;if(x&&x!==lw){lw=x;draw()}});roW.observe(svgW.parentNode);
 
     /* Brouillon : ce qui est saisi est gardé le temps de la visite (onglet ouvert), pour pouvoir aller au calculateur et revenir */
-    const F1=['gp','gt','cl','ch','nom','tel','mail','ville','date','msg'],C1=['bp','be','gl2','gbb','ctop','kl'];
+    const F1=['gp','gt','cl','ch','nom','tel','mail','rue','cp','ville','date','msg'],C1=['bp','be','gl2','gbb','ctop','kl'];
     const save=()=>store.set('bv-devis',{kind,W,type:$('devis').querySelector('input[name=type]:checked').value,ouv:[...bt.querySelectorAll('.o')].map(d=>[d.querySelector('select').value,d.querySelector('input').value]),
       v:Object.fromEntries(F1.map(id=>[id,$(id).value])),c:Object.fromEntries(C1.map(id=>[id,$(id).checked]))});
     const restore=d=>{if(!d)return;tab(d.kind||'beton');if(d.W)setW(d.W);
@@ -269,22 +269,28 @@
     /* Envoi (Web3Forms) */
     const FORM_URL='https://api.web3forms.com/submit',FORM_KEY='d1b9f4aa-9f48-45da-b3e6-05f1d9422ac4';
     const f=$('devis'),ok=$('ok'),recap=$('recap');
+    const OBL=[['nom','votre nom'],['tel','votre téléphone'],['rue','le numéro et la rue (ou le lieu-dit)'],['cp','le code postal (5 chiffres)'],['ville','la commune']];
+    OBL.forEach(([id])=>$(id).addEventListener('input',()=>{$(id).removeAttribute('aria-invalid');if(!OBL.some(([i])=>$(i).hasAttribute('aria-invalid')))$('ferr').hidden=true}));
     f.addEventListener('submit',e=>{
       e.preventDefault();
       const v=id=>$(id).value.trim();
-      if(!v('nom')||!v('tel')){(v('nom')?$('tel'):$('nom')).focus();return}
+      /* Champs nécessaires pour établir le devis sans rappeler le client */
+      const cp=v('cp').replace(/\s/g,''),bad=OBL.filter(([id])=>id==='cp'?!/^\d{5}$/.test(cp):!v(id));
+      OBL.forEach(([id])=>$(id).removeAttribute('aria-invalid'));$('ferr').hidden=true;
+      if(bad.length){bad.forEach(([id])=>$(id).setAttribute('aria-invalid','true'));
+        $('ferr').textContent='Il manque : '+bad.map(x=>x[1]).join(', ')+'.';$('ferr').hidden=false;$(bad[0][0]).focus();return}
       const t=f.querySelector('input[name=type]:checked').value,dfr=v('date')?v('date').split('-').reverse().join('/'):'';
       const c=id=>$(id).checked;
       const kg=W===80?['160 × 80 × 80','80 × 80 × 80']:['180 × 60 × 60','90 × 60 × 60'];
       const det=kind==='blocs'?['BLOCS BÉTON',v('cl')&&'Mur : '+v('cl')+' m de long × '+v('ch')+' m de haut, largeur '+W+' cm',calc.f[0]&&'Blocs '+kg[0]+' à picot : '+calc.f[0],calc.f[1]&&'Blocs '+kg[0]+' plats : '+calc.f[1],calc.h2[0]&&'Demi-blocs '+kg[1]+' à picot : '+calc.h2[0],calc.h2[1]&&'Demi-blocs '+kg[1]+' plats : '+calc.h2[1],c('kl')?'Je souhaite être livré':'Enlèvement au dépôt']:kind==='beton'?['BÉTON',...(ouvSel().length?ouvSel().map(o=>'• '+o.n+(nb(o.v)?' : '+o.v.replace('.',',')+' m³':'')):['Ouvrage : non précisé']),ouvTot()&&'Volume total estimé : '+ouvTot().toLocaleString('fr-FR')+' m³','Pompe : '+(c('bp')?'oui':'non'),c('be')?'Enlèvement à la centrale':'Livraison sur chantier']:['SABLES & GRAVIERS','Produit : '+v('gp'),v('gt')&&'Tonnage estimé : '+v('gt')+' t',c('gbb')&&'Conditionnement : big bag (1 tonne max par big bag)',c('gl2')?'Je souhaite être livré':'Enlèvement au dépôt'];
-      recap.textContent=['Demande de devis ('+t+')',...det,'Nom : '+v('nom'),'Tél : '+v('tel'),v('mail')&&'Email : '+v('mail'),v('ville')&&'Commune : '+v('ville'),v('date')&&'Date souhaitée : '+dfr,v('msg')&&'Précisions : '+v('msg')].filter(Boolean).join('\n');
+      recap.textContent=['Demande de devis ('+t+')',...det,'Nom : '+v('nom'),'Tél : '+v('tel'),v('mail')&&'Email : '+v('mail'),'Adresse : '+v('rue')+', '+cp+' '+v('ville'),v('date')&&'Date souhaitée : '+dfr,v('msg')&&'Précisions : '+v('msg')].filter(Boolean).join('\n');
       if($('hp').value)return;
       const body=recap.textContent,btn=$('send'),sent=$('sent');
       const fail=()=>{$('smsgo').href='sms:+33614707127?&body='+encodeURIComponent(body);$('mailgo').href='mailto:'+MAIL+'?subject='+encodeURIComponent('Demande de devis')+'&body='+encodeURIComponent(body);ok.style.display='block';ok.scrollIntoView({block:'nearest'})};
       ok.style.display='none';sent.hidden=true;btn.disabled=true;btn.textContent='Envoi en cours…';
       const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
       fetch(FORM_URL,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({access_key:FORM_KEY,from_name:'Site Béton Vaison',botcheck:'',subject:'Devis '+det[0].toLowerCase()+' : '+v('nom')+(v('ville')?' ('+v('ville')+')':''),...(v('mail')?{replyto:v('mail')}:{}),...Object.fromEntries([['Demande',det[0]+' · '+t],['Nom',v('nom')],['Téléphone',v('tel')],['Email',v('mail')],['Commune du chantier',v('ville')],['Date souhaitée',dfr],['Détail',det.slice(1).filter(Boolean).join('\n')],['Précisions',v('msg')]].filter(x=>x[1]))})})
+        body:JSON.stringify({access_key:FORM_KEY,from_name:'Site Béton Vaison',botcheck:'',subject:'Devis '+det[0].toLowerCase()+' : '+v('nom')+' ('+v('ville')+')',...(v('mail')?{replyto:v('mail')}:{}),...Object.fromEntries([['Demande',det[0]+' · '+t],['Nom',v('nom')],['Téléphone',v('tel')],['Email',v('mail')],['Adresse',v('rue')],['Code postal',cp],['Commune',v('ville')],['Date souhaitée',dfr],['Détail',det.slice(1).filter(Boolean).join('\n')],['Précisions',v('msg')]].filter(x=>x[1]))})})
       .then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(String(j.success)!=='true')throw 0;sent.hidden=false;sent.scrollIntoView({block:'nearest'});f.querySelectorAll('input:not([type=radio]):not([type=checkbox]),textarea').forEach(i=>{if(i.id!=='cl'&&i.id!=='ch')i.value=''});ouvReset();store.del('bv-devis')})
       .catch(fail).finally(()=>{clearTimeout(tm);btn.disabled=false;btn.textContent='Envoyer ma demande de devis'});
     });

@@ -71,15 +71,20 @@
         <label><input type="radio" name="type" value="Particulier" checked> Particulier</label>
         <label><input type="radio" name="type" value="Professionnel"> Professionnel</label>
       </div>
-      <label>Nom et prénom<input id="nom" name="nom" autocomplete="name" required></label>
-      <label>Téléphone portable<input id="tel" name="tel" type="tel" autocomplete="tel" required></label>
+      <label>Nom et prénom *<input id="nom" name="nom" autocomplete="name" required></label>
+      <label>Téléphone portable *<input id="tel" name="tel" type="tel" autocomplete="tel" required></label>
       <label>Email<input id="mail" name="mail" type="email" autocomplete="email"></label>
-      <label>Commune du chantier<input id="ville" name="ville" autocomplete="address-level2"></label>
       <label>Date souhaitée<input id="date" name="date" type="date"></label>
+      <div class="f grid2 adr" role="group" aria-labelledby="adrt">
+        <div class="f"><b id="adrt">Adresse du chantier</b> <span class="note">ou votre adresse si vous venez chercher</span></div>
+        <label class="f">Numéro et rue, ou lieu-dit *<input id="rue" name="rue" autocomplete="address-line1" placeholder="ex. 12 chemin des Vignes" required></label>
+        <label>Code postal *<input id="cp" name="cp" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="ex. 84110" required></label>
+        <label>Commune *<input id="ville" name="ville" autocomplete="address-level2" placeholder="ex. Vaison-la-Romaine" required></label>
+      </div>
       <label class="f">Précisions<textarea id="msg" name="msg" placeholder="Accès au chantier, dimensions, questions…"></textarea></label>
       <input type="text" id="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <div class="f"><button class="btn" type="submit" id="send" style="width:100%">Envoyer ma demande de devis</button>
-        <p class="note" style="margin:8px 0 0">Vos coordonnées servent uniquement à répondre à votre demande. <a href="/mentions-legales.html#donnees">Données personnelles</a></p></div>
+      <div class="f"><p class="err" id="ferr" role="alert" hidden></p><button class="btn" type="submit" id="send" style="width:100%">Envoyer ma demande de devis</button>
+        <p class="note" style="margin:8px 0 0">* à remplir pour recevoir votre devis. Vos coordonnées servent uniquement à répondre à votre demande. <a href="/mentions-legales.html#donnees">Données personnelles</a></p></div>
       <div id="sent" role="status" aria-live="polite" hidden style="grid-column:1/-1;background:light-dark(#e6f5eb,#123221);border:1px solid var(--g);border-radius:8px;padding:16px">
         <strong style="font-size:18px">Merci, votre demande est bien envoyée.</strong>
         <p style="margin:6px 0 0">On vous rappelle rapidement avec un prix. Pour une urgence : <a href="tel:+33614707127"><b>06 14 70 71 27</b></a>.</p>
