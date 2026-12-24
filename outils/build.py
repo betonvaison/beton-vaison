@@ -27,6 +27,16 @@ NAV = [("beton", "/beton/", "Béton"), ("pompe-a-beton", "/pompe-a-beton/", "Pom
        ("sables-graviers", "/sables-graviers/", "Sables &amp; graviers"), ("blocs-beton", "/blocs-beton/", "Blocs béton"),
        ("calculateur", "/calculateur/", "Calculer un volume"), ("contact", "/contact/", "Contact")]
 
+# Icônes du bandeau téléphone (traits, 32 x 24)
+ICONES = {
+    "beton": '<path d="M2 18V9h5l3 4v5M2 18h28v-3"/><path d="M12 14 15 5l11-2 4 8-6 4Z"/><path d="m19 4.3 4 11"/><circle cx="7" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><circle cx="25.5" cy="19" r="2.5"/>',
+    "pompe-a-beton": '<path d="M3 21h14v-5H3Z"/><path d="M8 16 5 6l12-4 10 6v7"/><path d="M27 15v3M24 21h6"/><circle cx="5" cy="6" r="1"/><circle cx="17" cy="2.5" r="1"/>',
+    "sables-graviers": '<path d="M2 21 11 8l4 4 4-7 11 16Z"/><path d="M10 16h.01M15 18h.01M20 15h.01M19 10.500h.01M24 18h.01"/>',
+    "blocs-beton": '<path d="M4 21V12h24v9Z"/><path d="M16 12v9M10 12V4h12v8"/>',
+    "calculateur": '<rect x="8" y="2" width="16" height="20" rx="2"/><path d="M12 6.500h8M12 12h.01M16 12h.01M20 12h.01M12 17h.01M16 17h.01M20 17h.01"/>',
+    "contact": '<rect x="5" y="4" width="22" height="16" rx="2"/><path d="m6 6 10 8 10-8"/>',
+}
+
 PAGES = [
     dict(key="accueil", path="/", image="pompe-hero.jpg", org=True,
          title="Béton, Sables & graviers à Vaison-la-Romaine · Béton Vaison",
@@ -119,6 +129,8 @@ def main():
     for p in PAGES:
         url = SITE + p["path"]
         nav = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "") + f">{t}</a>" for k, h, t in NAV)
+        sub = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "")
+                      + f'><svg viewBox="0 0 32 24" aria-hidden="true">{ICONES[k]}</svg><span>{t}</span></a>' for k, h, t in NAV)
         contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G))
         ld = []
         if p.get("org"):
@@ -129,7 +141,7 @@ def main():
                 {"@type": "ListItem", "position": 2, "name": p["nom"], "item": url}]}))
         q = lambda t: html.escape(t, quote=False).replace('"', "&quot;")
         r = {"@@TITLE@@": q(p["title"]), "@@DESC@@": q(p["desc"]), "@@URL@@": url,
-             "@@IMAGE@@": p["image"], "@@JSONLD@@": "\n".join(ld), "@@HEADEXTRA@@": "", "@@NAV@@": nav,
+             "@@IMAGE@@": p["image"], "@@JSONLD@@": "\n".join(ld), "@@HEADEXTRA@@": "", "@@NAV@@": nav, "@@SUB@@": sub,
              "@@CONTENT@@": contenu.rstrip(), "@@CTABAND@@": "" if p.get("nocta") else CTA, "@@FOOTER@@": footer.rstrip(),
              "@@CSSV@@": v(css), "@@JSV@@": v(js)}
         page = layout
