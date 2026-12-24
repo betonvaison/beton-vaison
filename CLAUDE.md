@@ -49,3 +49,13 @@ Ajouter ensuite la photo dans « Nos réalisations » (`#gal` dans `src/pages/ac
 - Densités = grille interne du client (sans les prix). Le client compte le volume **foisonné,
   tel quel dans la benne** : ne pas ajouter de majoration pour couche compactée (refusé par le client).
 - Exception validée par le client : Recyclé 30/80 = 1,5 (grille : 1,7 ; sans fines + béton poreux).
+
+## Reste à faire (au 24/12/2026)
+- **Mise en ligne** : le client a validé le site et le HTTPS (« tout est bon »). Il donnera le jour (vers le 3 janvier 2027).
+  Ce jour-là : récupérer `main` (l'outil Live camion a pu changer), reconstruire le site par-dessus avec
+  `python3 outils/build.py <copie de main> --date <jour>`, supprimer `index.html` « Bientôt en ligne » et `apercu-e5a172ae/`
+  s'ils sont encore là, vérifier (pages, formulaire, calculateur, iPhone), puis pousser sur `main`.
+  La branche `ouverture-publique` contient le résultat attendu.
+- Après la mise en ligne : inscrire le site sur Google Search Console (guider le client) et envoyer le sitemap.
+- Photos des produits sables & graviers (« Photo à venir ») quand le client les enverra.
+- Rappeler au client de remplacer www.vaisonmateriaux.fr par www.beton-vaison.fr dans Sage (factures, bons).
