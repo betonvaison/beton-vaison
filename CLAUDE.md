@@ -18,8 +18,8 @@
 ## Règles absolues
 - **Aucun prix sur le site** (ni dans le dépôt) : la grille tarifaire reste interne.
 - Ne jamais écrire de mot de passe ou d'identifiant dans le code.
-- E-mail public choisi par le client : vaisonmateriaux@gmail.com, uniquement dans les mentions légales,
-  toujours protégé contre les robots (assemblé en JavaScript, jamais écrit en clair dans le HTML).
+- E-mail public choisi par le client : vaisonmateriaux@gmail.com, toujours protégé contre les robots :
+  jamais écrit en clair dans le HTML (liens `<a data-m>` remplis par site.js ; script dédié dans les mentions légales).
 - Pas de liste de villes sur le site. Toujours « Sables & graviers », dans cet ordre.
 - Ton : sobre, classe, simple d'utilisation (clients pas toujours à l'aise avec l'informatique).
 
