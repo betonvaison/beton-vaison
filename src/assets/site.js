@@ -299,6 +299,11 @@
     });
   })();
 
+  /* Menu téléphone : se referme au choix, en touchant ailleurs ou avec Échap */
+  if($('menu')){const m=$('menu');
+    document.addEventListener('click',e=>{if(m.open&&(!m.contains(e.target)||e.target.closest('.pan a')))m.open=false});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}})}
+
   /* Appli sur l'écran d'accueil */
   if($('inst')){let dp=null;const ib=$('inst');
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='inline-flex';$('howto').textContent='Ajoutez notre icône à votre écran d\'accueil pour demander un devis en un geste.'});
