@@ -7,8 +7,7 @@
 - `main` : servie par GitHub Pages (www.beton-vaison.fr). Contient le site construit + l'outil interne
   « Live camion » (`live-camion/`, `toupies*/`, géré dans une autre conversation : ne pas y toucher,
   il garde son `noindex`).
-- `ouverture-publique` : le site public prêt (multi-pages), à fusionner dans `main` seulement
-  avec l'accord du client (ouverture prévue vers le 3 janvier 2027).
+- `ouverture-publique` : ancienne branche de préparation, déjà publiée dans `main` ; ne sert plus.
 - Publier une modification : éditer `src/`, puis
   `python3 outils/build.py <copie de main> --date AAAA-MM-JJ`, vérifier, committer dans main.
 - Pages : / , /beton/, /pompe-a-beton/, /sables-graviers/, /blocs-beton/, /calculateur/, /contact/,
@@ -51,11 +50,8 @@ Ajouter ensuite la photo dans « Nos réalisations » (`#gal` dans `src/pages/ac
 - Exception validée par le client : Recyclé 30/80 = 1,5 (grille : 1,7 ; sans fines + béton poreux).
 
 ## Reste à faire (au 24/12/2026)
-- **Mise en ligne** : le client a validé le site et le HTTPS (« tout est bon »). Il donnera le jour (vers le 3 janvier 2027).
-  Ce jour-là : récupérer `main` (l'outil Live camion a pu changer), reconstruire le site par-dessus avec
-  `python3 outils/build.py <copie de main> --date <jour>`, supprimer `index.html` « Bientôt en ligne » et `apercu-e5a172ae/`
-  s'ils sont encore là, vérifier (pages, formulaire, calculateur, iPhone), puis pousser sur `main`.
-  La branche `ouverture-publique` contient le résultat attendu.
-- Après la mise en ligne : inscrire le site sur Google Search Console (guider le client) et envoyer le sitemap.
+- **Site en ligne depuis le 24/12/2026** (accord du client donné ce jour-là, commit c94b8d8 sur `main`).
+  Toute nouvelle modification du site public demande de nouveau l'accord du client avant de pousser sur `main`.
+- À faire maintenant : inscrire le site sur Google Search Console (guider le client) et envoyer le sitemap.
 - Photos des produits sables & graviers (« Photo à venir ») quand le client les enverra.
 - Rappeler au client de remplacer www.vaisonmateriaux.fr par www.beton-vaison.fr dans Sage (factures, bons).
