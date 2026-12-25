@@ -159,6 +159,49 @@ def photos(page, out, faits):
     return re.sub(r'<img [^>]*?src="/img/((?!icon)[^"]+\.(?:jpg|png))"[^>]*>', une, page)
 
 
+def bloc(x, sol, L, W, picots=0):
+    """Dessin en volume d'un bloc béton. 1 unité = 1 cm, donc tous les blocs sont à la même échelle.
+    x, sol : coin bas gauche ; L : longueur ; W : largeur et hauteur ; picots : nombre dans la longueur (x 2 rangées)."""
+    dx, dy = W * .42, W * .44  # fuite vers l'arrière
+    y = sol - W
+    f = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
+    p = lambda pts, c, t="#8a8d88": f'<path d="M{"L".join(f(a) + " " + f(b) for a, b in pts)}Z" fill="{c}" stroke="{t}"/>'
+    o = f'<path d="M{f(x + 4)} {f(sol)}H{f(x + L)}L{f(x + L + dx)} {f(sol - dy)}l9 3L{f(x + L + 8)} {f(sol + 4)}H{f(x + 8)}Z" fill="#000" opacity=".13" stroke="none"/>'
+    o += p([(x, y), (x + L, y), (x + L, sol), (x, sol)], "url(#bf)")
+    o += p([(x + L, y), (x + L + dx, y - dy), (x + L + dx, sol - dy), (x + L, sol)], "url(#bc)")
+    o += p([(x, y), (x + L, y), (x + L + dx, y - dy), (x + dx, y - dy)], "#d6d8d3")
+    if picots:
+        a, b, h = 9.5, 5, 6.5  # demi-base, demi-sommet, hauteur : tronc de pyramide, comme les vrais
+        for rang in (.75, .25):
+            for k in range(picots):
+                cx, cy = x + (k + .5) * L / picots + dx * rang, y - dy * rang
+                P = lambda u, w, z: (cx + u + w * .42, cy - w * .44 - z)
+                A, B, C, D = P(-a, -a, 0), P(a, -a, 0), P(a, a, 0), P(-a, a, 0)
+                E, F, G, H = P(-b, -b, h), P(b, -b, h), P(b, b, h), P(-b, b, h)
+                for pts, c in (((D, C, G, H), "#b9bcb6"), ((A, D, H, E), "#c3c6c0"), ((B, C, G, F), "#858883"),
+                               ((A, B, F, E), "#a4a7a1"), ((E, F, G, H), "#eceeea")):
+                    o += p(pts, c, "#7f827d")
+    return o
+
+
+DEGR = ('<defs><linearGradient id="bf" x2="0" y2="1"><stop stop-color="#c0c3bd"/><stop offset="1" stop-color="#a9aca6"/></linearGradient>'
+        '<linearGradient id="bc" x2="0" y2="1"><stop stop-color="#959892"/><stop offset="1" stop-color="#80837d"/></linearGradient></defs>')
+
+
+def dessin(l, h, titre, *blocs):
+    return (f'<svg class="bloc" viewBox="0 0 {l} {h}" role="img" aria-label="{html.escape(titre)}" stroke-width=".6" stroke-linejoin="round">'
+            + DEGR + "".join(blocs) + "</svg>")
+
+
+def dessins_blocs():
+    return {
+        "@@BLOC_PICOT@@": dessin(204, 128, "Bloc à picots, 4 × 2 picots en pyramide", bloc(3, 122, 160, 80, 4)),
+        "@@BLOC_PLAT@@": dessin(204, 128, "Bloc plat, sans picots", bloc(3, 122, 160, 80)),
+        "@@BLOCS_80@@": dessin(350, 128, "Bloc 160 × 80 × 80 à 4 × 2 picots et demi-bloc 80 × 80 × 80 à 2 × 2 picots", bloc(2, 122, 160, 80, 4), bloc(226, 122, 80, 80, 2)),
+        "@@BLOCS_60@@": dessin(350, 100, "Bloc 180 × 60 × 60 à 6 × 2 picots et demi-bloc 90 × 60 × 60 à 3 × 2 picots", bloc(2, 94, 180, 60, 6), bloc(226, 94, 90, 60, 3)),
+    }
+
+
 def jsonld(obj):
     return '<script type="application/ld+json">\n' + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + "\n</script>"
 
@@ -192,6 +235,8 @@ def main():
         sub = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "")
                       + f'><svg viewBox="0 0 32 24" aria-hidden="true">{ICONES[k]}</svg><span>{t}</span></a>' for k, h, t in NAV)
         contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G)).replace("@@AVIS@@", avis)
+        for cle, svg in dessins_blocs().items():
+            contenu = contenu.replace(cle, svg)
         ld = []
         if p.get("org"):
             ld.append(jsonld(ORG))

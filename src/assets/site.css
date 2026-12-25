@@ -278,14 +278,8 @@ header nav a.on{color:#fff;background:rgba(79,208,127,.18)}
 .rows span{color:var(--mute);font-size:15px}
 .fin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
 .fin div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
-.fin svg{width:100%;max-width:140px;display:block;margin-bottom:8px}
 .fin b{display:block;font-size:18px}
 .fin span{font-size:14.5px;color:var(--mute)}
-.sizes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
-.sz{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
-.sz i{display:block;background:linear-gradient(180deg,#b4b6b8 0 14%,#9a9c9e 14%);border-radius:3px;margin-bottom:12px;max-height:120px}
-.sz b{font-size:18px;font-stretch:110%}
-.sz span{color:var(--mute);font-size:14.5px}
 /* site multi-pages */
 .lnk{color:var(--gt);font-weight:800}
 .c4 .door{min-height:clamp(240px,28vw,360px)}
@@ -358,3 +352,14 @@ header nav{display:none}header .btn{margin-left:auto}
 .avisg figcaption{font-size:14.5px;color:var(--mute);font-weight:700}
 .et{color:#d58a00;letter-spacing:2px;font-size:18px;line-height:1}
 .avisl{margin:18px 0 0;font-size:16px}
+
+/* Blocs béton : dessins à la même échelle */
+.bloc{display:block;width:100%;height:auto}
+.fin .bloc{max-width:230px;margin-bottom:10px}
+.fin span{display:block;line-height:1.4;margin-top:2px}
+.sizes{display:grid;gap:14px;align-content:start}
+.sz{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.sz h3{margin:0 0 14px}
+.szl{display:grid;grid-template-columns:226fr 124fr;margin-top:12px}
+.szl b{display:block;font-size:clamp(11.5px,3.75vw,18px);white-space:nowrap}
+.szl span{display:block;color:var(--mute);font-size:14.5px;line-height:1.4;margin-top:2px}

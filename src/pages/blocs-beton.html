@@ -19,16 +19,16 @@
       <ul class="chips"><li>Murs de soutènement</li><li>Box de rangement</li><li>Séparations</li><li>Protections</li></ul>
       <h3 style="margin-top:22px">Deux finitions au choix</h3>
       <div class="fin">
-        <div><svg viewBox="0 0 120 50" aria-hidden="true"><rect x="4" y="16" width="112" height="30" rx="2" fill="#9a9c9e"/><rect x="4" y="16" width="112" height="6" fill="#b4b6b8"/><rect x="22" y="6" width="22" height="10" rx="2" fill="#a7a9ab"/><rect x="76" y="6" width="22" height="10" rx="2" fill="#a7a9ab"/></svg><b>Picot</b><span>Les blocs s'emboîtent pour les empiler.</span></div>
-        <div><svg viewBox="0 0 120 50" aria-hidden="true"><rect x="4" y="16" width="112" height="30" rx="2" fill="#9a9c9e"/><rect x="4" y="16" width="112" height="6" fill="#b4b6b8"/></svg><b>Plat</b><span>Pour finir proprement le dessus du mur.</span></div>
+        <div>@@BLOC_PICOT@@<b>Picot</b><span>Les blocs s'emboîtent pour les empiler.</span></div>
+        <div>@@BLOC_PLAT@@<b>Plat</b><span>Pour finir proprement le dessus du mur.</span></div>
       </div>
     </div>
     <div class="sizes">
-      <div class="sz"><i style="width:100%;aspect-ratio:160/80"></i><b>160 × 80 × 80 cm</b><span>Grand bloc, 4 × 2 picots</span></div>
-      <div class="sz"><i style="width:50%;aspect-ratio:1"></i><b>80 × 80 × 80 cm</b><span>Demi-bloc, 2 × 2 picots</span></div>
-      <div class="sz"><i style="width:100%;aspect-ratio:180/60"></i><b>180 × 60 × 60 cm</b><span>Grand bloc, 6 × 2 picots</span></div>
-      <div class="sz"><i style="width:50%;aspect-ratio:1"></i><b>90 × 60 × 60 cm</b><span>Demi-bloc, 3 × 2 picots</span></div>
-      <p class="note" style="grid-column:1/-1;margin:0">Toutes les tailles existent en finition picot ou plat.</p>
+      <div class="sz"><h3>Largeur 80 cm</h3>@@BLOCS_80@@
+        <div class="szl"><div><b>160 × 80 × 80 cm</b><span>Bloc entier<br>4 × 2 picots</span></div><div><b>80 × 80 × 80 cm</b><span>Demi-bloc<br>2 × 2 picots</span></div></div></div>
+      <div class="sz"><h3>Largeur 60 cm</h3>@@BLOCS_60@@
+        <div class="szl"><div><b>180 × 60 × 60 cm</b><span>Bloc entier<br>6 × 2 picots</span></div><div><b>90 × 60 × 60 cm</b><span>Demi-bloc<br>3 × 2 picots</span></div></div></div>
+      <p class="note" style="grid-column:1/-1;margin:0">Dessins à la même échelle. Toutes les tailles existent en finition picot ou plat.</p>
       <div style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="/contact/?devis=blocs#devis">Calculer et demander un devis</a></div>
     </div>
   </div>
