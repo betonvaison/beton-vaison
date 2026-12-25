@@ -1,1 +1,5 @@
-[]
+[
+ {"prenom": "Fabio", "note": 5, "texte": "Très satisfait de mon expérience avec cette centrale à béton ! Équipe professionnelle, accueillante et réactive. Le béton est de bonne qualité, les délais sont respectés et le service est sérieux. Livraisons effectuées dans de très bonnes conditions. Je recommande vivement cette centrale pour son professionnalisme et son savoir-faire !"},
+ {"prenom": "Colette", "note": 4, "texte": "La livraison de béton s'est très bien passée !! Merci pour votre professionnalisme."},
+ {"prenom": "Claudine", "note": 5, "texte": "Toujours très bien reçu autant au bureau que pour le chargement."}
+]

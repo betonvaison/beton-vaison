@@ -111,7 +111,7 @@ def avis_html(A):
     f = "".join(f'<figure><div class="et" role="img" aria-label="{x["note"]} sur 5">{"★" * x["note"]}{"☆" * (5 - x["note"])}</div>'
                 f'<blockquote>{e(x["texte"])}</blockquote><figcaption>{e(x["prenom"])}, avis Google</figcaption></figure>' for x in A)
     return ('<section class="band" id="avis">\n  <div class="in">\n    <span class="tag">Avis clients</span>\n    <h2>Ils nous ont fait confiance</h2>\n'
-            f'    <div class="avisg">{f}</div>\n    <p class="avisl"><a class="lnk" href="https://maps.app.goo.gl/SWYmdxQS135BAyum6">Voir tous nos avis sur Google</a></p>\n  </div>\n</section>\n\n')
+            f'    <div class="avisg">{f}</div>\n    <p class="avisl">Une sélection de nos avis Google. <a class="lnk" href="https://maps.app.goo.gl/SWYmdxQS135BAyum6">Voir tous les avis</a></p>\n  </div>\n</section>\n\n')
 
 
 # Largeur demandée selon l'emplacement de la photo (attribut sizes). Un peu réduite sur téléphone :
