@@ -135,7 +135,10 @@ def main():
         ld = []
         if p.get("org"):
             ld.append(jsonld(ORG))
-        if p["path"] != "/":
+        if p["path"] == "/":  # nom du site affiché par Google
+            ld.append(jsonld({"@context": "https://schema.org", "@type": "WebSite", "name": "Béton Vaison",
+                              "alternateName": ["Béton Vaison Matériaux", "beton-vaison.fr"], "url": SITE + "/"}))
+        else:
             ld.append(jsonld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Accueil", "item": SITE + "/"},
                 {"@type": "ListItem", "position": 2, "name": p["nom"], "item": url}]}))
