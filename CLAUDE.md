@@ -52,6 +52,10 @@ Ajouter ensuite la photo dans « Nos réalisations » (`#gal` dans `src/pages/ac
 ## Reste à faire (au 24/12/2026)
 - **Site en ligne depuis le 24/12/2026** (accord du client donné ce jour-là, commit c94b8d8 sur `main`).
   Toute nouvelle modification du site public demande de nouveau l'accord du client avant de pousser sur `main`.
-- À faire maintenant : inscrire le site sur Google Search Console (guider le client) et envoyer le sitemap.
+- Search Console validé et sitemap envoyé (24/12/2026). Compteur Cloudflare Web Analytics en place (code dans `layout.html`
+  et les mentions légales) ; invisible pour les visiteurs, chiffres dans le compte Cloudflare du client.
+- Avis clients : `src/avis.json`, uniquement de vrais avis Google recopiés mot pour mot, prénom seul, vraie note.
+- Les photos légères (`img/w/*.webp`) sont fabriquées par `build.py` à partir de `img/` : ne pas les créer à la main.
+- Le client ne veut pas pour l'instant : médiateur dans les mentions légales, polices hébergées sur le site, retouche du conseil BF50.
 - Photos des produits sables & graviers (« Photo à venir ») quand le client les enverra.
 - Rappeler au client de remplacer www.vaisonmateriaux.fr par www.beton-vaison.fr dans Sage (factures, bons).
