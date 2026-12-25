@@ -16,8 +16,10 @@ Sources :
   src/static/            404, mentions légales, manifest, sw.js, robots.txt
   img/, vendor/          images et Leaflet
 """
-import argparse, datetime, hashlib, html, json, shutil, sys
+import argparse, datetime, hashlib, html, json, re, shutil, sys
 from pathlib import Path
+
+from PIL import Image
 
 ICI = Path(__file__).resolve().parent.parent
 SRC = ICI / "src"
@@ -92,13 +94,69 @@ def produits_html(G):
     out = []
     for g in G:
         t, l = g["groupe"], g["produits"]
-        if t.startswith("Dépose"):
-            corps = '<ul class="rows">' + "".join(f"<li><b>{e(p[0])}</b><span>{e(p[1])}</span></li>" for p in l) + "</ul>"
-        else:
-            corps = '<div class="cards">' + "".join(
-                f'<div class="card"><div class="ph">Photo à venir</div><div><b>{e(p[0])}</b><span>{e(p[1])}</span></div></div>' for p in l) + "</div>"
+        if t.startswith("Dépose"):  # présentée à part dans la page (bloc #depose)
+            continue
+        corps = '<div class="cards">' + "".join(
+            f'<div class="card"><div class="ph">Photo à venir</div><div><b>{e(p[0])}</b><span>{e(p[1])}</span></div></div>' for p in l) + "</div>"
         out.append(f'    <div class="grp"><h2>{e(t)}</h2>{corps}</div>')
     return "\n".join(out)
+
+
+def avis_html(A):
+    """Avis clients : uniquement de vrais avis Google, recopiés mot pour mot dans src/avis.json
+    sous la forme {"texte": "...", "prenom": "...", "note": 5}. Liste vide = pas de rubrique."""
+    if not A:
+        return ""
+    e = html.escape
+    f = "".join(f'<figure><div class="et" role="img" aria-label="{x["note"]} sur 5">{"★" * x["note"]}{"☆" * (5 - x["note"])}</div>'
+                f'<blockquote>{e(x["texte"])}</blockquote><figcaption>{e(x["prenom"])}, avis Google</figcaption></figure>' for x in A)
+    return ('<section class="band" id="avis">\n  <div class="in">\n    <span class="tag">Avis clients</span>\n    <h2>Ils nous ont fait confiance</h2>\n'
+            f'    <div class="avisg">{f}</div>\n    <p class="avisl"><a class="lnk" href="https://maps.app.goo.gl/SWYmdxQS135BAyum6">Voir tous nos avis sur Google</a></p>\n  </div>\n</section>\n\n')
+
+
+# Largeur demandée selon l'emplacement de la photo (attribut sizes). Un peu réduite sur téléphone :
+# leurs écrans très fins chargeraient sinon des photos deux fois plus lourdes, sans différence visible.
+TAILLES = [('class="phead"', "(max-width:820px) 95vw, 100vw"), ('class="pic"', "(max-width:820px) 75vw, 52vw"),
+           ('class="door"', "(max-width:700px) 68vw, 50vw"), ('class="pimg"', "(max-width:860px) 75vw, 40vw"),
+           ('class="gal"', "(max-width:700px) 40vw, 25vw"), ('class="duo"', "(max-width:860px) 40vw, 30vw"),
+           ('class="in trio"', "(max-width:700px) 40vw, 33vw")]
+
+
+def photos(page, out, faits):
+    """Remplace chaque photo par des versions webp légères (img/w/), l'original JPEG reste en secours."""
+    def une(m):
+        bal, nom = m.group(0), m.group(1)
+        src = ICI / "img" / nom
+        h = hashlib.sha1(src.read_bytes()).hexdigest()[:6]
+        im = Image.open(src)
+        L, H = im.size
+        logo = nom == "logo.png"
+        larg = [160, 520] if logo else [L] if L / H > 2 else [w for w in (480, 800, 1200) if w < L] + [min(L, 1600)]
+        jeu = []
+        for w in larg:
+            f = f"{src.stem}-{h}-{w}.webp"
+            faits.add(f)
+            jeu.append(f"/img/w/{f} {w}w")
+            if not (out / "img/w" / f).exists():
+                (out / "img/w").mkdir(parents=True, exist_ok=True)
+                im.convert("RGBA" if logo else "RGB").resize((w, round(H * w / L)), Image.LANCZOS).save(out / "img/w" / f, quality=85 if logo else 64, method=4)
+        avant = page[:m.start()]
+        ctx, tailles = max(((avant.rfind(c), t) for c, t in TAILLES), key=lambda x: x[0])
+        if logo:
+            tailles = "260px" if 'class="logo"' in bal else "72px"
+        elif ctx == avant.rfind('class="gal"') and "<figure>" in avant[ctx:] and avant[ctx:].count("<figure") == 1:
+            tailles = "(max-width:700px) 75vw, 50vw"
+        elif ctx == avant.rfind('class="in trio"') and avant[ctx:].count("<figure") == 1:
+            tailles = "(max-width:700px) 75vw, 33vw"
+        aj = f' srcset="{", ".join(jeu)}" sizes="{tailles}"'
+        if "width=" not in bal:
+            aj += f' width="{L}" height="{H}"'
+        if 'class="pic"' in avant[-60:] or 'class="phead"' in avant[-60:]:
+            aj += ' fetchpriority="high"'
+        elif not logo and "loading=" not in bal:
+            aj += ' loading="lazy"'
+        return bal[:-1] + aj + ">"
+    return re.sub(r'<img [^>]*?src="/img/((?!icon)[^"]+\.(?:jpg|png))"[^>]*>', une, page)
 
 
 def jsonld(obj):
@@ -122,16 +180,18 @@ def main():
     (out / "assets/site.css").write_text(css, "utf-8")
     (out / "assets/site.js").write_text(js, "utf-8")
 
+    avis = avis_html(json.loads((SRC / "avis.json").read_text("utf-8")))
+    faits = set()
     layout = (SRC / "layout.html").read_text("utf-8")
     footer = (SRC / "footer.html").read_text("utf-8")
-    fnav = " ".join(f'<a href="{h}">{t}</a>' for _, h, t in NAV[:-1]) + ' <a href="/#realisations">Réalisations</a> <a href="/#zone">Zone de livraison</a> <a href="/contact/">Contact</a>'
+    fnav = " ".join(f'<a href="{h}">{t}</a>' for _, h, t in NAV[:-1]) + ' <a href="/#realisations">Réalisations</a> <a href="/#zone">Zone de livraison</a> <a href="/sables-graviers/#depose">Dépose de déchets inertes</a> <a href="/contact/">Contact</a>'
     footer = footer.replace("@@FNAV@@", fnav)
     for p in PAGES:
         url = SITE + p["path"]
         nav = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "") + f">{t}</a>" for k, h, t in NAV)
         sub = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "")
                       + f'><svg viewBox="0 0 32 24" aria-hidden="true">{ICONES[k]}</svg><span>{t}</span></a>' for k, h, t in NAV)
-        contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G))
+        contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G)).replace("@@AVIS@@", avis)
         ld = []
         if p.get("org"):
             ld.append(jsonld(ORG))
@@ -151,6 +211,7 @@ def main():
         for k, val in r.items():
             page = page.replace(k, val)
         assert "@@" not in page, (p["key"], page[page.index("@@") - 40:page.index("@@") + 40])
+        page = photos(page, out, faits)
         dest = out / p["path"].lstrip("/") / "index.html"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page, "utf-8")
@@ -159,6 +220,9 @@ def main():
         shutil.copy2(f, out / f.name)
     for d in ["img", "vendor"]:
         shutil.copytree(ICI / d, out / d, dirs_exist_ok=True)
+    for f in (out / "img/w").glob("*.webp"):  # versions qui ne servent plus
+        if f.name not in faits:
+            f.unlink()
     urls = [p["path"] for p in PAGES] + AUTRES
     prio = {"/": "1.0", "/mentions-legales.html": "0.2"}
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
