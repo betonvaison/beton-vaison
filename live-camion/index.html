@@ -49,20 +49,34 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(23,181,70,0)}100%{box-shadow:0 0 0 0 rgba(23,181,70,0)}}
 .ibtn{pointer-events:auto;width:46px;height:46px;display:grid;place-items:center;background:#fff;color:var(--ink);border-radius:14px;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 
-/* Panneau du bas : blanc */
-.sheet{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;padding:8px 12px calc(var(--safe-b) + 10px);box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:64vh;display:flex;flex-direction:column}
-.grab{width:40px;height:5px;border-radius:3px;background:#d5d9d6;margin:2px auto 8px;position:relative;cursor:grab}
-.grab::before{content:"";position:absolute;left:-60px;right:-60px;top:-12px;bottom:-10px}
-.grab,.summary{touch-action:none}
-.sheet.dragging .list{display:block!important}
+/* Panneau du bas : blanc. 3 hauteurs sur téléphone : mini, half, full (on tire la poignée) */
+.sheet{position:fixed;z-index:1000;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);border-radius:18px 18px 0 0;padding:8px 12px calc(var(--safe-b) + 10px);box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:58vh;display:flex;flex-direction:column}
+.sheet>*{flex:none}
+.sheet>.body{flex:0 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -4px;padding:0 4px}
+.sheet[data-size=full]{height:calc(100vh - var(--safe-t) - 68px);max-height:none}
+@supports(height:100dvh){.sheet[data-size=full]{height:calc(100dvh - var(--safe-t) - 68px)}}
+.sheet[data-size=full]>.body{flex:1 1 auto}
+.sheet[data-size=mini]:not(.dragging)>.body{display:none}
+.sheet.dragging{max-height:none}
+.sheet.dragging>.body{flex:1 1 0}
+.grab{display:block;width:100%;height:22px;margin:-8px 0 0;padding:0;position:relative;cursor:grab}
+.grab::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:#d5d9d6}
+.grab,.summary,.dh,.tabs{touch-action:none}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:8px;border-radius:12px;background:var(--soft)}
+.tabs button{min-height:40px;border-radius:9px;font-weight:700;font-size:14.5px;color:var(--mute)}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.16)}
 .summary{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
 .counts{display:flex;gap:12px;font-size:13.5px;color:var(--mute)}
 .counts span{display:flex;align-items:center;gap:5px}
 .counts b{color:var(--ink)}
 .counts i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.toggle{font-size:13px;color:var(--mute);padding:6px 8px}
-.list{overflow:auto;max-height:36vh;-webkit-overflow-scrolling:touch;margin:4px -4px 0}
-.sheet.collapsed .list{display:none}
+/* Ce qui s'affiche : liste en direct, journée de tous les camions, ou fiche d'un camion */
+.sheet .days,#fleet,.dh,.detail{display:none}
+.sheet[data-mode=day] .days,.sheet.has-sel .days{display:flex}
+.sheet[data-mode=day] #fleet{display:block}
+.sheet[data-mode=day] .summary,.sheet[data-mode=day] #list{display:none}
+.sheet.has-sel .tabs,.sheet.has-sel .summary,.sheet.has-sel #list,.sheet.has-sel #fleet{display:none}
+.sheet.has-sel .dh{display:flex}.sheet.has-sel .detail{display:block}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 8px;border-radius:12px}
 .row:active,.row.sel{background:var(--soft)}
 .row .ico{width:32px;height:32px;flex:none;display:grid;place-items:center}
@@ -71,14 +85,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .row .chev{margin-left:auto;color:#a3aaa5;font-size:20px}
 
 /* Fiche camion */
-.detail{display:none;overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
-.sheet.has-sel .detail{display:block}
-.sheet.has-sel .summary,.sheet.has-sel .list{display:none}
-.dh{display:flex;align-items:center;gap:12px;padding:0 4px 10px}
+.dh{align-items:center;gap:12px;padding:0 4px 8px}
 .dh .nm{font-size:21px;font-weight:800;font-stretch:108%}
 .dh .st{color:var(--mute);font-size:13.5px}
 .dh .close{margin-left:auto;width:40px;height:40px;border-radius:12px;background:var(--soft);font-size:18px}
-.actions{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;padding:0 4px 6px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px 6px}
 /* Point GPS à partager */
 .leaflet-popup-content-wrapper{border-radius:14px!important;box-shadow:0 6px 20px rgba(0,0,0,.3)!important}
 .leaflet-popup-content{margin:12px 14px!important;font:14px/1.35 Archivo,system-ui,sans-serif!important;color:var(--ink)}
@@ -91,10 +102,44 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .big.primary{background:var(--g);color:#fff}
 .big.dark{background:#111;color:#fff}
 .note{color:var(--mute);font-size:13px;padding:4px 4px 2px}
-.replay{display:none;padding:4px 4px 4px}
+/* Journée d'un camion : chiffres, frise horaire (on glisse le doigt dessus), lecture */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 4px 2px}
+.stats div{background:var(--soft);border-radius:10px;padding:7px 4px;text-align:center;min-width:0}
+.stats b{display:block;font-size:15.5px;font-weight:800;white-space:nowrap}
+.stats span{display:block;color:var(--mute);font-size:11.5px;white-space:nowrap}
+/* panneau à mi-hauteur sur téléphone : l'essentiel, pour laisser la place aux étapes */
+body:not(.pc) .sheet:not([data-size=full]) .stats div:nth-child(n+5),body:not(.pc) .sheet:not([data-size=full]) .legend,body:not(.pc) .sheet:not([data-size=full]):not(.viewing) .rinfo{display:none}
+.replay{display:none;padding:8px 4px 4px}
 .replay.on{display:block}
-.replay input{width:100%;accent-color:var(--g)}
-.rinfo{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:2px}
+.band{position:relative;height:16px;border-radius:5px;background:var(--line);overflow:hidden}
+.band i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--stop)}
+.band i.trip{background:var(--g)}.band i.c{background:#111}.band i.p{background:#cfd5d1}
+.tbar{position:relative;height:44px}
+.tbar .band{position:absolute;left:11px;right:11px;top:10px;height:24px}
+.tbar input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.tbar input::-webkit-slider-runnable-track{height:44px;background:none}
+.tbar input::-moz-range-track{height:44px;background:none}
+.tbar input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:36px;margin-top:4px;border-radius:8px;background:#fff;border:3px solid #111;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.tbar input::-moz-range-thumb{box-sizing:border-box;width:22px;height:36px;border-radius:8px;background:#fff;border:3px solid #111;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.ticks{position:relative;height:14px;margin:0 11px;color:var(--mute);font-size:11px;line-height:14px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--mute);font-size:12px;padding:4px 4px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rinfo{display:flex;justify-content:space-between;font-size:13.5px;margin-top:4px;color:var(--mute)}
+.rinfo b{color:var(--ink)}
+
+/* Journée de tous les camions */
+.fr{display:block;width:100%;text-align:left;padding:10px 8px;border-radius:12px}
+.fr:active{background:var(--soft)}
+.fr .l1{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+.fr .ico{width:32px;height:32px;flex:none;display:grid;place-items:center}
+.fr .nm{font-weight:800;font-size:15.5px;font-stretch:105%}
+.fr .st{color:var(--mute);font-size:13px}
+.fr .chev{margin-left:auto;color:#a3aaa5;font-size:20px}
+.fr.none{opacity:.6;padding:5px 8px}.fr.none .l1{margin:0}
+.ftot{padding:6px 8px 4px;font-weight:700;font-size:14.5px}
+.fax{margin:0 8px}
+.lnk{font-weight:700;color:var(--gd);text-decoration:underline;padding:10px 4px;min-height:44px}
 
 /* Journée : frise verticale trajets / arrêts */
 .segs{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
@@ -106,12 +151,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .it .tx{min-width:0}
 .it .t1{display:block;font-size:15.5px;font-weight:800}
 .it .t2{display:block;color:var(--mute);font-size:13px}
+.it .ad{display:block;font-size:13.5px}
 .it .go{margin-left:auto;width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:12px}
 .it.stop .t1{font-weight:700}
 .it.on{background:var(--gl)}
 .it.on .go{background:var(--g);color:#fff}
-.it.all{border:1px solid var(--line);margin-bottom:6px}
-.it.all .nd{background:#111;color:#fff;font-size:14px}
 
 /* Gasoil */
 .fuel{display:inline-flex;align-items:center;gap:3px;vertical-align:2px;margin-left:4px;padding:2px 6px;border-radius:6px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;font-stretch:100%}
@@ -155,10 +199,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* Ordinateur : liste à gauche (moins d'1/3 de l'écran), grande carte à droite */
 body.pc .top{right:auto;width:clamp(320px,28vw,400px);left:12px;top:12px}
 body.pc .sheet{left:12px;right:auto;top:84px;bottom:12px;width:clamp(320px,28vw,400px);border-radius:16px;max-height:none;padding:10px 12px 12px;box-shadow:0 6px 24px rgba(0,0,0,.3)}
-body.pc .sheet.collapsed{bottom:auto}
+body.pc .sheet,body.pc .sheet[data-size]{height:auto}
 body.pc .grab{display:none}
-body.pc .list{max-height:none;flex:1;min-height:0}
-body.pc .detail{flex:1}
+body.pc .sheet>.body,body.pc .sheet[data-size=mini]>.body{display:block;flex:1 1 0}
+body.pc .fr{cursor:pointer}body.pc .fr:hover,body.pc .it:hover:not(.on){background:var(--soft)}
+button:focus-visible,a:focus-visible,.tbar input:focus-visible,.dlab:focus-within{outline:3px solid var(--g);outline-offset:1px}
 body.pc .leaflet-top{top:12px}
 body.pc .row{cursor:pointer}
 body.pc .row:hover{background:var(--soft)}
@@ -169,27 +214,27 @@ body.pc .row:hover{background:var(--soft)}
 .snav .all{flex:1;background:#111;color:#fff}
 .snav button:disabled{opacity:.35}
 .sheet.focus .snav{display:flex}
-.sheet.focus .actions,.sheet.focus #dNote,.sheet.focus .segs h3,.sheet.focus .it:not(.on){display:none}
+.sheet.focus .actions,.sheet.focus .stats,.sheet.focus .legend,.sheet.focus #dNote,.sheet.focus .segs h3,.sheet.focus .it:not(.on){display:none}
 .sheet.focus .segs{margin-top:4px;padding-top:2px}
 .sheet.focus .tl::before{display:none}
-.sheet.focus .it.all{margin-bottom:0}
 .sheet.focus .dh{padding-bottom:4px}
-body.pc .sheet.focus{bottom:auto}
 
 /* Choix du jour */
-.days{display:flex;align-items:center;gap:8px;padding:2px 4px 4px}
+.days{align-items:center;gap:8px;padding:2px 4px 4px}
 .days button{width:44px;height:40px;border-radius:10px;background:var(--soft);font-size:18px;font-weight:800;color:var(--ink)}
 .days button:disabled{opacity:.3}
 .days .dlab{flex:1;position:relative;height:40px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14.5px}
 .days .dlab input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.sheet.focus .days{display:none}
+.sheet.has-sel.focus .days{display:none}
 
 /* Jour passé : la fiche montre toute la journée, les toupies en direct s'effacent */
 .days #dLive{display:none;width:auto;padding:0 12px;font-size:13.5px;background:#111;color:#fff}
-.sheet.past .days #dLive{display:block}
+.sheet.past .days #dLive,.sheet.viewing .days #dLive{display:block}
 .sheet.past .actions{display:none}
 body.past .tk:not(.ghost){opacity:.35}
 body.past .tk.sel:not(.ghost){display:none}
+body.viewing .tk:not(.ghost){opacity:.35}
+@media(prefers-reduced-motion:reduce){.dot,.tk.sel .ring{animation:none}}
 .rctl{display:flex;gap:6px;margin-top:8px}
 .rctl button{min-height:42px;border-radius:10px;background:var(--soft);font-weight:700;font-size:13.5px;color:var(--ink);padding:0 9px}
 .rctl #rPlay{flex:1;background:var(--g);color:#fff;white-space:nowrap}
@@ -258,39 +303,43 @@ body.pc .svbar{padding-top:8px}
 </div>
 
 <div class="sheet" id="sheet">
-  <div class="grab" id="grab"></div>
+  <button class="grab" id="grab" aria-label="Agrandir ou réduire le panneau"></button>
+  <div class="tabs"><button id="tLive" class="on" aria-pressed="true">En direct</button><button id="tDay" aria-pressed="false">Journées</button></div>
+  <div class="dh">
+    <div class="ico" id="dIco"></div>
+    <div><div class="nm" id="dName"></div><div class="st" id="dStatus"></div></div>
+    <button class="close" id="dClose" aria-label="Fermer la fiche">✕</button>
+  </div>
+  <div class="days"><button id="dPrev" aria-label="Jour précédent">‹</button>
+    <label class="dlab"><span id="dLab">Aujourd'hui</span><input type="date" id="dDate" aria-label="Choisir un jour"></label>
+    <button id="dNext" aria-label="Jour suivant">›</button>
+    <button id="dLive">Direct</button></div>
   <div class="summary">
     <div class="counts">
       <span><i style="background:var(--g)"></i><b id="cGo">0</b>&nbsp;en route</span>
       <span><i style="background:var(--stop)"></i><b id="cStop">0</b>&nbsp;arrêtés</span>
       <span><i style="background:var(--off)"></i><b id="cOff">0</b>&nbsp;éteints</span>
     </div>
-    <button class="toggle" id="btnToggle">Masquer ▾</button>
   </div>
-  <div class="list" id="list"></div>
-
-  <div class="detail">
-    <div class="dh">
-      <div class="ico" id="dIco"></div>
-      <div><div class="nm" id="dName"></div><div class="st" id="dStatus"></div></div>
-      <button class="close" id="dClose">✕</button>
-    </div>
-    <div class="actions">
-      <button class="big primary" id="btnPlay">▶ Replay</button>
-      <a class="big dark" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
-      <button class="big" id="btnPos">📍 Position</button>
-    </div>
-    <div class="days"><button id="dPrev" aria-label="Jour précédent">‹</button>
-      <label class="dlab"><span id="dLab">Aujourd'hui</span><input type="date" id="dDate" aria-label="Choisir un jour"></label>
-      <button id="dNext" aria-label="Jour suivant">›</button>
-      <button id="dLive">Direct</button></div>
-    <div class="note" id="dNote"></div>
-    <div class="replay" id="replay">
-      <input type="range" id="rSlider" aria-label="Heure dans la journée" min="0" max="0" value="0">
-      <div class="rinfo"><span id="rTime">--:--</span><span id="rSpeed"></span></div>
-      <div class="rctl"><button id="rPlay">▶ Lire</button><button data-v="lent">Lent</button><button data-v="normal">Normal</button><button data-v="rapide">Rapide</button></div>
-      <div class="segs" id="segs"></div>
-      <div class="snav"><button id="sPrev" aria-label="Étape précédente">◀</button><button class="all" id="sAll">☰ Toutes les étapes</button><button id="sNext" aria-label="Étape suivante">▶</button></div>
+  <div class="body" id="body">
+    <div class="list" id="list"></div>
+    <div id="fleet"></div>
+    <div class="detail">
+      <div class="actions">
+        <a class="big dark" id="btnGo" target="_blank" rel="noopener">🧭 Y aller</a>
+        <button class="big" id="btnPos">📍 Position</button>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="note" id="dNote"></div>
+      <div class="replay" id="replay">
+        <div class="tbar"><div class="band" id="band"></div><input type="range" id="rSlider" aria-label="Heure dans la journée" min="0" max="1" value="0" step="10"></div>
+        <div class="ticks" id="ticks"></div>
+        <div class="rinfo"><b id="rTime"></b><span id="rSpeed"></span></div>
+        <div class="rctl"><button id="rPlay">▶ Lire</button><button data-v="lent">Lent</button><button data-v="normal">Normal</button><button data-v="rapide">Rapide</button></div>
+        <div class="legend"><span><i style="background:var(--g)"></i>Roule</span><span><i style="background:var(--stop)"></i>Arrêté</span><span><i style="background:#111"></i>Centrale</span></div>
+        <div class="segs" id="segs"></div>
+        <div class="snav"><button id="sPrev" aria-label="Étape précédente">◀</button><button class="all" id="sAll">☰ Toutes les étapes</button><button id="sNext" aria-label="Étape suivante">▶</button></div>
+      </div>
     </div>
   </div>
 </div>
@@ -433,7 +482,8 @@ const FACES = {
     <ellipse cx="18.3" cy="25.2" rx=".9" ry="1.4" fill="#6b2f2f"/><ellipse cx="21.7" cy="25.2" rx=".9" ry="1.4" fill="#6b2f2f"/>
     <path d="M17 30.4Q20 32.4 23 30.4" stroke="#111" stroke-width="1" fill="none" stroke-linecap="round"/>`
 };
-let avN = 0;
+// un seul rond de découpe pour toutes les têtes
+document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><clipPath id="avclip"><circle cx="20" cy="20" r="14.6"/></clipPath></svg>');
 
 // Icône d'un camion : pastille de la couleur de l'état (vert = roule, orange = arrêté, rouge = éteint).
 // En route : petit repère blanc qui indique la direction.
@@ -457,11 +507,11 @@ function iconHTML(state, bearing, size, name){
   const b = ((bearing || 0) % 360 + 360) % 360;
   const face = avatarOf(name);
   if(face){
-    const id = "av" + (++avN), s2 = Math.round(size * 1.15);
+    const s2 = Math.round(size * 1.15);
     return `<svg width="${s2}" height="${s2}" viewBox="0 0 40 40" style="display:block;overflow:visible">
       ${frameSVG(state, c, b, 18, 2)}<circle cx="20" cy="20" r="12.4" fill="#fff"/>
-      <g transform="translate(20 20) scale(.8) translate(-20 -20)"><clipPath id="${id}"><circle cx="20" cy="20" r="14.6"/></clipPath>
-      <g clip-path="url(#${id})"${state === "off" ? ' opacity=".5"' : ""}>${FACES[face]}</g></g></svg>`;
+      <g transform="translate(20 20) scale(.8) translate(-20 -20)">
+      <g clip-path="url(#avclip)"${state === "off" ? ' opacity=".5"' : ""}>${FACES[face]}</g></g></svg>`;
   }
   const flip = state === "drive" && b > 180;          // regarde à gauche quand il va vers l'ouest
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="display:block;overflow:visible">
@@ -484,18 +534,25 @@ function fuelHTML(v){
   return `<span class="fuel${f < 15 ? " low" : ""}" title="Gasoil"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M4 3h9v18H4zM6 5v5h5V5zM15 8l3 1.5V18a1 1 0 0 0 2 0v-7l-2-3 1.5-1L22 10v8a3 3 0 0 1-6 0v-7h-1z"/></svg>${f} %</span>`;
 }
 function statusText(v){
+  const mute = Date.now() - v.updated;      // plus de nouvelles du boîtier alors qu'il devrait en donner
+  if(v.state !== "off" && mute > 10 * 60000) return "Dernier signal il y a " + since(v.updated);
   if(v.state === "drive") return "En route" + (v.speed != null ? " · " + Math.round(v.speed) + " km/h" : "");
   const s = since(v.since);
   return STATE[v.state].label + (s ? (s === "à l'instant" ? " à l'instant" : " depuis " + s) : "");
 }
 
 /* ================== Source : MyGeotab ================== */
+// fetch qui abandonne au bout d'un moment : un réseau qui rame ne bloque pas les mises à jour
+async function fetchT(url, opt, ms){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try{ const r = await fetch(url, Object.assign({signal:c.signal}, opt)); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
 function GeotabSource(session){
   // session = {server, credentials:{database,userName,sessionId}}
-  async function rpc(method, params){
+  async function rpc(method, params, ms){
     const body = "JSON-RPC=" + encodeURIComponent(JSON.stringify({method, params:Object.assign({credentials:session.credentials}, params)}));
-    const res = await fetch("https://" + session.server + "/apiv1", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body});
-    const j = await res.json();
+    const j = await fetchT("https://" + session.server + "/apiv1", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body}, ms || 20000);
     if(j.error){
       const name = (j.error.errors && j.error.errors[0] && j.error.errors[0].name) || j.error.name || "";
       const e = new Error(j.error.message || name); e.geotab = name; throw e;
@@ -561,15 +618,27 @@ function GeotabSource(session){
       });
     },
     async history(id, from, to){
-      const r = await rpc("Get", {typeName:"LogRecord", search:{deviceSearch:{id}, fromDate:from.toISOString(), toDate:to.toISOString()}, resultsLimit:20000});
+      const r = await rpc("Get", {typeName:"LogRecord", search:{deviceSearch:{id}, fromDate:from.toISOString(), toDate:to.toISOString()}, resultsLimit:50000}, 60000);
       return r.filter(x => x.latitude && x.longitude).map(x => ({lat:x.latitude, lng:x.longitude, t:new Date(x.dateTime), speed:x.speed})).sort((a, b) => a.t - b.t);
+    },
+    // Trajets calculés par MyGeotab (un camion, ou tous si id est vide) : légers, et gardés même quand les positions détaillées ont été effacées
+    async trips(id, from, to){
+      const search = {fromDate:from.toISOString(), toDate:to.toISOString()}; if(id) search.deviceSearch = {id};
+      const r = await rpc("Get", {typeName:"Trip", search, resultsLimit:50000}, 60000);
+      return (r || []).filter(x => x.device && x.start && x.stop).map(x => {
+        const p = x.stopPoint, ok = p && (p.x || p.y);
+        return {id:x.device.id, start:new Date(x.start), stop:new Date(x.stop), km:x.distance || 0, vmax:x.maximumSpeed || 0, lat:ok ? p.y : null, lng:ok ? p.x : null};
+      }).sort((a, b) => a.start - b.start);
+    },
+    // Tous les noms, y compris les camions vendus ou dont le boîtier a été changé
+    async allNames(){
+      const o = {}; (await rpc("Get", {typeName:"Device", resultsLimit:2000}, 60000)).forEach(d => o[d.id] = d.name || d.serialNumber || d.id); return o;
     }
   };
 }
 async function geotabLogin(database, userName, password){
   const body = "JSON-RPC=" + encodeURIComponent(JSON.stringify({method:"Authenticate", params:{database, userName, password}}));
-  const res = await fetch("https://my.geotab.com/apiv1", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body});
-  const j = await res.json();
+  const j = await fetchT("https://my.geotab.com/apiv1", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body}, 30000);
   if(j.error) throw new Error(j.error.message || "Connexion refusée");
   const r = j.result;
   return {server: (!r.path || r.path === "ThisServer") ? "my.geotab.com" : r.path, credentials:r.credentials};
@@ -975,6 +1044,8 @@ function animStep(){
   if(busy) animOn();
 }
 document.addEventListener("visibilitychange", () => { if(!document.hidden) animOn(); });
+// ne touche à la page que si le contenu a changé (sinon un appui pile pendant la mise à jour était perdu)
+function setHTML(el, h){ if(el._h !== h){ el._h = h; el.innerHTML = h; } }
 function render(){
   const seen = {};
   let c = {drive:0, stop:0, off:0};
@@ -997,22 +1068,28 @@ function render(){
 
   const order = {drive:0, stop:1, off:2};
   const sorted = vehicles.slice().sort((a,b) => order[a.state]-order[b.state] || a.name.localeCompare(b.name, "fr", {numeric:true}));
-  $("list").innerHTML = sorted.map(v => `<button class="row${v.id===selId?" sel":""}" data-id="${esc(v.id)}">
+  setHTML($("list"), sorted.map(v => `<button class="row${v.id===selId?" sel":""}" data-id="${esc(v.id)}">
       <span class="ico">${iconHTML(v.state, v.bearing, 32, v.name)}</span>
       <span><div class="nm">${esc(v.name)} ${fuelHTML(v)}</div><div class="st">${esc(statusText(v))}</div></span>
-      <span class="chev">›</span></button>`).join("") || `<div class="note" style="padding:12px">Aucun camion à afficher.</div>`;
+      <span class="chev">›</span></button>`).join("") || `<div class="note" style="padding:12px">Aucun camion à afficher.</div>`);
   if(selId) renderDetail();
 }
 $("list").addEventListener("click", e => { const b = e.target.closest(".row"); if(b) select(b.dataset.id); });
 
+let refreshing = false;
 async function refresh(){
-  if(!source) return;
+  if(!source || refreshing) return;                    // jamais deux demandes en même temps
+  if(document.hidden && !prefs.alert) return;          // appli en arrière-plan : on économise batterie et réseau
+  refreshing = true;
+  try{ await refreshNow(); }finally{ refreshing = false; }
+}
+async function refreshNow(){
   try{
     const list = await source.statuses();
     vehicles = list.filter(v => !hidden(v.name));
     render(); checkArrivals(vehicles);
     if(first && vehicles.length){ first = false; fitAll(); }
-    if(follow && selId && !playing && !$("replay").classList.contains("on")){
+    if(follow && selId && isToday() && !viewing){
       const m = markers[selId];
       if(m && m._g){   // la carte accompagne la toupie là où elle sera à la fin du glissement
         const p = predict(m._g, Date.now() + GLIDE_MS), z = map.getZoom();
@@ -1025,7 +1102,7 @@ async function refresh(){
     console.error(e);
     $("liveDot").classList.add("err");
     if(e.geotab === "InvalidUserException"){
-      if(await relogin()){ refresh(); return; }
+      if(await relogin()){ setTimeout(refresh, 0); return; }
       logout("Session expirée, reconnectez-vous."); return;
     }
     $("liveTxt").textContent = "Hors ligne · nouvel essai…";
@@ -1052,9 +1129,9 @@ function fitAll(){
   map.fitBounds(L.latLngBounds(pts).pad(.15), Object.assign(fitPad(), {maxZoom:15}));
 }
 const isPC = () => document.body.classList.contains("pc");
-const sheetH = () => isPC() ? 0 : $("sheet").getBoundingClientRect().height;
+const sheetH = () => isPC() ? 0 : Math.min($("sheet").getBoundingClientRect().height, innerHeight * .58);
 const sheetW = () => isPC() ? $("sheet").getBoundingClientRect().right : 0;
-const fitPad = () => isPC() ? {paddingTopLeft:[sheetW(), 0]} : {paddingBottomRight:[0, sheetH()]};
+const fitPad = () => isPC() ? {paddingTopLeft:[sheetW(), 0]} : {paddingTopLeft:[0, 80], paddingBottomRight:[0, sheetH()]};
 function applyLayout(){
   const pc = /[?&]pc\b/.test(location.search) || (window.innerWidth >= 900 && !/[?&]mobile\b/.test(location.search));
   document.body.classList.toggle("pc", pc);
@@ -1070,43 +1147,46 @@ function focusPt(lat, lng, zoom){
   const pt = map.project([lat, lng], zoom).add(isPC() ? [-sheetW()/2, 0] : [0, sheetH()/2 - 30]);
   return map.unproject(pt, zoom);
 }
-function focusOn(v, zoom, pan){
-  const m = markers[v.id], ll = m ? m.getLatLng() : L.latLng(v.lat, v.lng);
+function focusOn(v, zoom, pan, fixed){
+  const m = fixed ? null : markers[v.id], ll = m ? m.getLatLng() : L.latLng(v.lat, v.lng);
   const pt = map.project(ll, zoom).add(isPC() ? [-sheetW()/2, 0] : [0, sheetH()/2 - 30]);
   const c = map.unproject(pt, zoom);
   if(pan) map.panTo(c, {animate:true, duration:.8}); else map.flyTo(c, zoom, {duration:.7});
 }
 function select(id){
   if(selId === id){ return; }
+  if(!selId) backSize = $("sheet").dataset.size || "half";
   stopReplay(); clearRoute();
-  selId = id; $("sheet").classList.add("has-sel"); $("sheet").classList.remove("collapsed");
-  render();
+  selId = id; $("sheet").classList.add("has-sel"); setSize("half"); $("body").scrollTop = 0;
+  updDayBar(); render(); renderDetail();
   const v = vehicles.find(x => x.id === id);
-  follow = true;
-  if(v) setTimeout(() => focusOn(v, 16), 30);   // après l'ouverture du panneau
-  updDayBar(); loadRoute();
+  follow = isToday();
+  if(v && follow) setTimeout(() => focusOn(v, 16), 30);   // après l'ouverture du panneau
+  loadRoute();
 }
+let backSize = "half";
 function unselect(){
-  stopReplay(); clearRoute(); selId = null; day = null; updDayBar();
-  $("sheet").classList.remove("has-sel", "focus"); render();
+  stopReplay(); clearRoute(); selId = null; if(mode === "live") day = null;
+  $("sheet").classList.remove("has-sel", "focus"); setSize(backSize); updDayBar(); render();
+  if(mode === "day") loadFleet();
 }
+const nameOf = id => (vehicles.find(x => x.id === id) || {}).name || names[id] || "";
 function renderDetail(){
   const v = vehicles.find(x => x.id === selId);
-  if(!v){ $("dStatus").textContent = "Plus de données"; return; }
-  if(!isToday()){                          // jour passé : pas d'infos du direct, elles prêteraient à confusion
-    $("dIco").innerHTML = iconHTML("off", 0, 36, v.name); $("dName").textContent = v.name; $("dStatus").textContent = "Historique de la journée"; return;
+  if(!isToday() || !v){                    // jour passé : pas d'infos du direct, elles prêteraient à confusion
+    setHTML($("dIco"), iconHTML("off", 0, 36, nameOf(selId))); setHTML($("dName"), esc(nameOf(selId)));
+    $("dStatus").textContent = isToday() ? "Plus de données en direct" : "Historique de la journée"; return;
   }
-  $("dIco").innerHTML = iconHTML(v.state, v.bearing, 36, v.name);
-  $("dName").innerHTML = esc(v.name) + " " + fuelHTML(v);
+  setHTML($("dIco"), iconHTML(v.state, v.bearing, 36, v.name));
+  setHTML($("dName"), esc(v.name) + " " + fuelHTML(v));
   $("dStatus").textContent = statusText(v) + " · màj " + hhmm(v.updated)
     + (v.state === "drive" ? "" : v.ign == null ? " · contact : pas d'info" : " · contact " + (v.ign ? "mis" : "coupé") + " (" + hhmm(v.ignAt) + ")");
   $("btnGo").href = "https://www.google.com/maps/dir/?api=1&destination=" + v.lat.toFixed(6) + "," + v.lng.toFixed(6);
 }
 function clearRoute(){
   [routeLayer, routeStart, ghost, stopLayer, hiLayer].forEach(l => l && map.removeLayer(l));
-  routeLayer = routeStart = ghost = stopLayer = hiLayer = null; hist = []; segs = []; segSel = -1;
-  $("replay").classList.remove("on"); $("sheet").classList.remove("focus"); $("dNote").textContent = ""; $("segs").innerHTML = "";
-  $("btnPlay").textContent = "▶ Replay";
+  routeLayer = routeStart = ghost = stopLayer = hiLayer = null; hist = []; segs = []; segSel = -1; approx = false; setViewing(false);
+  $("replay").classList.remove("on"); $("sheet").classList.remove("focus"); $("dNote").textContent = ""; $("segs").innerHTML = ""; $("stats").innerHTML = "";
 }
 function inZone(lat, lng){
   if(!zoneLayer) return false;
@@ -1129,8 +1209,12 @@ function buildSegments(){
     if((h[i].speed||0) < STILL){
       let j = i;
       while(j+1 < n && (h[j+1].speed||0) < STILL && distKm([h[i].lat,h[i].lng],[h[j+1].lat,h[j+1].lng]) < RAD) j++;
+      // (le trou de données qui suit le dernier point immobile compte dans l'arrêt)
       const last = j+1 >= n, end = last ? (isToday() ? new Date() : dayEnd()) : h[j+1].t;
       if(end - h[i].t >= MIN){ stops.push({a:i, b:j, start:h[i].t, end, ongoing:last && isToday()}); i = j+1; continue; }
+    }else if(i+1 < n && h[i+1].t - h[i].t >= MIN && distKm([h[i].lat,h[i].lng],[h[i+1].lat,h[i+1].lng]) < RAD){
+      // plus de nouvelles pendant un moment et toujours au même endroit : c'est un arrêt, même si le dernier point roulait encore
+      stops.push({a:i, b:i, start:h[i].t, end:h[i+1].t}); i++; continue;
     }
     i++;
   }
@@ -1145,115 +1229,217 @@ function buildSegments(){
   if(n-1 > from && kmOf(from, n-1) > 0.3) out.push({type:"trip", a:from, b:n-1, start:fromT, end:h[n-1].t, km:kmOf(from, n-1), ongoing:isToday()});
   return out;
 }
-// Charge les positions du jour choisi. quiet = mise à jour en douce (fiche déjà ouverte).
+/* Secours quand MyGeotab n'a plus les positions détaillées : on reconstruit la journée avec ses trajets
+   (heures, km et lieux d'arrêt exacts ; tracé en ligne droite). prev = dernier trajet d'avant ce jour. */
+function fromTrips(trips, prev, d0, d1, today){
+  const H = [], out = []; let at = prev && prev.lat != null ? [prev.lat, prev.lng] : null, cur = null;
+  const pt = (p, t, speed) => H.push({lat:p[0], lng:p[1], t:new Date(Math.min(d1, Math.max(d0, t))), speed}) - 1;
+  const stopAt = (p, a, b, i, j) => ({type:"stop", a:i, b:j, start:new Date(Math.max(d0, a)), end:new Date(Math.min(d1, b)), place: inZone(p[0], p[1]) ? "Centrale" : ""});
+  trips = trips.filter(x => x.lat != null && x.km > .3);
+  trips.forEach((x, i) => {
+    const to = [x.lat, x.lng], from = at || to;
+    if(!cur && at) out.push(cur = stopAt(from, d0, x.start, pt(from, d0, 0), 0));
+    const a = pt(from, x.start, x.km / Math.max(.02, (x.stop - x.start) / 3600e3)); if(cur){ cur.end = H[a].t; cur.b = a; }
+    const b = pt(to, x.stop, 0);
+    out.push({type:"trip", a, b, start:H[a].t, end:H[b].t, km:x.km, vmax:x.vmax});
+    const n = trips[i + 1];
+    out.push(cur = stopAt(to, x.stop, n ? n.start : d1, b, b)); if(!n && today) cur.ongoing = true;
+    at = to;
+  });
+  return {hist:H, segs:out};
+}
+const dayCache = new Map();                    // jours passés déjà ouverts : réaffichés sans attendre
+const LOOKBACK = 7 * 86400000;                 // pour savoir où le camion était garé avant son premier trajet
+async function fetchDay(id, d0, d1, today){
+  const key = id + "|" + (+d0); if(!today && dayCache.has(key)) return dayCache.get(key);
+  let hErr = null;
+  const [h, tr] = await Promise.all([
+    withLogin(s => s.history(id, d0, d1)).catch(e => { hErr = e; return []; }),
+    today ? [] : withLogin(s => s.trips(id, new Date(d0 - LOOKBACK), d1)).catch(e => { console.error(e); return null; })]);
+  if(hErr && !(tr && tr.length)) throw hErr;
+  const o = {h, trips:(tr || []).filter(x => x.start >= d0 && x.start <= d1), prev:(tr || []).filter(x => x.start < d0).pop()};
+  if(!today && !hErr && tr){ dayCache.set(key, o); if(dayCache.size > 40) dayCache.delete(dayCache.keys().next().value); }
+  return o;
+}
+let approx = false;
+// Charge la journée choisie. quiet = mise à jour en douce (fiche déjà ouverte).
 async function loadRoute(quiet){
   if(!selId) return;
-  const id = selId, d0 = dayStart(), to = isToday() ? new Date() : dayEnd();
-  if(!quiet){ clearRoute(); $("dNote").textContent = "Chargement du trajet…"; }
+  const id = selId, d0 = dayStart(), today = isToday(), to = today ? new Date() : dayEnd();
+  const same = () => selId === id && dayStart().getTime() === d0.getTime();
+  if(!quiet){ clearRoute(); $("dNote").textContent = "Chargement de la journée…"; }
   try{
-    const h = await withLogin(s => s.history(id, d0, to));
-    if(selId !== id || dayStart().getTime() !== d0.getTime()) return;     // on a changé de camion ou de jour entre-temps
-    if(quiet && (playing || h.length === hist.length)) return;           // replay en lecture ou rien de neuf
-    applyRoute(h, quiet);
-    if(!quiet && !isToday() && hist.length >= 2) openDay();
-  }catch(e){ console.error(e); if(!quiet && selId === id && dayStart().getTime() === d0.getTime()) $("dNote").innerHTML = 'Impossible de charger le trajet. <button id="dRetry" style="font-weight:700;text-decoration:underline;padding:8px 4px">Réessayer</button>'; }
+    const o = await fetchDay(id, d0, to, today);
+    if(!same()) return;                                                   // on a changé de camion ou de jour entre-temps
+    if(quiet && (viewing || o.h.length < 2)) return;                      // une étape est en cours de consultation : on ne bouge rien
+    applyDay(o, today, d0, to);
+    if(!quiet && !today && hist.length > 1) fitDay();
+  }catch(e){ console.error(e); if(!quiet && same()) $("dNote").innerHTML = 'Impossible de charger cette journée. <button id="dRetry" class="lnk">Réessayer</button>'; }
 }
-$("dNote").addEventListener("click", e => { if(e.target.id === "dRetry") loadRoute(); });
-// Jour passé : toute la journée d'un coup (tout le tracé, toutes les étapes, curseur du matin au soir)
-function openDay(){
-  follow = false; $("replay").classList.add("on");
-  drawStops(); wholeDay();
-}
-function wholeDay(){
-  stopReplay(); segSel = -1; rA = 0; rB = hist.length - 1;
-  if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
-  if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
-  const sl = $("rSlider"), v = ghost ? +sl.value : 0; sl.min = 0; sl.max = rB; sl.value = v;
-  if(!ghost){ $("rTime").textContent = hhmm(hist[0].t); $("rSpeed").textContent = "Glissez pour parcourir la journée"; }
-  renderSegs(); fitDay();
+$("dNote").addEventListener("click", e => { if(e.target.id === "dRetry") loadRoute(); if(e.target.id === "dJump") jumpPrev(); });
+// Jour sans sortie (dimanche, congés…) : va au dernier jour où ce camion a roulé
+async function jumpPrev(){
+  const id = selId, d0 = dayStart(); $("dNote").textContent = "Recherche…";
+  try{
+    for(const back of [31, 366]){
+      const from = new Date(d0); from.setDate(from.getDate() - back);
+      const t = (await withLogin(s => s.trips(id, from, new Date(d0 - 1)))).filter(x => x.km > .3).pop();
+      if(selId !== id || dayStart().getTime() !== d0.getTime()) return;
+      if(t){ const d = new Date(t.start); d.setHours(0,0,0,0); setDay(d); return; }
+    }
+    $("dNote").textContent = "Aucune sortie dans l'année qui précède.";
+  }catch(e){ console.error(e); $("dNote").innerHTML = 'Recherche impossible. <button id="dJump" class="lnk">Réessayer</button>'; }
 }
 function fitDay(){
-  const o = isPC() ? fitPad() : {paddingTopLeft:[0, 70], paddingBottomRight:[0, sheetH()]};
+  const o = fitPad();
   map.fitBounds(L.latLngBounds(hist.map(p => [p.lat, p.lng])).pad(.08), Object.assign(o, {maxZoom:16}));
 }
-function applyRoute(h, keep){
+function applyDay(o, today, d0, d1){
   [routeLayer, routeStart].forEach(l => l && map.removeLayer(l)); routeLayer = routeStart = null;
-  hist = h;
-  if(h.length < 2){ segs = []; $("dNote").textContent = isToday() ? "Pas encore de déplacement aujourd'hui." : "Aucun déplacement ce jour-là."; return; }
-  const ll = h.map(p => [p.lat, p.lng]), dim = !!hiLayer;
-  routeLayer = L.layerGroup([
-    L.polyline(ll, {color:"#fff", weight:7, opacity:dim ? .3 : .55}),
-    L.polyline(ll, {color:"#17b546", weight:4, opacity:dim ? .3 : .95})
-  ]).addTo(map);
-  if(hiLayer) hiLayer.eachLayer(l => l.bringToFront());
-  routeStart = L.circleMarker(ll[0], {radius:5, color:"#fff", weight:2, fillColor:"#0d2618", fillOpacity:1}).addTo(map)
-    .bindTooltip("Départ " + hhmm(h[0].t), {direction:"top"});
-  segs = buildSegments();
-  $("dNote").textContent = daySummary();
-  if(keep && $("replay").classList.contains("on")){
-    if(segSel >= segs.length) segSel = -1;
-    if(segSel < 0) $("rSlider").max = hist.length - 1;
-    drawStops(); renderSegs();
+  let h = o.h; const kmTrips = o.trips.reduce((k, x) => k + x.km, 0);
+  hist = h; approx = false;
+  const kmLog = h.length > 1 ? kmOf(0, h.length - 1) : 0;
+  if(kmTrips > 1 && kmLog < kmTrips * .5){                               // positions effacées ou très incomplètes
+    const f = fromTrips(o.trips, o.prev, d0, d1, today); if(f.segs.length){ approx = true; h = hist = f.hist; segs = f.segs; }
   }
+  if(!approx) segs = h.length > 1 ? buildSegments() : [];
+  if(!segs.some(x => x.type === "trip")){
+    $("dNote").innerHTML = (today ? "Pas encore de déplacement aujourd'hui." : "Aucun déplacement ce jour-là.") + '<br><button id="dJump" class="lnk">Voir le dernier jour travaillé</button>';
+    $("replay").classList.remove("on"); $("stats").innerHTML = ""; hist = []; segs = []; return;
+  }
+  const ll = h.map(p => [p.lat, p.lng]), dash = approx ? "8 9" : null;
+  routeLayer = L.layerGroup([
+    L.polyline(ll, {color:"#fff", weight:7, opacity:.55, dashArray:dash, interactive:false}),
+    L.polyline(ll, {color:"#17b546", weight:4, opacity:.95, dashArray:dash, interactive:false})
+  ]).addTo(map);
+  routeStart = L.circleMarker(ll[0], {radius:5, color:"#fff", weight:2, fillColor:"#0d2618", fillOpacity:1, interactive:false}).addTo(map);
+  // la frise va du premier départ au dernier retour (la nuit garé n'y prend pas de place)
+  const tr = segs.filter(x => x.type === "trip"), last = segs[segs.length - 1];
+  t0 = Math.max(+d0, tr[0].start - 15 * 60000); t1 = Math.min(+d1, today && last.ongoing ? Date.now() : +tr[tr.length - 1].end + 15 * 60000);
+  const sl = $("rSlider"); sl.min = 0; sl.max = Math.round((t1 - t0) / 1000); sl.value = 0;
+  $("band").innerHTML = bandHTML(segs, t0, t1); $("ticks").innerHTML = ticksHTML(t0, t1);
+  $("rTime").textContent = ""; $("rSpeed").textContent = "Glissez sur la frise pour voir où il était";
+  renderStats();
+  $("dNote").textContent = approx ? "Jour ancien : MyGeotab n'a plus le tracé détaillé. Heures, km et lieux d'arrêt sont exacts, le trajet est dessiné en ligne droite." : "";
+  $("replay").classList.add("on"); drawStops(); renderSegs();
+}
+let t0 = 0, t1 = 1;
+const segCls = (x, i, list) => x.type === "trip" ? "trip" : x.place ? "c" : isParked(list, i) ? "p" : "";
+function bandHTML(list, a, b){
+  return list.map((x, i) => {
+    const s = Math.max(a, +x.start), e = Math.min(b, +x.end); if(e <= s) return "";
+    return `<i class="${segCls(x, i, list)}" style="left:${((s - a) / (b - a) * 100).toFixed(2)}%;width:${((e - s) / (b - a) * 100).toFixed(2)}%"></i>`;
+  }).join("");
+}
+function ticksHTML(a, b){
+  const step = b - a > 10 * 3600e3 ? 3 : b - a > 5 * 3600e3 ? 2 : 1, d = new Date(a); d.setMinutes(0, 0, 0); let o = "";
+  for(; d <= b; d.setHours(d.getHours() + 1)){
+    const p = (d - a) / (b - a) * 100; if(d.getHours() % step || p < 2 || p > 98) continue;
+    o += `<span style="left:${p.toFixed(2)}%">${d.getHours()} h</span>`;
+  }
+  return o;
 }
 // Rotations : départ de la centrale, au moins un arrêt ailleurs (chantier), retour à la centrale.
 // Nuit : le camion est garé avant le premier trajet ou après le dernier. Ne compte ni en centrale ni en chantier.
-const parked = i => segs[i].type === "stop" && (i === 0 || (i === segs.length - 1 && !segs[i].ongoing));
-function dayStats(){
-  let rot = 0, seenC = false, visited = false, tC = 0, tCh = 0;
-  segs.forEach((x, i) => {
-    if(x.type !== "stop") return;
-    const d = parked(i) ? 0 : x.end - x.start;
+const isParked = (l, i) => l[i].type === "stop" && (i === 0 || (i === l.length - 1 && !l[i].ongoing));
+const parked = i => isParked(segs, i);
+function statsOf(l){
+  let rot = 0, seenC = false, visited = false, tC = 0, tCh = 0, tR = 0, km = 0;
+  l.forEach((x, i) => {
+    if(x.type !== "stop"){ tR += x.end - x.start; km += x.km; return; }
+    const p = isParked(l, i), d = p ? 0 : x.end - x.start;
     if(x.place){ if(seenC && visited) rot++; seenC = true; visited = false; tC += d; }
-    else { if(seenC && !(parked(i) && i)) visited = true; tCh += d; }
+    else { if(seenC && !(p && i)) visited = true; tCh += d; }
   });
-  return {rot, enCours: seenC && visited && isToday(), tC, tCh,
-          trips: segs.filter(x => x.type === "trip").length, stops: segs.filter((x, i) => x.type === "stop" && !parked(i)).length, km: kmOf(0, hist.length-1)};
+  const tr = l.filter(x => x.type === "trip");
+  return {rot, tC, tCh, tR, km, trips:tr.length, stops:l.filter((x, i) => x.type === "stop" && !isParked(l, i)).length, from:tr[0] && tr[0].start, to:tr.length && tr[tr.length-1].end};
 }
-function daySummary(){
-  const st = dayStats(), out = [], tr = segs.filter(x => x.type === "trip");
-  if(!isToday() && !tr.length) return "Aucun déplacement ce jour-là.";
-  if(!isToday()) out.push(hhmm(tr[0].start) + " → " + hhmm(tr[tr.length-1].end));
-  if(zoneLayer){
-    out.push(st.rot + " rotation" + (st.rot > 1 ? "s" : "") + (st.enCours ? " (+1 en cours)" : ""));
-    out.push(kmTxt(st.km));
-    if(st.tC) out.push(dur(st.tC) + " à la centrale");
-    if(st.tCh) out.push(dur(st.tCh) + " arrêté ailleurs");
-  }else out.push(st.trips + " trajet" + (st.trips>1?"s":""), st.stops + " arrêt" + (st.stops>1?"s":""), kmTxt(st.km));
-  return out.join(" · ");
+function renderStats(){
+  const st = statsOf(segs), c = (b, l) => `<div><b>${b}</b><span>${l}</span></div>`;
+  $("stats").innerHTML = c(hhmm(st.from), "départ") + c(isToday() && !segs[segs.length-1].place ? "en cours" : hhmm(st.to), "retour")
+    + (zoneLayer ? c(st.rot, "rotation" + (st.rot > 1 ? "s" : "")) : c(st.trips, "trajet" + (st.trips > 1 ? "s" : ""))) + c(Math.round(st.km) + " km", "parcourus")
+    + c(dur(st.tR), "conduite") + (zoneLayer ? c(dur(st.tC), "centrale") : c(st.stops, "arrêts")) + c(dur(st.tCh), zoneLayer ? "ailleurs" : "arrêté") + c(st.stops, "arrêt" + (st.stops > 1 ? "s" : ""));
 }
 function dayName(d){
   d = d || dayStart(); const t = today0(), diff = Math.round((t - d) / 86400000);
   if(diff === 0) return "Aujourd'hui";
   if(diff === 1) return "Hier";
-  const s = d.toLocaleDateString("fr-FR", {weekday:"short", day:"numeric", month:"short"});
+  const s = d.toLocaleDateString("fr-FR", Object.assign({weekday:"short", day:"numeric", month:"short"}, d.getFullYear() !== t.getFullYear() ? {year:"numeric"} : {}));
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 const isoDay = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 function updDayBar(){
   $("dLab").textContent = dayName(); $("dNext").disabled = isToday();
-  $("sheet").classList.toggle("past", !isToday()); document.body.classList.toggle("past", !isToday() && !!selId);
+  $("sheet").classList.toggle("past", !isToday()); document.body.classList.toggle("past", !isToday() && (!!selId || mode === "day"));
   $("dDate").max = isoDay(today0()); $("dDate").value = isoDay(dayStart());
 }
 function setDay(d){
   if(d && d >= today0()) d = null;
   const back = day && !d;                  // retour d'un jour passé au direct
-  day = d; updDayBar(); stopReplay(); renderDetail(); loadRoute();
+  day = d; updDayBar(); stopReplay();
+  if(!selId){ loadFleet(); return; }
+  $("body").scrollTop = 0; renderDetail(); loadRoute();
   if(back){ follow = true; const v = vehicles.find(x => x.id === selId); if(v) setTimeout(() => focusOn(v, 16), 30); }
 }
-$("dLive").onclick = () => setDay(null);
+$("dLive").onclick = () => { if(!isToday()) setDay(null); else exitView(); };
 $("dPrev").onclick = () => { const d = dayStart(); d.setDate(d.getDate() - 1); setDay(d); };
 $("dNext").onclick = () => { const d = dayStart(); d.setDate(d.getDate() + 1); setDay(d); };
 $("dDate").onchange = e => { const v = e.target.value; if(!v) return; const [y, m, dd] = v.split("-").map(Number); setDay(new Date(y, m - 1, dd)); };
-// Fiche ouverte sur aujourd'hui : on met à jour les trajets toutes les minutes.
-setInterval(() => { if(selId && source && isToday() && !document.hidden) loadRoute(true); }, 60000);
+// Sur ordinateur, un clic n'importe où sur la date ouvre le calendrier (avant, il fallait viser l'icône cachée)
+$("dDate").addEventListener("click", () => { if(matchMedia("(pointer:fine)").matches) try{ $("dDate").showPicker(); }catch(e){} });
+// Journée d'aujourd'hui affichée : mise à jour toutes les minutes.
+setInterval(() => { if(!source || !isToday() || document.hidden) return; if(selId) loadRoute(true); else if(mode === "day") loadFleet(true); }, 60000);
+
+/* ================== Journée de tous les camions ================== */
+let mode = "live", names = {}, namesOk = false, fleetSeq = 0;
+function setMode(m){
+  mode = m; $("sheet").dataset.mode = m; day = null; updDayBar(); setSize("half"); $("body").scrollTop = 0;
+  [["tLive", "live"], ["tDay", "day"]].forEach(([id, k]) => { $(id).classList.toggle("on", m === k); $(id).setAttribute("aria-pressed", m === k); });
+  if(m === "day") loadFleet(); else fleetSeq++;
+}
+$("tLive").onclick = () => { if(!dragDone) setMode("live"); };
+$("tDay").onclick = () => { if(!dragDone) setMode("day"); };
+async function loadFleet(quiet){
+  if(!source) return;
+  const n = ++fleetSeq, d0 = dayStart(), today = isToday(), d1 = today ? new Date() : dayEnd();
+  if(!quiet) setHTML($("fleet"), '<div class="note" style="padding:12px 8px">Chargement de la journée…</div>');
+  try{
+    if(!namesOk){ try{ names = await withLogin(s => s.allNames()); namesOk = true; }catch(e){ console.error(e); } }
+    const all = await withLogin(s => s.trips(null, new Date(d0 - LOOKBACK), d1));
+    if(n !== fleetSeq || mode !== "day") return;
+    renderFleet(all, d0, d1, today);
+  }catch(e){ console.error(e); if(!quiet && n === fleetSeq) setHTML($("fleet"), '<div class="note" style="padding:12px 8px">Impossible de charger cette journée. <button class="lnk" data-retry>Réessayer</button></div>'); }
+}
+function renderFleet(all, d0, d1, today){
+  const by = {}; all.forEach(x => (by[x.id] = by[x.id] || []).push(x));
+  const ids = [...new Set([...vehicles.map(v => v.id), ...Object.keys(by)])].filter(id => nameOf(id) && !hidden(nameOf(id)));
+  const rows = ids.map(id => {
+    const l = by[id] || [], f = fromTrips(l.filter(x => x.start >= d0), l.filter(x => x.start < d0).pop(), d0, d1, today);
+    return {id, name:nameOf(id), segs:f.segs, st:statsOf(f.segs)};
+  }).sort((a, b) => a.name.localeCompare(b.name, "fr", {numeric:true}));
+  const out = rows.filter(r => r.st.trips), rest = rows.filter(r => !r.st.trips && vehicles.some(v => v.id === r.id));
+  if(!out.length){ setHTML($("fleet"), `<div class="note" style="padding:12px 8px">${today ? "Aucun camion sorti pour l'instant." : "Aucun camion sorti ce jour-là."}</div>`); return; }
+  const a = Math.min(...out.map(r => +r.st.from)) - 10 * 60000, b = Math.max(...out.map(r => +r.st.to)) + 10 * 60000;
+  const sum = k => out.reduce((n, r) => n + r.st[k], 0), pl = (n, w) => n + " " + w + (n > 1 ? "s" : "");
+  const rot = st => zoneLayer ? pl(st.rot, "rotation") : pl(st.trips, "trajet");
+  setHTML($("fleet"), `<div class="ftot">${pl(out.length, "camion")} sorti${out.length > 1 ? "s" : ""} · ${zoneLayer ? pl(sum("rot"), "rotation") : pl(sum("trips"), "trajet")} · ${Math.round(sum("km"))} km</div>
+    <div class="ticks fax">${ticksHTML(a, b)}</div>`
+    + out.map(r => `<button class="fr" data-id="${esc(r.id)}"><span class="l1"><span class="ico">${iconHTML("off", 0, 28, r.name)}</span>
+      <span><span class="nm">${esc(r.name)}</span><br><span class="st">${hhmm(r.st.from)} → ${hhmm(r.st.to)} · ${rot(r.st)} · ${Math.round(r.st.km)} km</span></span><span class="chev">›</span></span>
+      <span class="band" style="display:block">${bandHTML(r.segs, a, b)}</span></button>`).join("")
+    + rest.map(r => `<div class="fr none"><span class="l1"><span class="ico">${iconHTML("off", 0, 24, r.name)}</span><span class="st">${esc(r.name)} · pas sorti</span></span></div>`).join(""));
+}
+$("fleet").addEventListener("click", e => {
+  if(e.target.closest("[data-retry]")){ loadFleet(); return; }
+  const r = e.target.closest("[data-id]"); if(r) select(r.dataset.id);
+});
 $("dClose").onclick = unselect;
 $("btnPos").onclick = () => { const v = vehicles.find(x => x.id === selId); if(v){ follow = false; sharePoint(v.lat, v.lng, v.name); } };
 
 /* Liste des trajets et arrêts */
 function renderSegs(){
   let k = 0, s = 0;
-  const nm = (vehicles.find(x => x.id === selId) || {}).name;
+  const nm = nameOf(selId), top = $("body").scrollTop;
   const play = i => (i === segSel && playing) ? "❚❚" : "▶";
   const rows = segs.map((x, i) => {
     const on = i === segSel ? " on" : "";
@@ -1261,29 +1447,30 @@ function renderSegs(){
       k++;
       return `<button class="it trip${on}" data-i="${i}"><span class="nd">${iconHTML("drive", 90, 32, nm)}</span>
         <span class="tx"><span class="t1">Trajet ${k} · ${hhmm(x.start)} → ${x.ongoing ? "en route" : hhmm(x.end)}</span>
-        <span class="t2">${kmTxt(x.km)} en ${dur(x.end - x.start)}</span></span><span class="go">${play(i)}</span></button>`;
+        <span class="t2">${kmTxt(x.km)} en ${dur(x.end - x.start)}${vmaxOf(x) ? " · max " + vmaxOf(x) + " km/h" : ""}</span></span><span class="go">${play(i)}</span></button>`;
     }
     const where = x.place ? " à la " + x.place.toLowerCase() : "";
     const first = i === 0 && !x.ongoing, lastS = i === segs.length - 1 && !x.ongoing;
     const d = dur(x.end - x.start), n = x.place || parked(i) ? "" : ++s;
     const t1 = first && lastS ? "Garé toute la journée" + where : first ? "Garé jusqu'à " + hhmm(x.end) + where : lastS ? "Garé à partir de " + hhmm(x.start) + where
       : x.ongoing ? "Arrêté depuis " + d + where : n ? "Arrêt " + n + " · " + d : "Arrêt de " + d + where;
-    const t2 = [first || lastS ? "" : x.ongoing ? "depuis " + hhmm(x.start) : "de " + hhmm(x.start) + " à " + hhmm(x.end), x.place ? "" : placeOf(x)].filter(Boolean).join(" · ");
+    const t2 = [first || lastS ? "" : x.ongoing ? "depuis " + hhmm(x.start) : "de " + hhmm(x.start) + " à " + hhmm(x.end)].filter(Boolean).join(" · ");
+    const ad = x.place ? "" : placeOf(x);
     return `<button class="it stop${on}" data-i="${i}"><span class="nd">${iconHTML("stop", 0, 32, nm)}</span>
       <span class="tx"><span class="t1">${t1}</span>
-      <span class="t2">${esc(t2)}</span></span><span class="go">📍</span></button>`;
+      ${t2 ? `<span class="t2">${esc(t2)}</span>` : ""}${ad ? `<span class="ad">${esc(ad)}</span>` : ""}</span><span class="go">📍</span></button>`;
   }).join("");
-  $("segs").innerHTML = `<h3>Touchez une ligne pour la voir sur la carte</h3>
-    <button class="it all${segSel===-2?" on":""}" data-i="-2"><span class="nd">☰</span>
-      <span class="tx"><span class="t1">Toute la journée</span><span class="t2">${(st => st.trips + " trajet" + (st.trips>1?"s":"") + " · " + st.stops + " arrêt" + (st.stops>1?"s":"") + " · " + kmTxt(st.km))(dayStats())}</span></span><span class="go">${play(-2)}</span></button>
-    <div class="tl">${rows}</div>`;
+  const h = `<h3>${segs.length} étapes · touchez une ligne pour la voir sur la carte</h3><div class="tl">${rows}</div>`;
+  if($("segs")._h !== h || !$("segs").firstChild){ $("segs")._h = h; $("segs").innerHTML = h; $("body").scrollTop = top; }
   $("rPlay").textContent = playing ? "❚❚ Pause" : segSel >= 0 && segs[segSel].type === "trip" ? "▶ Lire ce trajet" : "▶ Lire la journée";
-  nowSeg = -1; markNow(ghost ? +$("rSlider").value : -1);
+  nowSeg = -1; markNow(ghost ? curI : -1);
   updNav(); loadPlaces();
 }
+const vmaxOf = x => { if(x.vmax == null){ x.vmax = 0; for(let i = x.a; i <= x.b; i++) x.vmax = Math.max(x.vmax, hist[i].speed || 0); } return Math.round(x.vmax); };
 /* Étape où se trouve la toupie pendant la lecture */
 let nowSeg = -1;
-const segAt = i => { let r = -1; segs.forEach((x, k) => { if(r < 0 && i >= x.a && (i < x.b || (i === x.b && k === segs.length - 1) || x.a === x.b)) r = k; }); return r; };
+const segAtT = t => { let r = -1; segs.forEach((x, k) => { if(t >= +x.start) r = k; }); return r; };
+const segAt = i => { if(ghost && curT) return segAtT(curT); let r = -1; segs.forEach((x, k) => { if(r < 0 && i >= x.a && (i < x.b || (i === x.b && k === segs.length - 1) || x.a === x.b)) r = k; }); return r; };
 function markNow(i){
   const k = i < 0 || segSel >= 0 ? -1 : segAt(i); if(k === nowSeg) return; nowSeg = k;
   $("segs").querySelectorAll(".it.now").forEach(r => r.classList.remove("now"));
@@ -1321,7 +1508,7 @@ function drawStops(){
     const num = x.place || parked(i) ? "" : ++n;
     if(x.place){ if(c) return; c = true; }
     ms.push(L.marker([hist[x.a].lat, hist[x.a].lng], {zIndexOffset:300, icon:L.divIcon({className:"", iconSize:[0,0], html:`<div class="sn-pin${num ? "" : " c"}">${num || (x.place ? "C" : "P")}</div>`})})
-      .on("click", () => showSeg(i)));
+      .on("click", () => { fromMap = true; showSeg(i); }));
   });
   stopLayer = L.layerGroup(ms).addTo(map);
 }
@@ -1329,30 +1516,31 @@ function highlight(a, b){
   if(hiLayer) map.removeLayer(hiLayer);
   const ll = hist.slice(a, b+1).map(p => [p.lat, p.lng]);
   if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.3}));
-  hiLayer = L.layerGroup([L.polyline(ll, {color:"#fff", weight:9, opacity:.9}), L.polyline(ll, {color:"#17b546", weight:5.5})]).addTo(map);
+  hiLayer = L.layerGroup([L.polyline(ll, {color:"#fff", weight:9, opacity:.9}), L.polyline(ll, {color:"#17b546", weight:5.5, interactive:false})]).addTo(map);
   map.fitBounds(L.latLngBounds(ll).pad(.15), Object.assign(fitPad(), {maxZoom:16}));
 }
-let rA = 0, rB = 0;
+let curT = 0, curI = 0, tA = 0, tB = 0, viewing = false, fromMap = false;
 /* Lecture au rythme réel accéléré : les trajets défilent en entier, les longs arrêts sont abrégés. */
 const RATES = {lent:40, normal:120, rapide:400};
 let rate = RATES[store.get("rate", "normal")] ? store.get("rate", "normal") : "normal";
 function showRate(){ document.querySelectorAll(".rctl [data-v]").forEach(b => { b.classList.toggle("on", b.dataset.v === rate); b.setAttribute("aria-pressed", b.dataset.v === rate); }); }
 document.querySelectorAll(".rctl [data-v]").forEach(b => b.onclick = () => { rate = b.dataset.v; store.set("rate", rate); showRate(); });
 showRate();
+// lecture entre deux heures ; restart = depuis le début, sinon on reprend où on en était
 function playRange(a, b, restart){
-  stopReplay();
-  rA = a; rB = b;
-  const sl = $("rSlider"); sl.min = a; sl.max = b;
-  let i = restart ? a : +sl.value; if(i < a || i >= b) i = a;
-  const f = {}; segs.forEach(x => { if(x.type === "stop"){ const k = Math.min(1, 120000 / Math.max(1, x.end - x.start)); for(let q = x.a; q <= x.b; q++) f[q] = k; } });
-  const P = [0]; for(let q = a; q < b; q++) P.push(P[q - a] + Math.min(180000, (hist[q+1].t - hist[q].t) * (f[q] || 1)));
-  let at = P[i - a], last = 0;
-  showGhost(i);
+  stopReplay(); setViewing(true);
+  tA = a; tB = b; let at = restart || curT < a || curT >= b - 1000 ? a : curT, last = 0;
+  showAt(at);
   const tick = now => {
-    if(last) at += Math.min(now - last, 100) * RATES[rate]; last = now;
-    while(i < b && P[i + 1 - a] <= at) i++;
-    if(i >= b){ showGhost(b); stopReplay(); renderSegs(); return; }
-    showGhost(i, (at - P[i - a]) / ((P[i + 1 - a] - P[i - a]) || 1));
+    if(last){
+      const g = segs[segAtT(at)], stop = g && g.type === "stop";
+      const v = RATES[rate] * (stop ? Math.max(1, (g.end - g.start) / 120000) : 1);   // un arrêt ne dure jamais plus de 2 min « à l'écran accéléré »
+      at += Math.min(now - last, 100) * v;
+      if(stop && at > +g.end) at = +g.end;
+    }
+    last = now;
+    if(at >= b){ showAt(b); stopReplay(); renderSegs(); return; }
+    showAt(at);
     playing = requestAnimationFrame(tick);
   };
   playing = requestAnimationFrame(tick);
@@ -1361,12 +1549,29 @@ function playRange(a, b, restart){
 $("rPlay").onclick = () => {
   if(playing){ stopReplay(); renderSegs(); return; }
   if(hist.length < 2) return;
-  if(segSel >= 0 && segs[segSel].type === "trip"){ playRange(rA, rB, false); return; }
-  if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
-  segSel = -2; setFocus(true); fitDay(); playRange(0, hist.length - 1, false);
+  if(segSel >= 0 && segs[segSel].type === "trip"){ playRange(+segs[segSel].start, +segs[segSel].end, false); return; }
+  clearHi(); segSel = -1; setFocus(false); follow = false; fitDay(); playRange(t0, t1, false);
 };
+function clearHi(){
+  if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
+  if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
+}
+// on regarde le passé (étape, lecture, frise) : le direct s'efface et un bouton « Direct » permet d'y revenir
+function setViewing(on){
+  viewing = on; $("sheet").classList.toggle("viewing", on); document.body.classList.toggle("viewing", on);
+  if(on) follow = false; else { curT = 0; curI = 0; }
+}
+function exitView(){
+  stopReplay(); clearHi(); segSel = -1; if(ghost){ map.removeLayer(ghost); ghost = null; }
+  setViewing(false); setFocus(false); $("rSlider").value = 0; $("rTime").textContent = ""; $("rSpeed").textContent = ""; renderSegs();
+  follow = true; const v = vehicles.find(x => x.id === selId); if(v) focusOn(v, 16);
+}
+let stepSize = "half";
 function setFocus(on){
+  const was = $("sheet").classList.contains("focus"); on = on && !isPC();        // sur ordinateur il y a la place : la liste reste entière
   $("sheet").classList.toggle("focus", on);
+  if(on && !was){ stepSize = $("sheet").dataset.size || "half"; setSize("half"); }
+  if(!on && was) setSize(stepSize);
   if(!on){ const row = document.querySelector('#segs [data-i="' + segSel + '"]'); if(row) setTimeout(() => row.scrollIntoView({block:"nearest"}), 0); }
   updNav();
 }
@@ -1374,7 +1579,7 @@ function updNav(){
   $("sPrev").disabled = segSel <= 0; $("sNext").disabled = segSel < 0 ? !segs.length : segSel >= segs.length - 1;
 }
 $("sAll").onclick = () => {
-  const was = segSel; setFocus(false); wholeDay();
+  const was = segSel; stopReplay(); segSel = -1; clearHi(); setFocus(false); renderSegs(); fitDay();
   const row = document.querySelector('#segs [data-i="' + was + '"]'); if(row) setTimeout(() => row.scrollIntoView({block:"nearest"}), 0);
 };
 $("sPrev").onclick = () => { if(segSel > 0) showSeg(segSel - 1); };
@@ -1386,117 +1591,86 @@ $("segs").addEventListener("click", e => {
   showSeg(i);
 });
 function showSeg(i){
-  if(!$("sheet").classList.contains("focus")) setFocus(true);              // d'abord réduire le panneau, puis cadrer
-  const resume = i === segSel;
-  segSel = i;
-  if(i === -2){ if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; } if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
-    fitDay();
-    playRange(0, hist.length-1, !resume); return; }
-  const x = segs[i];
-  if(x.type === "trip"){ if(!resume) highlight(x.a, x.b); playRange(x.a, x.b, !resume); }
+  setFocus(true);                                                         // d'abord réduire le panneau, puis cadrer
+  const resume = i === segSel, x = segs[i]; segSel = i;
+  if(x.type === "trip"){ if(!resume) highlight(x.a, x.b); playRange(+x.start, +x.end, !resume); }
   else{
-    stopReplay(); if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
-    rA = 0; rB = hist.length-1; $("rSlider").min = 0; $("rSlider").max = rB; showGhost(x.a);
-    focusOn(hist[x.a], 17);
+    stopReplay(); clearHi(); setViewing(true); showAt(Math.max(+x.start, Math.min(t0, +x.end)));
+    focusOn(hist[x.a], 17, false, true);
     renderSegs();
   }
+  const row = $("segs").querySelector('[data-i="' + i + '"]');
+  if(row && (fromMap || !isPC())) row.scrollIntoView({block:"nearest"}); fromMap = false;
 }
 
 /* Rejouer le trajet */
 let ghostKey = "", ghostB = 0;
+// Position à une heure donnée
+function showAt(t){
+  curT = t; let lo = 0, hi = hist.length - 1;
+  while(lo < hi){ const m = (lo + hi + 1) >> 1; if(+hist[m].t <= t) lo = m; else hi = m - 1; }
+  const n = hist[lo + 1]; curI = lo;
+  showGhost(lo, n ? Math.max(0, Math.min(1, (t - hist[lo].t) / ((n.t - hist[lo].t) || 1))) : 0);
+}
 // k = avancement (0 à 1) entre le point i et le suivant, pour un déplacement continu
 function showGhost(i, k){
   const p = hist[i]; if(!p) return;
-  const nx = hist[Math.min(i+1, hist.length-1)], moving = (p.speed||0) > 3; k = k || 0;
+  const nx = hist[Math.min(i+1, hist.length-1)], at = segs[segAtT(curT)], moving = at && at.type === "stop" ? false : (p.speed||0) > 3; k = k || 0;
   if(distKm([p.lat,p.lng],[nx.lat,nx.lng]) > .005) ghostB = bearingBetween([p.lat,p.lng],[nx.lat,nx.lng]);
   const ll = [p.lat + k * (nx.lat - p.lat), p.lng + k * (nx.lng - p.lng)], key = selId + moving + Math.round(ghostB / 4);
   if(!ghost || key !== ghostKey){
-    const icon = L.divIcon({className:"tk-wrap", iconSize:[0,0], html:`<div class="tk sel ghost" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(moving?"drive":"stop", ghostB, 38, (vehicles.find(x => x.id === selId) || {}).name)}</div>`});
+    const icon = L.divIcon({className:"tk-wrap", iconSize:[0,0], html:`<div class="tk sel ghost" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(moving?"drive":"stop", ghostB, 38, nameOf(selId))}</div>`});
     if(ghost) ghost.setIcon(icon); else ghost = L.marker(ll, {icon, interactive:false, zIndexOffset:2000}).addTo(map);
     ghostKey = key;
   }
   ghost.setLatLng(ll);
-  $("rSlider").value = i;
-  $("rTime").textContent = hhmm(new Date(+p.t + k * (nx.t - p.t)));
-  const g = segAt(i), x = segs[g], c = t => segs.slice(0, g + 1).filter((y, q) => y.type === t && (t === "trip" || !(y.place || parked(q)))).length;
+  $("rSlider").value = Math.round((curT - t0) / 1000);
+  $("rTime").textContent = hhmm(new Date(curT)); $("rSlider").setAttribute("aria-valuetext", hhmm(new Date(curT)));
+  const g = segAtT(curT), x = segs[g], c = t => segs.slice(0, g + 1).filter((y, q) => y.type === t && (t === "trip" || !(y.place || parked(q)))).length;
   $("rSpeed").textContent = (x ? (x.type === "trip" ? "Trajet " + c("trip") : x.place ? "Centrale" : parked(g) ? "Garé" : "Arrêt " + c("stop")) + " · " : "") + (moving ? Math.round(p.speed) + " km/h" : "à l'arrêt");
   markNow(i);
 }
 function stopReplay(){
   if(playing){ cancelAnimationFrame(playing); playing = null; }
 }
-$("btnPlay").onclick = () => {
-  if($("replay").classList.contains("on")){
-    stopReplay(); $("replay").classList.remove("on"); $("btnPlay").textContent = "▶ Replay"; setFocus(false);
-    if(ghost){ map.removeLayer(ghost); ghost = null; } if(stopLayer){ map.removeLayer(stopLayer); stopLayer = null; }
-    if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; } if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
-    segSel = -1;
-    follow = true; const v = vehicles.find(x => x.id === selId); if(v) focusOn(v, 16);   // on revient sur la toupie
-    return;
-  }
-  if(hist.length < 2){ toast("Pas de trajet sur cette période."); return; }
-  follow = false;
-  $("replay").classList.add("on"); $("btnPlay").textContent = "✕ Fermer les trajets";
-  $("rSlider").min = 0; $("rSlider").max = hist.length-1; $("rSlider").value = 0;
-  $("rTime").textContent = "--:--"; $("rSpeed").textContent = "";
-  segSel = -1; drawStops(); renderSegs();
-  // on lance tout de suite le dernier trajet (celui depuis le dernier arrêt)
-  let last = -1; segs.forEach((x, i) => { if(x.type === "trip") last = i; });
-  if(last >= 0){
-    segSel = last; setFocus(true); highlight(segs[last].a, segs[last].b); playRange(segs[last].a, segs[last].b, true);
-    const row = document.querySelector('#segs [data-i="' + last + '"]');
-    if(row) row.scrollIntoView({block:"nearest"});
-  }
+$("rSlider").oninput = e => {
+  if(!hist.length) return;
+  const was = playing || segSel >= 0; stopReplay(); setViewing(true);
+  if(segSel >= 0){ segSel = -1; clearHi(); setFocus(false); }
+  showAt(t0 + e.target.value * 1000); if(was) renderSegs();
+  // la carte ne bouge que si la toupie sort de la partie visible
+  const p = map.latLngToContainerPoint(ghost.getLatLng());
+  if(p.x < sheetW() + 20 || p.x > innerWidth - 20 || p.y < 80 || p.y > innerHeight - sheetH() - 20) map.panTo(focusPt(ghost.getLatLng().lat, ghost.getLatLng().lng, map.getZoom()), {animate:false});
 };
-$("rSlider").oninput = e => { stopReplay(); showGhost(+e.target.value); renderSegs(); };
 
 /* ================== Interface ================== */
-$("btnToggle").onclick = () => {
-  const s = $("sheet"); s.classList.toggle("collapsed");
-  $("btnToggle").textContent = s.classList.contains("collapsed") ? "Liste ▴" : "Masquer ▾";
-};
-$("grab").onclick = () => { if(!dragDone) $("btnToggle").click(); };
-
-// Glisser le haut du panneau avec le doigt (ou la souris) pour descendre / remonter la liste.
+/* Panneau : 3 hauteurs. On tire la poignée ou l'en-tête, ou on touche la poignée. */
 let drag = null, dragDone = false;
-function setCollapsed(c){
-  $("sheet").classList.toggle("collapsed", c);
-  $("btnToggle").textContent = c ? "Liste ▴" : "Masquer ▾";
-}
-function dragStart(e){
-  const sh = $("sheet");
-  if(isPC() || sh.classList.contains("has-sel") || !e.target.closest(".grab,.summary")) return;
-  const list = $("list"), was = sh.classList.contains("collapsed");
-  sh.classList.add("dragging"); list.style.transition = "none"; list.style.maxHeight = "";
-  const full = Math.max(list.offsetHeight, 1);
-  drag = {y:e.clientY, full, start: was ? 0 : full, h: was ? 0 : full, was, moved:false, id:e.pointerId};
-  list.style.maxHeight = drag.start + "px"; dragDone = false;
-}
-function dragMove(e){
+function setSize(z){ $("sheet").dataset.size = z; }
+$("grab").onclick = () => { if(!dragDone){ const z = $("sheet").dataset.size; setSize(z === "half" || !z ? "full" : "half"); } };
+$("sheet").addEventListener("pointerdown", e => {
+  if(isPC() || !e.target.closest(".grab,.summary,.dh,.tabs") || e.target.closest(".close")) return;
+  const s = $("sheet"), h = s.getBoundingClientRect().height, b = $("body");
+  // hauteur « mini » : tout sauf la partie qui défile
+  drag = {y:e.clientY, h0:h, h, id:e.pointerId, moved:false, mini:h - b.getBoundingClientRect().height, half:innerHeight * .58, full:innerHeight - 68};
+  dragDone = false;
+});
+addEventListener("pointermove", e => {
   if(!drag || e.pointerId !== drag.id) return;
-  const dy = e.clientY - drag.y;
-  if(!drag.moved && Math.abs(dy) < 6) return;
-  if(!drag.moved){ drag.moved = true; try{ e.target.setPointerCapture(e.pointerId); }catch(_){} }
-  drag.h = Math.min(drag.full, Math.max(0, drag.start - dy));
-  $("list").style.maxHeight = drag.h + "px";
-  e.preventDefault();
-}
+  const dy = e.clientY - drag.y, s = $("sheet"); if(!drag.moved && Math.abs(dy) < 6) return;
+  drag.moved = true; s.classList.add("dragging");
+  drag.h = Math.min(drag.full, Math.max(drag.mini, drag.h0 - dy)); s.style.height = drag.h + "px"; e.preventDefault();
+}, {passive:false});
 function dragEnd(e){
-  if(!drag || (e && e.pointerId !== drag.id)) return;
-  const d = drag, list = $("list"), sh = $("sheet"); drag = null;
-  if(!d.moved){ sh.classList.remove("dragging"); list.style.maxHeight = ""; list.style.transition = ""; return; }
+  if(!drag || e.pointerId !== drag.id) return;
+  const d = drag, s = $("sheet"); drag = null; if(!d.moved) return;
   dragDone = true; setTimeout(() => dragDone = false, 350);
-  // Décision : il suffit de tirer d'un quart dans un sens pour basculer.
-  const collapse = d.was ? d.h < d.full * 0.25 : d.h < d.full * 0.75;
-  list.style.transition = "max-height .2s ease";
-  list.style.maxHeight = (collapse ? 0 : d.full) + "px";
-  setTimeout(() => { list.style.transition = ""; list.style.maxHeight = ""; sh.classList.remove("dragging"); setCollapsed(collapse); }, 210);
+  s.classList.remove("dragging"); s.style.height = "";
+  const L3 = ["mini", "half", "full"], up = d.h > d.h0, near = L3.reduce((a, z) => Math.abs(d[z] - d.h) < Math.abs(d[a] - d.h) ? z : a), cur = s.dataset.size || "half";
+  // un petit geste franc suffit pour passer à la hauteur suivante
+  setSize(near !== cur || Math.abs(d.h - d.h0) < 40 ? near : L3[Math.max(0, Math.min(2, L3.indexOf(cur) + (up ? 1 : -1)))]);
 }
-$("sheet").addEventListener("pointerdown", dragStart);
-window.addEventListener("pointermove", dragMove, {passive:false});
-window.addEventListener("pointerup", dragEnd);
-window.addEventListener("pointercancel", dragEnd);
-$("btnToggle").addEventListener("click", e => { if(dragDone) e.stopImmediatePropagation(); }, true);
+addEventListener("pointerup", dragEnd); addEventListener("pointercancel", dragEnd);
 $("btnMenu").onclick = () => {
   $("sAccount").textContent = source ? source.label : "";
   $("sHide").value = prefs.hide; $("sZone").value = prefs.zone; $("sAlert").checked = !!prefs.alert;
@@ -1507,7 +1681,7 @@ $("sClose").onclick = () => $("settings").classList.remove("on");
 $("sSave").onclick = async () => {
   prefs.hide = $("sHide").value.trim(); prefs.zone = $("sZone").value.trim() || "Centrale"; prefs.alert = $("sAlert").checked;
   store.set("prefs", prefs); $("settings").classList.remove("on");
-  await drawZone(); refresh(); toast("Paramètres enregistrés");
+  await drawZone(); refresh(); if(selId) loadRoute(); else if(mode === "day") loadFleet(); toast("Paramètres enregistrés");
 };
 $("sLogout").onclick = () => { $("settings").classList.remove("on"); logout(); };
 
@@ -1532,7 +1706,7 @@ function logout(msg){
   clearInterval(timer); timer = null; unselect();
   Object.keys(markers).forEach(id => { map.removeLayer(markers[id]); delete markers[id]; });
   if(zoneLayer){ map.removeLayer(zoneLayer); zoneLayer = null; }
-  vehicles = []; render(); source = null;
+  vehicles = []; dayCache.clear(); names = {}; namesOk = false; setMode("live"); setHTML($("fleet"), ""); render(); source = null;
   store.del("session");
   if(!msg) vault.clear();
   $("loginErr").textContent = msg || "";
@@ -1552,7 +1726,7 @@ $("loginForm").onsubmit = async e => {
     await start(GeotabSource(s));
   }catch(err){
     console.error(err);
-    $("loginErr").textContent = /fetch|network|load/i.test(err.message) ? "Impossible de joindre MyGeotab. Vérifiez la connexion internet." : "Connexion refusée : vérifiez la base, l'identifiant et le mot de passe.";
+    $("loginErr").textContent = /fetch|network|load|abort/i.test(err.message) ? "Impossible de joindre MyGeotab. Vérifiez la connexion internet." : "Connexion refusée : vérifiez la base, l'identifiant et le mot de passe.";
   }finally{ $("btnLogin").disabled = false; $("btnLogin").textContent = "Se connecter"; }
 };
 document.addEventListener("visibilitychange", () => { if(!document.hidden && source) refresh(); });
