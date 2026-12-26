@@ -1,4 +1,4 @@
-# Carte réelle du jeu « Chauffeur de toupie »
+# Carte réelle du jeu « Centrale Béton Vaison »
 
 Fabrique `jeu/carte.js` et `jeu/photos.js` à partir des données ouvertes de l'IGN (BD TOPO, RGE ALTI, BD ORTHO, Licence Ouverte 2.0 :
 garder la mention « © IGN » sur l'écran d'accueil du jeu). Carré de 14 km centré sur la centrale, à l'échelle 1.
