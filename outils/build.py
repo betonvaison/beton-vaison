@@ -210,14 +210,14 @@ def scenes(out):
 
     def couche(c, classe="", style=""):
         nom, st = img(c, classe, style)
-        return f'<img class="c {classe}" src="/img/anim/{nom}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy" style="{st}">'
+        return f'<img class="c {classe}" src="/img/anim/{nom}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy" decoding="async" style="{st}">'
 
     def engin(d, nom):
         h = ""
         for c in d["couches"]:
             if c["t"] == "cuve":
-                n, st = img(c, "")
-                h += f'<span class="c cuve" style="{st}aspect-ratio:{c["l"]}/{c["h"]}"><img src="/img/anim/{n}" width="{c["l"]}" height="{c["h"] * c["n"]}" alt="" loading="lazy"></span>'
+                n, st = img(c, "")  # deux fois le même logo, un de chaque côté de la cuve
+                h += "".join(f'<span class="c cuve" style="{st}"><img src="/img/anim/{n}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy"></span>' for _ in range(2))
             else:
                 h += couche(c, c["t"], c.get("s", ""))
         return f'<div class="engin {nom}" data-tour="{d["tour"]}" style="aspect-ratio:{d["ratio"]}">{h}</div>'
@@ -228,10 +228,12 @@ def scenes(out):
     m = "".join(couche(b, "pose" if k else "ombre", f"--n:{k - 1}" if k else "") for k, b in enumerate(D["mur"]["couches"]))
     b = (f'<div class="scene s-mur" data-anim role="img" aria-label="Mur en blocs béton qui se monte bloc par bloc, joints décalés, picots visibles">'
          f'<div class="mur" style="aspect-ratio:{D["mur"]["ratio"]}">{m}</div></div>')
+    # en haut de page : images demandées tout de suite, avant les photos du bas ; en bas de page (bandeau devis) : à l'approche
+    vite = lambda x: x.replace(' loading="lazy"', "")
     for f in (out / "img/anim").glob("*.webp"):
         if f.name not in gardes:
             f.unlink()
-    return {"@@S_TOUPIE@@": t, "@@S_CHARG@@": c, "@@S_MUR@@": b}
+    return {"@@S_TOUPIE@@": vite(t), "@@S_CHARG@@": vite(c), "@@S_MUR@@": vite(b), "bas": t}
 
 
 def dessins_blocs():
@@ -277,7 +279,7 @@ def main():
         sub = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "")
                       + f'><svg viewBox="0 0 32 24" aria-hidden="true">{ICONES[k]}</svg><span>{t}</span></a>' for k, h, t in NAV)
         contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G)).replace("@@AVIS@@", avis)
-        for cle, svg in {**dessins_blocs(), **SC}.items():
+        for cle, svg in {**dessins_blocs(), **{k: v for k, v in SC.items() if k != "bas"}}.items():
             contenu = contenu.replace(cle, svg)
         ld = []
         if p.get("org"):
@@ -292,7 +294,7 @@ def main():
         q = lambda t: html.escape(t, quote=False).replace('"', "&quot;")
         r = {"@@TITLE@@": q(p["title"]), "@@DESC@@": q(p["desc"]), "@@URL@@": url,
              "@@IMAGE@@": p["image"], "@@JSONLD@@": "\n".join(ld), "@@HEADEXTRA@@": "", "@@NAV@@": nav, "@@SUB@@": sub,
-             "@@CONTENT@@": contenu.rstrip(), "@@CTABAND@@": "" if p.get("nocta") else CTA.replace("</section>", SC["@@S_TOUPIE@@"] + "</section>").replace("ctaband", "ctaband avecroute") if p["key"] in ROULE else CTA, "@@FOOTER@@": footer.rstrip(),
+             "@@CONTENT@@": contenu.rstrip(), "@@CTABAND@@": "" if p.get("nocta") else CTA.replace("</section>", SC["bas"] + "</section>").replace("ctaband", "ctaband avecroute") if p["key"] in ROULE else CTA, "@@FOOTER@@": footer.rstrip(),
              "@@CSSV@@": v(css), "@@JSV@@": v(js)}
         page = layout
         for k, val in r.items():

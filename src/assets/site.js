@@ -306,11 +306,30 @@
     document.documentElement.classList.add('js');
     const o1=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vu');o1.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});
     doux.forEach(e=>o1.observe(e));
-    /* scène : on charge les images un peu avant, on joue quand elle est à l'écran et que tout est prêt */
-    const pret=e=>e.pret||(e.pret=Promise.race([Promise.all([...e.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,4000))]));
-    const o3=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){pret(x.target);o3.unobserve(x.target)}}),{rootMargin:'900px 0px'});
+    /* Scènes. Rien n'attend l'animation : la page s'affiche d'abord, les images arrivent après, et la scène ne démarre
+       que lorsque toutes ses images sont prêtes. Tout le mouvement passe par la carte graphique (transform), donc reste fluide. */
+    const va=(e,k,o)=>e.animate(k,{fill:'both',...o});
+    const scenes={
+      engin(sc,g){
+        const box=g.getBoundingClientRect(),d=Math.round(box.right-sc.getBoundingClientRect().left+20),T=Math.min(5200,3000+d*1.3),
+          frein='cubic-bezier(.3,.55,.45,1)',tour=d/(g.offsetWidth*g.dataset.tour)*360;
+        va(g,[{transform:'translate3d('+-d+'px,0,0)'},{transform:'none'}],{duration:T,easing:frein});
+        sc.querySelectorAll('.roue').forEach(r=>va(r,[{transform:'rotate('+-tour+'deg)'},{transform:'none'}],{duration:T,easing:frein}));
+        const b=sc.querySelector('.bras');if(b)va(b,[{transform:'none'},{transform:'rotate(-15deg)'}],{duration:2600,delay:T-900,easing:'cubic-bezier(.5,0,.25,1)'});
+        /* logo enroulé sur la cuve : hauteur = sinus de l'angle, écrasement = cosinus ; il ralentit puis s'arrête de face */
+        sc.querySelectorAll('.cuve img').forEach((im,q)=>{const K=[],N=160;for(let i=0;i<=N;i++){const p=i/N,a=(1-p)**2*2*Math.PI*1.15+q*Math.PI-.07,c=Math.cos(a);
+            K.push({transform:'translateY('+(-Math.sin(a)*100.8).toFixed(2)+'%) scaleY('+Math.max(0,c).toFixed(4)+')',opacity:Math.min(1,Math.max(0,(c-.2)*4)).toFixed(2)})}
+          va(im,K,{duration:T+2600})})},
+      mur(sc){
+        const h=sc.querySelector('.mur').offsetHeight*.3;
+        sc.querySelectorAll('.pose').forEach((e,i)=>{const o={duration:820,delay:i*330};
+          va(e,[{transform:'translate3d(0,'+-h+'px,0)',easing:'cubic-bezier(.45,.05,.35,1)'},{transform:'none'}],o);va(e,[{opacity:0},{opacity:1}],{duration:260,delay:i*330})});
+        const s=sc.querySelector('.ombre');va(s,[{opacity:0},{opacity:1}],{duration:3000,delay:500})}
+    };
+    const pret=e=>e.pret||(e.pret=Promise.all([...e.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode()})));
+    const o3=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){pret(x.target).catch(()=>{});o3.unobserve(x.target)}}),{rootMargin:'700px 0px'});
     const o2=new IntersectionObserver(l=>l.forEach(x=>{if(x.intersectionRatio>=.45){const e=x.target,g=e.querySelector('.engin');o2.unobserve(e);
-      if(g)e.style.setProperty('--tour',Math.round(innerWidth*1.1/(g.offsetWidth*g.dataset.tour)*360)+'deg');pret(e).then(()=>e.classList.add('joue'))}}),{threshold:[0,.45]});
+      pret(e).then(()=>requestAnimationFrame(()=>{e.classList.add('joue');g?scenes.engin(e,g):scenes.mur(e)})).catch(()=>{})}}),{threshold:[0,.45]});
     document.querySelectorAll('[data-anim]').forEach(e=>{o3.observe(e);o2.observe(e)})}
 
   /* Appli sur l'écran d'accueil */
