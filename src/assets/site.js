@@ -345,6 +345,16 @@
       pret(e).then(()=>requestAnimationFrame(()=>{e.classList.add('joue');g?scenes[g.classList[1]](e,g):scenes.mur(e)})).catch(()=>{})}}),{threshold:[0,.45]});
     document.querySelectorAll('[data-anim]').forEach(e=>{o3.observe(e);o2.observe(e)})}
 
+  /* Bouton « Haut » : visible après un écran et demi, caché pendant qu'on remplit un champ */
+  {const h=document.createElement('button');h.type='button';h.className='haut';h.setAttribute('aria-label','Remonter en haut de la page');
+    h.innerHTML='<svg viewBox="0 0 62 62" aria-hidden="true"><circle class="an" cx="31" cy="31" r="27" stroke="rgba(255,255,255,.18)"/><circle class="an plein" cx="31" cy="31" r="27" pathLength="100" transform="rotate(-90 31 31)"/><path class="fl" d="M31 34V17M23.5 24.5 31 17l7.5 7.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="31" y="47">Haut</text></svg>';
+    document.body.append(h);let att=0,champ=false;
+    const maj=()=>{att=0;const y=scrollY,m=document.documentElement.scrollHeight-innerHeight;h.classList.toggle('on',!champ&&y>innerHeight*1.5);h.style.setProperty('--lu',m>0?Math.min(100,y/m*100).toFixed(1):0)},vite=()=>{if(!att)att=requestAnimationFrame(maj)};
+    addEventListener('scroll',vite,{passive:true});addEventListener('resize',vite,{passive:true});
+    const saisie=e=>e.target.matches&&e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea,select');
+    document.addEventListener('focusin',e=>{champ=!!saisie(e);vite()});document.addEventListener('focusout',()=>{champ=false;vite()});
+    h.addEventListener('click',()=>{h.classList.add('part');setTimeout(()=>h.classList.remove('part'),600);scrollTo({top:0})});maj()}
+
   /* Appli sur l'écran d'accueil */
   if($('inst')){let dp=null;const ib=$('inst');
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='inline-flex';$('howto').textContent='Ajoutez notre icône à votre écran d\'accueil pour demander un devis en un geste.'});
