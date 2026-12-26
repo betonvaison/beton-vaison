@@ -62,7 +62,7 @@ PAGES = [
          title="Contact et devis gratuit · Béton Vaison Matériaux",
          desc="Demandez un devis gratuit pour du béton, une pompe à béton, des sables & graviers ou des blocs béton. Centrale au 905 quai Maréchal Foch, Vaison-la-Romaine."),
 ]
-ROULE = {"accueil", "beton", "pompe-a-beton", "calculateur"}  # pages où la toupie arrive en bas
+ROULE = {"accueil", "pompe-a-beton", "calculateur"}  # pages où la toupie arrive en bas
 AUTRES = ["/mentions-legales.html"]  # pages hors gabarit, ajoutées au sitemap
 
 ORG = {"@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": SITE + "/#entreprise",
@@ -160,7 +160,7 @@ def photos(page, out, faits):
     return re.sub(r'<img [^>]*?src="/img/((?!icon)[^"]+\.(?:jpg|png))"[^>]*>', une, page)
 
 
-def bloc(x, sol, L, W, picots=0, ombre=True):
+def bloc(x, sol, L, W, picots=0):
     """Dessin en volume d'un bloc béton. 1 unité = 1 cm, donc tous les blocs sont à la même échelle.
     x, sol : coin bas gauche ; L : longueur ; W : largeur et hauteur ; picots : nombre dans la longueur (x 2 rangées)."""
     dx, dy = W * .42, W * .44  # fuite vers l'arrière
@@ -168,8 +168,6 @@ def bloc(x, sol, L, W, picots=0, ombre=True):
     f = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
     p = lambda pts, c, t="#8a8d88": f'<path d="M{"L".join(f(a) + " " + f(b) for a, b in pts)}Z" fill="{c}" stroke="{t}"/>'
     o = f'<path d="M{f(x + 4)} {f(sol)}H{f(x + L)}L{f(x + L + dx)} {f(sol - dy)}l9 3L{f(x + L + 8)} {f(sol + 4)}H{f(x + 8)}Z" fill="#000" opacity=".13" stroke="none"/>'
-    if not ombre:
-        o = ""
     o += p([(x, y), (x + L, y), (x + L, sol), (x, sol)], "url(#bf)")
     o += p([(x + L, y), (x + L + dx, y - dy), (x + L + dx, sol - dy), (x + L, sol)], "url(#bc)")
     o += p([(x, y), (x + L, y), (x + L + dx, y - dy), (x + dx, y - dy)], "#d6d8d3")
@@ -196,26 +194,48 @@ def dessin(l, h, titre, *blocs):
             + DEGR + "".join(blocs) + "</svg>")
 
 
-TOUPIE = """<div class="route" data-anim aria-hidden="true"><svg class="toupie" viewBox="0 0 270 120">
-<defs><clipPath id="cuve"><path d="M-68-13Q-74 0-68 13L-24 33Q4 38 28 33L62 19Q72 0 62-19L28-33Q4-38-24-33Z"/></clipPath>
-<linearGradient id="ombre" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient></defs>
-<path d="M22 84H246V94H22Z" fill="#2c3431"/><path d="M52 84 60 44H70L74 84ZM168 84V60H180V84Z" fill="#48514d"/>
-<path d="M30 50 8 78l5 4 27-26Z" fill="#8d9590"/><path d="M34 14h26l-6 26H42Z" fill="#17853c"/>
-<g transform="translate(117 50) rotate(9)"><g clip-path="url(#cuve)"><path d="M-80-45H80V45H-80Z" fill="#f4f6f4"/><g class="raies" fill="#17853c"><path d="M-150 -40h13l26 80h-13Z"/><path d="M-98 -40h13l26 80h-13Z"/><path d="M-46 -40h13l26 80h-13Z"/><path d="M6 -40h13l26 80h-13Z"/><path d="M58 -40h13l26 80h-13Z"/><path d="M110 -40h13l26 80h-13Z"/></g><path d="M-80-45H80V45H-80Z" fill="url(#ombre)"/></g><path d="M-68-13Q-74 0-68 13L-24 33Q4 38 28 33L62 19Q72 0 62-19L28-33Q4-38-24-33Z" fill="none" stroke="#8d9590" stroke-width="1.2"/></g>
-<path d="M196 90V38q0-6 6-6h32q7 0 9 7l9 30q1 3 1 7v14Z" fill="#eef1ee" stroke="#8d9590" stroke-width="1.2"/><path d="M196 74h57v8h-57Z" fill="#17853c"/><path d="M218 40h15q4 0 5 4l6 20h-26Z" fill="#22352c"/><path d="M200 40h12v24h-12Z" fill="#22352c"/><path d="M246 84h8v5h-8Z" fill="#ffd76a"/><path d="M194 90h62v6h-62Z" fill="#2c3431"/>
-<g transform="translate(50 104)"><circle r="14" fill="#1b211e"/><g class="roue"><circle r="8" fill="#c9cec9"/><path d="M0-7V7M-7 0H7M-5-5 5 5M-5 5 5-5" stroke="#7d847f" stroke-width="1.6"/><circle r="2.6" fill="#4a514d"/></g></g><g transform="translate(82 104)"><circle r="14" fill="#1b211e"/><g class="roue"><circle r="8" fill="#c9cec9"/><path d="M0-7V7M-7 0H7M-5-5 5 5M-5 5 5-5" stroke="#7d847f" stroke-width="1.6"/><circle r="2.6" fill="#4a514d"/></g></g><g transform="translate(176 104)"><circle r="14" fill="#1b211e"/><g class="roue"><circle r="8" fill="#c9cec9"/><path d="M0-7V7M-7 0H7M-5-5 5 5M-5 5 5-5" stroke="#7d847f" stroke-width="1.6"/><circle r="2.6" fill="#4a514d"/></g></g><g transform="translate(226 104)"><circle r="14" fill="#1b211e"/><g class="roue"><circle r="8" fill="#c9cec9"/><path d="M0-7V7M-7 0H7M-5-5 5 5M-5 5 5-5" stroke="#7d847f" stroke-width="1.6"/><circle r="2.6" fill="#4a514d"/></g></g></svg></div>"""
+def scenes(out):
+    """Scènes animées : images 3D de src/anim/ (fabriquées par outils/3d/), positions dans scenes.json en % du cadre."""
+    src = SRC / "anim"
+    (out / "img/anim").mkdir(parents=True, exist_ok=True)
+    D = json.loads((src / "scenes.json").read_text("utf-8"))
+    gardes = set()
 
+    def img(c, classe, style=""):
+        f = src / c["f"]
+        nom = f"{f.stem}-{hashlib.sha1(f.read_bytes()).hexdigest()[:6]}.webp"
+        gardes.add(nom)
+        shutil.copy2(f, out / "img/anim" / nom)
+        return nom, f'left:{c["x"]}%;top:{c["y"]}%;width:{c["w"]}%;{style}'
 
-def mur():
-    """Mur de blocs qui se monte : premier rang à picots, dernier rang plat, joints décalés."""
-    pose = [(2, 252, 160, 4), (162, 252, 160, 4), (2, 172, 80, 0), (82, 172, 160, 0), (242, 172, 80, 0)]
-    return dessin(362, 260, "Mur en blocs béton : un rang à picots, puis un rang plat aux joints décalés",
-                  *[f'<g class="pose" style="--n:{i}">{bloc(x, sol, l, 80, n, False)}</g>' for i, (x, sol, l, n) in enumerate(pose)]).replace("0 0 362 260", "0 50 362 206")
+    def couche(c, classe="", style=""):
+        nom, st = img(c, classe, style)
+        return f'<img class="c {classe}" src="/img/anim/{nom}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy" style="{st}">'
+
+    def engin(d, nom):
+        h = ""
+        for c in d["couches"]:
+            if c["t"] == "cuve":
+                n, st = img(c, "")
+                h += f'<span class="c cuve" style="{st}aspect-ratio:{c["l"]}/{c["h"]}"><img src="/img/anim/{n}" width="{c["l"]}" height="{c["h"] * c["n"]}" alt="" loading="lazy"></span>'
+            else:
+                h += couche(c, c["t"], c.get("s", ""))
+        return f'<div class="engin {nom}" data-tour="{d["tour"]}" style="aspect-ratio:{d["ratio"]}">{h}</div>'
+
+    ouvre = lambda c: f'<div class="scene {c}" data-anim aria-hidden="true">'
+    t = ouvre("s-toupie") + engin(D["toupie"], "toupie") + "</div>"
+    c = ouvre("s-charg") + couche(D["tas"], "tas") + engin(D["charg"], "charg") + "</div>"
+    m = "".join(couche(b, "pose" if k else "ombre", f"--n:{k - 1}" if k else "") for k, b in enumerate(D["mur"]["couches"]))
+    b = (f'<div class="scene s-mur" data-anim role="img" aria-label="Mur en blocs béton qui se monte bloc par bloc, joints décalés, picots visibles">'
+         f'<div class="mur" style="aspect-ratio:{D["mur"]["ratio"]}">{m}</div></div>')
+    for f in (out / "img/anim").glob("*.webp"):
+        if f.name not in gardes:
+            f.unlink()
+    return {"@@S_TOUPIE@@": t, "@@S_CHARG@@": c, "@@S_MUR@@": b}
 
 
 def dessins_blocs():
     return {
-        "@@MUR@@": mur(),
         "@@BLOC_PICOT@@": dessin(204, 128, "Bloc à picots, 4 × 2 picots en pyramide", bloc(3, 122, 160, 80, 4)),
         "@@BLOC_PLAT@@": dessin(204, 128, "Bloc plat, sans picots", bloc(3, 122, 160, 80)),
         "@@BLOCS_80@@": dessin(350, 128, "Bloc 160 × 80 × 80 à 4 × 2 picots et demi-bloc 80 × 80 × 80 à 2 × 2 picots", bloc(2, 122, 160, 80, 4), bloc(226, 122, 80, 80, 2)),
@@ -237,6 +257,7 @@ def main():
         sys.exit(f"{out} ne ressemble pas à une copie de main (pas de CNAME) : arrêt.")
 
     G = json.loads((SRC / "produits.json").read_text("utf-8"))
+    SC = scenes(out)
     css = (SRC / "assets/site.css").read_text("utf-8")
     js = (SRC / "assets/site.js").read_text("utf-8").replace("/*@@PRODUITS@@*/[]", json.dumps(G, ensure_ascii=False, separators=(",", ":")))
     v = lambda s: hashlib.sha1(s.encode()).hexdigest()[:8]
@@ -256,7 +277,7 @@ def main():
         sub = "".join(f'<a href="{h}"' + (' class="on" aria-current="page"' if k == p["key"] else "")
                       + f'><svg viewBox="0 0 32 24" aria-hidden="true">{ICONES[k]}</svg><span>{t}</span></a>' for k, h, t in NAV)
         contenu = (SRC / "pages" / (p["key"] + ".html")).read_text("utf-8").replace("@@PRODUITS@@", produits_html(G)).replace("@@AVIS@@", avis)
-        for cle, svg in dessins_blocs().items():
+        for cle, svg in {**dessins_blocs(), **SC}.items():
             contenu = contenu.replace(cle, svg)
         ld = []
         if p.get("org"):
@@ -271,7 +292,7 @@ def main():
         q = lambda t: html.escape(t, quote=False).replace('"', "&quot;")
         r = {"@@TITLE@@": q(p["title"]), "@@DESC@@": q(p["desc"]), "@@URL@@": url,
              "@@IMAGE@@": p["image"], "@@JSONLD@@": "\n".join(ld), "@@HEADEXTRA@@": "", "@@NAV@@": nav, "@@SUB@@": sub,
-             "@@CONTENT@@": contenu.rstrip(), "@@CTABAND@@": "" if p.get("nocta") else CTA.replace("</section>", TOUPIE + "</section>").replace("ctaband", "ctaband avecroute") if p["key"] in ROULE else CTA, "@@FOOTER@@": footer.rstrip(),
+             "@@CONTENT@@": contenu.rstrip(), "@@CTABAND@@": "" if p.get("nocta") else CTA.replace("</section>", SC["@@S_TOUPIE@@"] + "</section>").replace("ctaband", "ctaband avecroute") if p["key"] in ROULE else CTA, "@@FOOTER@@": footer.rstrip(),
              "@@CSSV@@": v(css), "@@JSV@@": v(js)}
         page = layout
         for k, val in r.items():

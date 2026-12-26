@@ -306,8 +306,12 @@
     document.documentElement.classList.add('js');
     const o1=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vu');o1.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});
     doux.forEach(e=>o1.observe(e));
-    const o2=new IntersectionObserver(l=>l.forEach(x=>{if(x.intersectionRatio>=.45){x.target.classList.add('joue');o2.unobserve(x.target)}}),{threshold:[0,.45]});
-    document.querySelectorAll('[data-anim]').forEach(e=>o2.observe(e))}
+    /* scène : on charge les images un peu avant, on joue quand elle est à l'écran et que tout est prêt */
+    const pret=e=>e.pret||(e.pret=Promise.race([Promise.all([...e.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode().catch(()=>{})})),new Promise(r=>setTimeout(r,4000))]));
+    const o3=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){pret(x.target);o3.unobserve(x.target)}}),{rootMargin:'900px 0px'});
+    const o2=new IntersectionObserver(l=>l.forEach(x=>{if(x.intersectionRatio>=.45){const e=x.target,g=e.querySelector('.engin');o2.unobserve(e);
+      if(g)e.style.setProperty('--tour',Math.round(innerWidth*1.1/(g.offsetWidth*g.dataset.tour)*360)+'deg');pret(e).then(()=>e.classList.add('joue'))}}),{threshold:[0,.45]});
+    document.querySelectorAll('[data-anim]').forEach(e=>{o3.observe(e);o2.observe(e)})}
 
   /* Appli sur l'écran d'accueil */
   if($('inst')){let dp=null;const ib=$('inst');
