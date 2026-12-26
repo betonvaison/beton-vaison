@@ -363,3 +363,29 @@ header nav{display:none}header .btn{margin-left:auto}
 .szl{display:grid;grid-template-columns:226fr 124fr;margin-top:12px}
 .szl b{display:block;font-size:clamp(11.5px,3.75vw,18px);white-space:nowrap}
 .szl span{display:block;color:var(--mute);font-size:14.5px;line-height:1.4;margin-top:2px}
+
+/* Scènes animées : images 3D posées en couches (voir scenes() dans build.py). Jouées une fois, quand on arrive dessus.
+   Sans mouvement si le téléphone demande moins d'animations. */
+.scene{--h:clamp(196px,25vw,310px);--d:max(4vw,-40px);position:relative;overflow:hidden;height:var(--h);background:linear-gradient(light-dark(#eef1ef,#1a211d) 0 0) top/100% 74% no-repeat,linear-gradient(light-dark(#d3d2cc,#363b37),light-dark(#c3c2bb,#2a2f2b)) bottom/100% 26% no-repeat}
+.scene .c{position:absolute;display:block;height:auto;max-width:none}
+.engin{position:absolute}
+.toupie{height:82%;bottom:3%;right:max(4vw,8px)}
+.charg{height:88%;bottom:3%;right:calc(var(--d) + var(--h)*.88)}
+.scene .tas{left:auto!important;right:var(--d);bottom:6%;height:47%;width:auto!important;top:auto!important}
+.g{position:absolute;inset:0}
+.cuve{transform:rotate(12.2deg);mix-blend-mode:multiply}.cuve img,.cuve canvas{display:block;width:100%;max-width:none}.cuve img{height:auto;transform:translateY(7%)}
+.cuve canvas{position:absolute;left:0;top:-51%;height:202%}
+.joue .cuve img{visibility:hidden}
+.joue :is(.engin,.roue,.g,.pose){will-change:transform}
+.scene .tas:not(.tas2){opacity:0}
+@media(max-width:700px){.scene{--d:-100px}main:has(>.scene){display:flex;flex-direction:column}main>.scene{order:-1}}
+.s-mur{height:auto;padding:6px 0 0;background:linear-gradient(light-dark(#eef1ef,#1a211d) 35%,light-dark(#cfcec8,#2f3531))}
+.mur{position:relative;width:min(92%,600px);margin:0 auto}
+.avecroute{padding-bottom:0}
+.avecroute .scene{margin:34px calc(-1*max(5vw,18px)) 0}
+@media(prefers-reduced-motion:no-preference){
+.js .rv{opacity:0;transform:translateY(16px)}
+.js .rv.vu{opacity:1;transform:none;transition:opacity .55s ease-out,transform .55s ease-out;transition-delay:calc(var(--i,0)*80ms)}
+.js [data-anim]:not(.joue) :is(.engin,.pose,.ombre){visibility:hidden}
+}
+.bras{transform:rotate(-15deg)}.godet{transform:rotate(12deg)}
