@@ -1,0 +1,15 @@
+# Carte réelle du jeu « Chauffeur de toupie »
+
+Fabrique `jeu/carte.js` et `jeu/photos.js` à partir des données ouvertes de l'IGN (BD TOPO, RGE ALTI, BD ORTHO, Licence Ouverte 2.0 :
+garder la mention « © IGN » sur l'écran d'accueil du jeu). Carré de 14 km centré sur la centrale, à l'échelle 1.
+Repère du jeu : x vers l'est, z vers le sud, en mètres, origine = l'adresse de la centrale (`o.txt`, Lambert 93).
+
+Dans un dossier de travail vide (environ 200 Mo, à ne pas mettre dans le dépôt), copier `o.txt` et `villes.json`, puis y lancer :
+1. `wfs.py` : routes, bâtiments, végétation, cours d'eau, communes ;
+2. `relief.py` : altitudes (20 m autour, 400 m jusqu'au Ventoux) ;
+3. `photo.py` : photo aérienne ;
+4. depuis la racine du dépôt : `python3 outils/carte/carte.py <dossier de travail> jeu`.
+
+Réel : tracé, largeur, sens et numéros des routes, ronds-points, ponts, bâtiments et hauteurs, relief, bois, vignes, noms.
+Inventé : chantiers et carrière (posés sur des terrains libres), couleurs des façades, circulation, contrôles, limitations déduites.
+Le dépôt est modelé à la main dans `jeu/monde.js` (fonction `depot`) d'après la vue aérienne.

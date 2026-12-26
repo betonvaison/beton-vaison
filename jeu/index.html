@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Chauffeur de toupie</title>
-<meta name="claude:search" content="Jeu de conduite en 3D aux couleurs Béton Vaison. On conduit une toupie à béton et un camion benne en Provence, ou la Pumi qui transporte et pompe elle-même, on pilote la chargeuse à la carrière, on charge à la centrale, on coule en direct ou à la pompe, on évite les amendes et on gagne des pièces de jeu pour acheter ciment, sable, gravier et améliorations. Se joue au doigt ou au clavier, comme un petit simulateur de camion.">
+<meta name="claude:search" content="Jeu de conduite en 3D aux couleurs Béton Vaison, sur la vraie carte autour de Vaison-la-Romaine : routes, ronds-points, ponts, villages, relief et Ventoux d'après les données ouvertes de l'IGN. On charge la toupie, la Pumi ou la benne au dépôt du quai Maréchal Foch, on livre à Crestet, Roaix, Villedieu, Séguret ou Puyméras, on coule en direct ou à la pompe, on évite la surcharge et les amendes. Conduite assistée, au doigt ou au clavier. Pièces fictives.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d2618">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,8 +43,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
 .car h1{font-size:clamp(34px,10vw,50px)}.car h2{font-size:26px}
 .ok{width:100%;min-height:58px;border-radius:14px;margin-top:14px;background:var(--g);color:#fff;font-weight:850;font-size:19px;box-shadow:0 5px 0 var(--gd)}.ok.b{background:#e6ece8;color:var(--deep);box-shadow:none;min-height:48px;font-size:16px;margin-top:9px}
 .tete{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.ong{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:12px;background:#e6ece8;border-radius:12px;padding:4px}.ong button{min-height:44px;border-radius:9px;background:none;font-weight:750}.ong button.on{background:var(--deep);color:#fff}
-.sto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:10px;border-radius:12px;overflow:hidden}.sto div{background:var(--deep);color:#fff;padding:8px 6px;text-align:center;font-size:14px}.sto b{display:block;font-size:20px}.sto .bas b{color:#ffb7a8}
+.ong{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:12px;background:#e6ece8;border-radius:12px;padding:4px}.ong button{min-height:44px;border-radius:9px;background:none;font-weight:750}.ong button.on{background:var(--deep);color:#fff}
+.sv{margin-top:10px}.sv h3{font-size:22px}.sv p{margin:4px 0 0}.rue{background:#fff;border-radius:8px;padding:4px 9px;font-size:14px;font-weight:700;max-width:210px;line-height:1.2}.sau{pointer-events:auto;min-height:44px;border-radius:11px;background:#fff;font-weight:800;font-size:14px;padding:0 12px}.car .cr{font-size:13px;opacity:.75}.ped.ici{animation:ici 1s infinite}@keyframes ici{50%{outline:5px solid var(--or);outline-offset:3px}}
 .lst{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:7px;max-height:44vh;overflow:auto;touch-action:pan-y}
 .lst li>button,.lst li>div{width:100%;min-height:58px;display:flex;align-items:center;gap:10px;text-align:left;border-radius:12px;background:#eaf0ec;padding:8px 13px;line-height:1.25}.lst .x{flex:1}.lst b{display:block}.lst small{font-size:14px;color:#46534b}.lst button:disabled{background:#f3f5f4;color:#6a756e}.lst .pr{font-weight:850;white-space:nowrap}
 .lst .ach{min-height:46px;border-radius:11px;background:var(--g);color:#fff;font-weight:800;padding:0 12px;white-space:nowrap}.lst .ach:disabled{background:#cfd5d1;color:#5d6761}
@@ -54,28 +54,30 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
 .fac{list-style:none;margin:12px 0 0;padding:0}.fac li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #dbe2dd}.fac li:last-child{border:0;font-weight:850;font-size:20px}.fac .m{color:var(--r)}
 #titre{background:none;place-items:end center}#titre .car{background:var(--deep);color:#fff}#titre ul{margin:12px 0 0;padding-left:20px}#titre li{margin:4px 0}
 #att{height:8px;border-radius:5px;background:#2b4436;margin-top:14px;overflow:hidden}#att i{display:block;height:100%;background:#4fd07f;transform-origin:0 50%;transform:scaleX(.1)}
-@media(max-width:560px){.vit{left:max(14px,3vw);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 146px);transform:none;display:flex;align-items:center}#msg{top:35.5%}.ong button{font-size:15px;padding:0 2px}#act .sec{margin-top:4px}}
+@media(max-width:560px){.vit{left:max(14px,3vw);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 146px);transform:none;display:flex;align-items:center}#msg{top:37%}.ong button{font-size:15px;padding:0 2px}#act .sec{margin-top:4px}}
 @media(min-width:760px){.pan{place-items:center}#carte{width:170px;height:170px}#titre{place-items:center start;padding-left:6vw}#titre .car{width:460px}}
-@media(max-height:480px){.ped{height:78px}.ped.gaz{height:92px}#vol{width:112px;height:112px}#carte{width:78px;height:78px}#klx{bottom:118px;width:46px;height:46px}.vit{left:calc(max(12px,3vw) + 126px);transform:none}.jg{width:120px}#msg{top:26%}.car h1{font-size:30px}.gros{min-height:54px}#act{width:min(640px,94vw);grid-template-columns:1fr 1fr;align-items:end;gap:7px}#act .sec{margin:0}#act .t:first-child{grid-column:1/-1}#act:has(#deb:not([hidden])) .t:first-child{grid-column:auto}#act.mi{bottom:14px;width:min(330px,42vw)}#act .t{padding:7px 12px}.pan{place-items:center}}
+@media(max-height:480px){.ped{height:78px}.ped.gaz{height:92px}#vol{width:112px;height:112px}#carte{width:78px;height:78px}#klx{bottom:118px;width:46px;height:46px}.vit{left:calc(max(12px,3vw) + 126px);transform:none}.jg{width:138px}#msg{top:26%}.car h1{font-size:30px}.gros{min-height:54px}#act{width:min(640px,94vw);grid-template-columns:1fr 1fr;align-items:end;gap:7px}#act .sec{margin:0}#act .t:first-child{grid-column:1/-1}#act:has(#deb:not([hidden])) .t:first-child{grid-column:auto}#act.mi{bottom:14px;width:min(330px,42vw)}#act .t{padding:7px 12px}.pan{place-items:center}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-label="Vue 3D du jeu"></canvas>
 <div id="hud" hidden>
-  <div class="haut"><div class="gch"><div class="tache" id="tache" role="status"></div><div class="jgs"><div class="jg" id="jc"><b id="cq"></b><em id="cn" style="font-style:normal">Cuve</em><span><i id="cb"></i><u id="cl"></u></span></div><div class="jg" id="jf"><b id="fq"></b>Fraîcheur<span><i id="fb"></i></span></div></div></div>
+  <div class="haut"><div class="gch"><div class="tache" id="tache" role="status"></div><div class="jgs"><div class="jg" id="jc"><b id="cq"></b><em id="cn" style="font-style:normal">Cuve</em><span><i id="cb"></i><u id="cl"></u></span></div><div class="jg" id="jf"><b id="fq"></b>Fraîcheur<span><i id="fb"></i></span></div></div><div class="rue" id="rue" hidden></div><button class="sau" id="sau" hidden>Passer la route</button></div>
     <div class="dr"><canvas id="carte" aria-label="Plan"></canvas><div class="pc" id="pc"></div><div class="bts"><button id="vue" aria-label="Changer de vue"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button><button id="pause" aria-label="Pause et bureau"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div></div></div>
   <div id="msg" role="status" hidden></div>
   <div id="cond"><div id="vol" aria-label="Volant : glissez le doigt à gauche ou à droite"><svg viewBox="0 0 136 136" id="vsv"><circle cx="68" cy="68" r="56" fill="none" stroke="#141a17" stroke-width="15"/><circle cx="68" cy="68" r="56" fill="none" stroke="#3c4541" stroke-width="8"/><path d="M68 68 14 60M68 68l54-8M68 68v54" stroke="#3c4541" stroke-width="13"/><circle cx="68" cy="68" r="21" fill="#17853c"/><path d="M61 6h14v14H61z" fill="#f6b21b"/><text x="68" y="75" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="19" fill="#fff">BV</text></svg></div>
     <div class="vit"><div class="lim" id="lim"></div><div class="kmh"><b id="kmh">0</b>km/h</div></div>
     <button class="rd" id="klx" aria-label="Klaxon"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12v6h4l12 6V6L7 12z" fill="#fff"/><path d="M23 11a6 6 0 0 1 0 8"/></svg></button>
-    <div class="pds"><button class="ped" id="frein">Frein<br>recul</button><button class="ped gaz" id="gaz">Avancer</button></div></div>
+    <div class="pds"><button class="ped" id="frein">Reculer</button><button class="ped gaz" id="gaz">Avancer</button></div></div>
   <div id="act" hidden><div class="t"><b id="aq"></b><span id="at"></span><div class="tube"><i id="ab"></i><s id="ar"></s><u id="au"></u></div></div><div class="t" id="deb"><b id="dq"></b>Risque de débordement<div class="tube"><i id="db"></i></div></div><button class="gros" id="ag"></button><div class="sec" id="as"></div></div>
 </div>
-<div class="pan" id="titre"><div class="car"><h1>Chauffeur de toupie</h1><p>Prenez les commandes d'une centrale à béton en Provence.</p><ul><li>Volant à gauche, pédales à droite</li><li>Suivez les flèches vertes au sol</li><li>Au clavier : flèches, espace pour agir, K pour le klaxon, V pour la vue</li></ul><div id="att"><i></i></div><button class="ok" id="go" disabled>Chargement…</button></div></div>
-<div class="pan" id="bureau" hidden><div class="car"><div class="tete"><h2>Le bureau</h2><div class="pc" id="bp"></div></div><div class="sto" id="sto"></div><div class="ong" id="ong"><button data-o="0">Commandes</button><button data-o="1">Matériaux</button><button data-o="2">Garage</button></div><ul class="lst" id="lst"></ul></div></div>
+<div class="pan" id="titre"><div class="car"><h1>Chauffeur de toupie</h1><p>De la centrale aux chantiers, sur les vraies routes autour de Vaison-la-Romaine.</p><ul><li>Gardez « Avancer » appuyé : le camion suit la route</li><li>Pour charger et pour couler, on recule</li><li>Le volant sert quand vous voulez diriger vous-même</li></ul><div id="att"><i></i></div><button class="ok" id="go" disabled>Chargement…</button><p class="cr">Carte et vue aérienne © IGN, Licence Ouverte</p></div></div>
+<div class="pan" id="bureau" hidden><div class="car"><div class="tete"><h2>Prochaine livraison</h2><div class="pc" id="bp"></div></div><div class="sv" id="sv"></div><div class="ong" id="ong"><button data-o="0">Autres livraisons</button><button data-o="1">Garage</button></div><ul class="lst" id="lst"></ul></div></div>
 <div class="pan" id="fiche" hidden><div class="car" id="fc"></div></div>
 <script src="lib/three.min.js"></script>
 <script src="modeles.js"></script>
+<script src="carte.js"></script>
+<script src="photos.js"></script>
 <script src="monde.js"></script>
 <script src="jeu.js"></script>
 </body>
