@@ -299,6 +299,16 @@
     });
   })();
 
+  /* Animations (voir la fin de site.css). Sans ce script, tout reste affiché normalement. */
+  if('IntersectionObserver' in window&&matchMedia('(prefers-reduced-motion:no-preference)').matches){
+    const doux=[...document.querySelectorAll('.gal figure:not([hidden]),.trio figure,.uses li,.steps li,.fleet>div,.avisg figure,.sz,.fin>div')].filter(e=>e.getBoundingClientRect().top>innerHeight);
+    doux.forEach(e=>{e.classList.add('rv');e.style.setProperty('--i',Math.min([...e.parentNode.children].indexOf(e),4)%(innerWidth<700?2:4))});
+    document.documentElement.classList.add('js');
+    const o1=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vu');o1.unobserve(x.target)}}),{rootMargin:'0px 0px -6% 0px'});
+    doux.forEach(e=>o1.observe(e));
+    const o2=new IntersectionObserver(l=>l.forEach(x=>{if(x.intersectionRatio>=.45){x.target.classList.add('joue');o2.unobserve(x.target)}}),{threshold:[0,.45]});
+    document.querySelectorAll('[data-anim]').forEach(e=>o2.observe(e))}
+
   /* Appli sur l'écran d'accueil */
   if($('inst')){let dp=null;const ib=$('inst');
     window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;ib.style.display='inline-flex';$('howto').textContent='Ajoutez notre icône à votre écran d\'accueil pour demander un devis en un geste.'});
