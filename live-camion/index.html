@@ -184,6 +184,20 @@ body.pc .sheet.focus{bottom:auto}
 .days .dlab input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .sheet.focus .days{display:none}
 
+/* Jour passé : la fiche montre toute la journée, les toupies en direct s'effacent */
+.days #dLive{display:none;width:auto;padding:0 12px;font-size:13.5px;background:#111;color:#fff}
+.sheet.past .days #dLive{display:block}
+.sheet.past .actions{display:none}
+body.past .tk:not(.ghost){opacity:.35}
+body.past .tk.sel:not(.ghost){display:none}
+.rctl{display:flex;gap:6px;margin-top:8px}
+.rctl button{min-height:42px;border-radius:10px;background:var(--soft);font-weight:700;font-size:13.5px;color:var(--ink);padding:0 9px}
+.rctl #rPlay{flex:1;background:var(--g);color:#fff;white-space:nowrap}
+.rctl button.on{background:#111;color:#fff}
+.it.now{box-shadow:inset 0 0 0 2px var(--g)}
+.sn-pin{position:absolute;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:var(--stop);color:#111;border:2px solid #fff;font:800 12px/20px Archivo,system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+.sn-pin.c{background:#111;color:#fff}
+
 /* Recherche d'adresse */
 .search{position:fixed;z-index:1100;top:calc(var(--safe-t) + 10px);left:10px;right:10px;display:none;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.35);padding:6px}
 .search.on{display:block}
@@ -268,11 +282,13 @@ body.pc .svbar{padding-top:8px}
     </div>
     <div class="days"><button id="dPrev" aria-label="Jour précédent">‹</button>
       <label class="dlab"><span id="dLab">Aujourd'hui</span><input type="date" id="dDate" aria-label="Choisir un jour"></label>
-      <button id="dNext" aria-label="Jour suivant">›</button></div>
+      <button id="dNext" aria-label="Jour suivant">›</button>
+      <button id="dLive">Direct</button></div>
     <div class="note" id="dNote"></div>
     <div class="replay" id="replay">
-      <input type="range" id="rSlider" min="0" max="0" value="0">
+      <input type="range" id="rSlider" aria-label="Heure dans la journée" min="0" max="0" value="0">
       <div class="rinfo"><span id="rTime">--:--</span><span id="rSpeed"></span></div>
+      <div class="rctl"><button id="rPlay">▶ Lire</button><button data-v="lent">Lent</button><button data-v="normal">Normal</button><button data-v="rapide">Rapide</button></div>
       <div class="segs" id="segs"></div>
       <div class="snav"><button id="sPrev" aria-label="Étape précédente">◀</button><button class="all" id="sAll">☰ Toutes les étapes</button><button id="sNext" aria-label="Étape suivante">▶</button></div>
     </div>
@@ -546,7 +562,7 @@ function GeotabSource(session){
     },
     async history(id, from, to){
       const r = await rpc("Get", {typeName:"LogRecord", search:{deviceSearch:{id}, fromDate:from.toISOString(), toDate:to.toISOString()}, resultsLimit:20000});
-      return r.filter(x => x.latitude && x.longitude).map(x => ({lat:x.latitude, lng:x.longitude, t:new Date(x.dateTime), speed:x.speed}));
+      return r.filter(x => x.latitude && x.longitude).map(x => ({lat:x.latitude, lng:x.longitude, t:new Date(x.dateTime), speed:x.speed})).sort((a, b) => a.t - b.t);
     }
   };
 }
@@ -608,6 +624,12 @@ async function relogin(){
     finally{ setTimeout(() => relogging = null, 0); }
   })();
   return relogging;
+}
+
+// Appel MyGeotab qui se reconnecte tout seul si la session a expiré
+async function withLogin(call){
+  try{ return await call(source); }
+  catch(e){ if(e.geotab === "InvalidUserException" && await relogin()) return call(source); throw e; }
 }
 
 /* ================== Carte ================== */
@@ -773,6 +795,8 @@ let day = null;                         // jour affiché dans la fiche (null = a
 const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
 const dayStart = () => day ? new Date(day) : today0();
 const isToday = () => !day;
+// fin du jour affiché (minuit suivant, juste même aux changements d'heure)
+const dayEnd = () => { const t = dayStart(); t.setDate(t.getDate() + 1); return new Date(t.getTime() - 1); };
 let routeLayer = null, routeStart = null, ghost = null, hist = [], playing = null;
 
 function hidden(name){
@@ -1069,6 +1093,9 @@ function unselect(){
 function renderDetail(){
   const v = vehicles.find(x => x.id === selId);
   if(!v){ $("dStatus").textContent = "Plus de données"; return; }
+  if(!isToday()){                          // jour passé : pas d'infos du direct, elles prêteraient à confusion
+    $("dIco").innerHTML = iconHTML("off", 0, 36, v.name); $("dName").textContent = v.name; $("dStatus").textContent = "Historique de la journée"; return;
+  }
   $("dIco").innerHTML = iconHTML(v.state, v.bearing, 36, v.name);
   $("dName").innerHTML = esc(v.name) + " " + fuelHTML(v);
   $("dStatus").textContent = statusText(v) + " · màj " + hhmm(v.updated)
@@ -1102,7 +1129,7 @@ function buildSegments(){
     if((h[i].speed||0) < STILL){
       let j = i;
       while(j+1 < n && (h[j+1].speed||0) < STILL && distKm([h[i].lat,h[i].lng],[h[j+1].lat,h[j+1].lng]) < RAD) j++;
-      const last = j+1 >= n, end = last ? (isToday() ? new Date() : h[j].t) : h[j+1].t;
+      const last = j+1 >= n, end = last ? (isToday() ? new Date() : dayEnd()) : h[j+1].t;
       if(end - h[i].t >= MIN){ stops.push({a:i, b:j, start:h[i].t, end, ongoing:last && isToday()}); i = j+1; continue; }
     }
     i++;
@@ -1121,14 +1148,33 @@ function buildSegments(){
 // Charge les positions du jour choisi. quiet = mise à jour en douce (fiche déjà ouverte).
 async function loadRoute(quiet){
   if(!selId) return;
-  const id = selId, d0 = dayStart(), to = isToday() ? new Date() : new Date(d0.getTime() + 86400000 - 1);
+  const id = selId, d0 = dayStart(), to = isToday() ? new Date() : dayEnd();
   if(!quiet){ clearRoute(); $("dNote").textContent = "Chargement du trajet…"; }
   try{
-    const h = await source.history(id, d0, to);
+    const h = await withLogin(s => s.history(id, d0, to));
     if(selId !== id || dayStart().getTime() !== d0.getTime()) return;     // on a changé de camion ou de jour entre-temps
     if(quiet && (playing || h.length === hist.length)) return;           // replay en lecture ou rien de neuf
     applyRoute(h, quiet);
-  }catch(e){ console.error(e); if(!quiet) $("dNote").textContent = "Impossible de charger le trajet."; }
+    if(!quiet && !isToday() && hist.length >= 2) openDay();
+  }catch(e){ console.error(e); if(!quiet && selId === id && dayStart().getTime() === d0.getTime()) $("dNote").innerHTML = 'Impossible de charger le trajet. <button id="dRetry" style="font-weight:700;text-decoration:underline;padding:8px 4px">Réessayer</button>'; }
+}
+$("dNote").addEventListener("click", e => { if(e.target.id === "dRetry") loadRoute(); });
+// Jour passé : toute la journée d'un coup (tout le tracé, toutes les étapes, curseur du matin au soir)
+function openDay(){
+  follow = false; $("replay").classList.add("on");
+  drawStops(); wholeDay();
+}
+function wholeDay(){
+  stopReplay(); segSel = -1; rA = 0; rB = hist.length - 1;
+  if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
+  if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
+  const sl = $("rSlider"), v = ghost ? +sl.value : 0; sl.min = 0; sl.max = rB; sl.value = v;
+  if(!ghost){ $("rTime").textContent = hhmm(hist[0].t); $("rSpeed").textContent = "Glissez pour parcourir la journée"; }
+  renderSegs(); fitDay();
+}
+function fitDay(){
+  const o = isPC() ? fitPad() : {paddingTopLeft:[0, 70], paddingBottomRight:[0, sheetH()]};
+  map.fitBounds(L.latLngBounds(hist.map(p => [p.lat, p.lng])).pad(.08), Object.assign(o, {maxZoom:16}));
 }
 function applyRoute(h, keep){
   [routeLayer, routeStart].forEach(l => l && map.removeLayer(l)); routeLayer = routeStart = null;
@@ -1151,23 +1197,28 @@ function applyRoute(h, keep){
   }
 }
 // Rotations : départ de la centrale, au moins un arrêt ailleurs (chantier), retour à la centrale.
+// Nuit : le camion est garé avant le premier trajet ou après le dernier. Ne compte ni en centrale ni en chantier.
+const parked = i => segs[i].type === "stop" && (i === 0 || (i === segs.length - 1 && !segs[i].ongoing));
 function dayStats(){
   let rot = 0, seenC = false, visited = false, tC = 0, tCh = 0;
-  segs.forEach(x => {
+  segs.forEach((x, i) => {
     if(x.type !== "stop") return;
-    if(x.place){ if(seenC && visited) rot++; seenC = true; visited = false; tC += x.end - x.start; }
-    else { if(seenC) visited = true; tCh += x.end - x.start; }
+    const d = parked(i) ? 0 : x.end - x.start;
+    if(x.place){ if(seenC && visited) rot++; seenC = true; visited = false; tC += d; }
+    else { if(seenC && !(parked(i) && i)) visited = true; tCh += d; }
   });
   return {rot, enCours: seenC && visited && isToday(), tC, tCh,
-          trips: segs.filter(x => x.type === "trip").length, stops: segs.filter(x => x.type === "stop").length, km: kmOf(0, hist.length-1)};
+          trips: segs.filter(x => x.type === "trip").length, stops: segs.filter((x, i) => x.type === "stop" && !parked(i)).length, km: kmOf(0, hist.length-1)};
 }
 function daySummary(){
-  const st = dayStats(), out = [];
+  const st = dayStats(), out = [], tr = segs.filter(x => x.type === "trip");
+  if(!isToday() && !tr.length) return "Aucun déplacement ce jour-là.";
+  if(!isToday()) out.push(hhmm(tr[0].start) + " → " + hhmm(tr[tr.length-1].end));
   if(zoneLayer){
     out.push(st.rot + " rotation" + (st.rot > 1 ? "s" : "") + (st.enCours ? " (+1 en cours)" : ""));
     out.push(kmTxt(st.km));
     if(st.tC) out.push(dur(st.tC) + " à la centrale");
-    if(st.tCh) out.push(dur(st.tCh) + " sur chantiers");
+    if(st.tCh) out.push(dur(st.tCh) + " arrêté ailleurs");
   }else out.push(st.trips + " trajet" + (st.trips>1?"s":""), st.stops + " arrêt" + (st.stops>1?"s":""), kmTxt(st.km));
   return out.join(" · ");
 }
@@ -1181,15 +1232,16 @@ function dayName(d){
 const isoDay = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 function updDayBar(){
   $("dLab").textContent = dayName(); $("dNext").disabled = isToday();
+  $("sheet").classList.toggle("past", !isToday()); document.body.classList.toggle("past", !isToday() && !!selId);
   $("dDate").max = isoDay(today0()); $("dDate").value = isoDay(dayStart());
 }
 function setDay(d){
   if(d && d >= today0()) d = null;
-  day = d; updDayBar();
-  const wasOn = $("replay").classList.contains("on");
-  stopReplay();
-  loadRoute().then(() => { if(wasOn && hist.length >= 2 && !$("replay").classList.contains("on")) $("btnPlay").click(); });
+  const back = day && !d;                  // retour d'un jour passé au direct
+  day = d; updDayBar(); stopReplay(); renderDetail(); loadRoute();
+  if(back){ follow = true; const v = vehicles.find(x => x.id === selId); if(v) setTimeout(() => focusOn(v, 16), 30); }
 }
+$("dLive").onclick = () => setDay(null);
 $("dPrev").onclick = () => { const d = dayStart(); d.setDate(d.getDate() - 1); setDay(d); };
 $("dNext").onclick = () => { const d = dayStart(); d.setDate(d.getDate() + 1); setDay(d); };
 $("dDate").onchange = e => { const v = e.target.value; if(!v) return; const [y, m, dd] = v.split("-").map(Number); setDay(new Date(y, m - 1, dd)); };
@@ -1200,7 +1252,7 @@ $("btnPos").onclick = () => { const v = vehicles.find(x => x.id === selId); if(v
 
 /* Liste des trajets et arrêts */
 function renderSegs(){
-  let k = 0;
+  let k = 0, s = 0;
   const nm = (vehicles.find(x => x.id === selId) || {}).name;
   const play = i => (i === segSel && playing) ? "❚❚" : "▶";
   const rows = segs.map((x, i) => {
@@ -1212,21 +1264,66 @@ function renderSegs(){
         <span class="t2">${kmTxt(x.km)} en ${dur(x.end - x.start)}</span></span><span class="go">${play(i)}</span></button>`;
     }
     const where = x.place ? " à la " + x.place.toLowerCase() : "";
+    const first = i === 0 && !x.ongoing, lastS = i === segs.length - 1 && !x.ongoing;
+    const d = dur(x.end - x.start), n = x.place || parked(i) ? "" : ++s;
+    const t1 = first && lastS ? "Garé toute la journée" + where : first ? "Garé jusqu'à " + hhmm(x.end) + where : lastS ? "Garé à partir de " + hhmm(x.start) + where
+      : x.ongoing ? "Arrêté depuis " + d + where : n ? "Arrêt " + n + " · " + d : "Arrêt de " + d + where;
+    const t2 = [first || lastS ? "" : x.ongoing ? "depuis " + hhmm(x.start) : "de " + hhmm(x.start) + " à " + hhmm(x.end), x.place ? "" : placeOf(x)].filter(Boolean).join(" · ");
     return `<button class="it stop${on}" data-i="${i}"><span class="nd">${iconHTML("stop", 0, 32, nm)}</span>
-      <span class="tx"><span class="t1">${x.ongoing ? "Arrêté depuis " + dur(x.end - x.start) : "Arrêt de " + dur(x.end - x.start)}${where}</span>
-      <span class="t2">${x.ongoing ? "depuis " + hhmm(x.start) : "de " + hhmm(x.start) + " à " + hhmm(x.end)}</span></span><span class="go">📍</span></button>`;
+      <span class="tx"><span class="t1">${t1}</span>
+      <span class="t2">${esc(t2)}</span></span><span class="go">📍</span></button>`;
   }).join("");
   $("segs").innerHTML = `<h3>Touchez une ligne pour la voir sur la carte</h3>
     <button class="it all${segSel===-2?" on":""}" data-i="-2"><span class="nd">☰</span>
       <span class="tx"><span class="t1">Toute la journée</span><span class="t2">${(st => st.trips + " trajet" + (st.trips>1?"s":"") + " · " + st.stops + " arrêt" + (st.stops>1?"s":"") + " · " + kmTxt(st.km))(dayStats())}</span></span><span class="go">${play(-2)}</span></button>
     <div class="tl">${rows}</div>`;
-  updNav();
+  $("rPlay").textContent = playing ? "❚❚ Pause" : segSel >= 0 && segs[segSel].type === "trip" ? "▶ Lire ce trajet" : "▶ Lire la journée";
+  nowSeg = -1; markNow(ghost ? +$("rSlider").value : -1);
+  updNav(); loadPlaces();
+}
+/* Étape où se trouve la toupie pendant la lecture */
+let nowSeg = -1;
+const segAt = i => { let r = -1; segs.forEach((x, k) => { if(r < 0 && i >= x.a && (i < x.b || (i === x.b && k === segs.length - 1) || x.a === x.b)) r = k; }); return r; };
+function markNow(i){
+  const k = i < 0 || segSel >= 0 ? -1 : segAt(i); if(k === nowSeg) return; nowSeg = k;
+  $("segs").querySelectorAll(".it.now").forEach(r => r.classList.remove("now"));
+  const row = k >= 0 && $("segs").querySelector('[data-i="' + k + '"]'); if(row) row.classList.add("now");
+}
+/* Adresse des arrêts (Base Adresse Nationale), gardée sur l'appareil */
+const places = store.get("adr", {}), asked = {};
+const pKey = x => hist[x.a].lat.toFixed(4) + "," + hist[x.a].lng.toFixed(4);
+const placeOf = x => places[pKey(x)] || "";
+let placing = false;
+async function loadPlaces(){
+  if(placing) return; placing = true; let got = false;
+  try{
+    const todo = [...new Set(segs.filter(x => x.type === "stop" && !x.place).map(pKey))].filter(k => !places[k] && !asked[k]);
+    for(const k of todo){
+      asked[k] = 1; const [lat, lng] = k.split(",");
+      try{
+        const r = await fetch("https://data.geopf.fr/geocodage/reverse?limit=1&lat=" + lat + "&lon=" + lng); if(!r.ok) throw r.status;
+        const f = ((await r.json()).features || [])[0], p = f && f.properties; if(!p) continue;
+        // adresse trop loin du camion : on ne garde que la commune
+        places[k] = (p.distance || 0) <= 150 && p.name !== p.city ? [p.name, p.city].filter(Boolean).join(", ") : p.city || ""; got = true;
+      }catch(e){ delete asked[k]; break; }        // réseau absent : on réessaiera à la prochaine ouverture
+    }
+    const ks = Object.keys(places); ks.slice(0, Math.max(0, ks.length - 500)).forEach(k => delete places[k]);
+    if(got) store.set("adr", places);
+  }finally{ placing = false; }
+  if(got && segs.length && $("replay").classList.contains("on")) renderSegs();
 }
 function drawStops(){
   if(stopLayer) map.removeLayer(stopLayer);
-  stopLayer = L.layerGroup(segs.filter(x => x.type === "stop").map(x =>
-    L.circleMarker([hist[x.a].lat, hist[x.a].lng], {radius:6, color:"#fff", weight:2, fillColor:"#f59e0b", fillOpacity:1})
-      .bindTooltip("Arrêt " + dur(x.end - x.start) + " · " + hhmm(x.start), {direction:"top"}))).addTo(map);
+  // repères numérotés comme dans la liste ; la centrale (C) n'est posée qu'une fois
+  let n = 0, c = false; const ms = [];
+  segs.forEach((x, i) => {
+    if(x.type !== "stop") return;
+    const num = x.place || parked(i) ? "" : ++n;
+    if(x.place){ if(c) return; c = true; }
+    ms.push(L.marker([hist[x.a].lat, hist[x.a].lng], {zIndexOffset:300, icon:L.divIcon({className:"", iconSize:[0,0], html:`<div class="sn-pin${num ? "" : " c"}">${num || (x.place ? "C" : "P")}</div>`})})
+      .on("click", () => showSeg(i)));
+  });
+  stopLayer = L.layerGroup(ms).addTo(map);
 }
 function highlight(a, b){
   if(hiLayer) map.removeLayer(hiLayer);
@@ -1236,21 +1333,38 @@ function highlight(a, b){
   map.fitBounds(L.latLngBounds(ll).pad(.15), Object.assign(fitPad(), {maxZoom:16}));
 }
 let rA = 0, rB = 0;
+/* Lecture au rythme réel accéléré : les trajets défilent en entier, les longs arrêts sont abrégés. */
+const RATES = {lent:40, normal:120, rapide:400};
+let rate = RATES[store.get("rate", "normal")] ? store.get("rate", "normal") : "normal";
+function showRate(){ document.querySelectorAll(".rctl [data-v]").forEach(b => { b.classList.toggle("on", b.dataset.v === rate); b.setAttribute("aria-pressed", b.dataset.v === rate); }); }
+document.querySelectorAll(".rctl [data-v]").forEach(b => b.onclick = () => { rate = b.dataset.v; store.set("rate", rate); showRate(); });
+showRate();
 function playRange(a, b, restart){
   stopReplay();
   rA = a; rB = b;
   const sl = $("rSlider"); sl.min = a; sl.max = b;
   let i = restart ? a : +sl.value; if(i < a || i >= b) i = a;
-  // lecture en ~12 s quel que soit le nombre de points
-  const step = Math.max(1, Math.round((b - a) / 400));
-  const every = Math.max(30, Math.min(400, 12000 / Math.max(1, (b - a) / step)));
+  const f = {}; segs.forEach(x => { if(x.type === "stop"){ const k = Math.min(1, 120000 / Math.max(1, x.end - x.start)); for(let q = x.a; q <= x.b; q++) f[q] = k; } });
+  const P = [0]; for(let q = a; q < b; q++) P.push(P[q - a] + Math.min(180000, (hist[q+1].t - hist[q].t) * (f[q] || 1)));
+  let at = P[i - a], last = 0;
   showGhost(i);
-  playing = setInterval(() => {
-    i = Math.min(b, i + step); showGhost(i);
-    if(i >= b){ stopReplay(); renderSegs(); }
-  }, every);
+  const tick = now => {
+    if(last) at += Math.min(now - last, 100) * RATES[rate]; last = now;
+    while(i < b && P[i + 1 - a] <= at) i++;
+    if(i >= b){ showGhost(b); stopReplay(); renderSegs(); return; }
+    showGhost(i, (at - P[i - a]) / ((P[i + 1 - a] - P[i - a]) || 1));
+    playing = requestAnimationFrame(tick);
+  };
+  playing = requestAnimationFrame(tick);
   renderSegs();
 }
+$("rPlay").onclick = () => {
+  if(playing){ stopReplay(); renderSegs(); return; }
+  if(hist.length < 2) return;
+  if(segSel >= 0 && segs[segSel].type === "trip"){ playRange(rA, rB, false); return; }
+  if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
+  segSel = -2; setFocus(true); fitDay(); playRange(0, hist.length - 1, false);
+};
 function setFocus(on){
   $("sheet").classList.toggle("focus", on);
   if(!on){ const row = document.querySelector('#segs [data-i="' + segSel + '"]'); if(row) setTimeout(() => row.scrollIntoView({block:"nearest"}), 0); }
@@ -1259,7 +1373,10 @@ function setFocus(on){
 function updNav(){
   $("sPrev").disabled = segSel <= 0; $("sNext").disabled = segSel < 0 ? !segs.length : segSel >= segs.length - 1;
 }
-$("sAll").onclick = () => setFocus(false);
+$("sAll").onclick = () => {
+  const was = segSel; setFocus(false); wholeDay();
+  const row = document.querySelector('#segs [data-i="' + was + '"]'); if(row) setTimeout(() => row.scrollIntoView({block:"nearest"}), 0);
+};
 $("sPrev").onclick = () => { if(segSel > 0) showSeg(segSel - 1); };
 $("sNext").onclick = () => { showSeg(segSel < 0 ? 0 : Math.min(segs.length - 1, segSel + 1)); };
 $("segs").addEventListener("click", e => {
@@ -1273,33 +1390,40 @@ function showSeg(i){
   const resume = i === segSel;
   segSel = i;
   if(i === -2){ if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; } if(routeLayer) routeLayer.eachLayer(l => l.setStyle({opacity:.95}));
-    map.fitBounds(L.latLngBounds(hist.map(p => [p.lat,p.lng])).pad(.12), Object.assign(fitPad(), {maxZoom:16}));
+    fitDay();
     playRange(0, hist.length-1, !resume); return; }
   const x = segs[i];
   if(x.type === "trip"){ if(!resume) highlight(x.a, x.b); playRange(x.a, x.b, !resume); }
   else{
     stopReplay(); if(hiLayer){ map.removeLayer(hiLayer); hiLayer = null; }
-    showGhost(x.a); $("rSlider").min = 0; $("rSlider").max = hist.length-1; $("rSlider").value = x.a;
+    rA = 0; rB = hist.length-1; $("rSlider").min = 0; $("rSlider").max = rB; showGhost(x.a);
     focusOn(hist[x.a], 17);
     renderSegs();
   }
 }
 
 /* Rejouer le trajet */
-function showGhost(i){
+let ghostKey = "", ghostB = 0;
+// k = avancement (0 à 1) entre le point i et le suivant, pour un déplacement continu
+function showGhost(i, k){
   const p = hist[i]; if(!p) return;
-  const nx = hist[Math.min(i+1, hist.length-1)], pv = hist[Math.max(i-1, 0)];
-  const b = bearingBetween([pv.lat,pv.lng],[nx.lat,nx.lng]);
-  const moving = (p.speed||0) > 3;
-  const html = `<div class="tk sel" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(moving?"drive":"stop", b, 38, (vehicles.find(x => x.id === selId) || {}).name)}</div>`;
-  if(!ghost) ghost = L.marker([p.lat,p.lng], {icon:L.divIcon({className:"tk-wrap", iconSize:[0,0], html}), zIndexOffset:2000}).addTo(map);
-  else { ghost.setLatLng([p.lat,p.lng]); ghost.setIcon(L.divIcon({className:"tk-wrap", iconSize:[0,0], html})); }
+  const nx = hist[Math.min(i+1, hist.length-1)], moving = (p.speed||0) > 3; k = k || 0;
+  if(distKm([p.lat,p.lng],[nx.lat,nx.lng]) > .005) ghostB = bearingBetween([p.lat,p.lng],[nx.lat,nx.lng]);
+  const ll = [p.lat + k * (nx.lat - p.lat), p.lng + k * (nx.lng - p.lng)], key = selId + moving + Math.round(ghostB / 4);
+  if(!ghost || key !== ghostKey){
+    const icon = L.divIcon({className:"tk-wrap", iconSize:[0,0], html:`<div class="tk sel ghost" style="transform:translate(-50%,-50%)"><span class="ring"></span>${iconHTML(moving?"drive":"stop", ghostB, 38, (vehicles.find(x => x.id === selId) || {}).name)}</div>`});
+    if(ghost) ghost.setIcon(icon); else ghost = L.marker(ll, {icon, interactive:false, zIndexOffset:2000}).addTo(map);
+    ghostKey = key;
+  }
+  ghost.setLatLng(ll);
   $("rSlider").value = i;
-  $("rTime").textContent = hhmm(p.t);
-  $("rSpeed").textContent = moving ? Math.round(p.speed) + " km/h" : "à l'arrêt";
+  $("rTime").textContent = hhmm(new Date(+p.t + k * (nx.t - p.t)));
+  const g = segAt(i), x = segs[g], c = t => segs.slice(0, g + 1).filter((y, q) => y.type === t && (t === "trip" || !(y.place || parked(q)))).length;
+  $("rSpeed").textContent = (x ? (x.type === "trip" ? "Trajet " + c("trip") : x.place ? "Centrale" : parked(g) ? "Garé" : "Arrêt " + c("stop")) + " · " : "") + (moving ? Math.round(p.speed) + " km/h" : "à l'arrêt");
+  markNow(i);
 }
 function stopReplay(){
-  if(playing){ clearInterval(playing); playing = null; }
+  if(playing){ cancelAnimationFrame(playing); playing = null; }
 }
 $("btnPlay").onclick = () => {
   if($("replay").classList.contains("on")){
@@ -1390,7 +1514,7 @@ $("sLogout").onclick = () => { $("settings").classList.remove("on"); logout(); }
 async function drawZone(){
   if(zoneLayer){ map.removeLayer(zoneLayer); zoneLayer = null; }
   try{
-    const pts = await source.zone();
+    const pts = await withLogin(s => s.zone());
     if(pts && pts.length > 2){
       zoneLayer = L.polygon(pts, {color:"#facc15", weight:2.5, dashArray:"6 6", fillColor:"#facc15", fillOpacity:.12, interactive:false}).addTo(map);
     }else toast("Zone « " + prefs.zone + " » introuvable dans MyGeotab.");
