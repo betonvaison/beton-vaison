@@ -56,6 +56,9 @@ Ajouter ensuite la photo dans « Nos réalisations » (`#gal` dans `src/pages/ac
   et les mentions légales) ; invisible pour les visiteurs, chiffres dans le compte Cloudflare du client.
 - Avis clients : `src/avis.json`, uniquement de vrais avis Google recopiés mot pour mot, prénom seul, vraie note.
 - Les photos légères (`img/w/*.webp`) sont fabriquées par `build.py` à partir de `img/` : ne pas les créer à la main.
+- Animations 3D en haut des pages Béton (toupie), Sables & graviers (chargeuse), Blocs béton (mur) : images dans `src/anim/`,
+  modèles Blender dans `outils/3d/` (voir LISEZMOI.md), mouvements dans `site.js`. Validées par le client : fluides, jouées une fois,
+  engins aux couleurs BV sans marque de constructeur, jamais bloquantes si le réseau est faible.
 - Le client ne veut pas pour l'instant : médiateur dans les mentions légales, polices hébergées sur le site, retouche du conseil BF50.
 - Photos des produits sables & graviers (« Photo à venir ») quand le client les enverra.
 - Rappeler au client de remplacer www.vaisonmateriaux.fr par www.beton-vaison.fr dans Sage (factures, bons).
