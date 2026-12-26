@@ -93,6 +93,48 @@ def reech(P,p):
     for a,b in zip(P,P[1:]):
         m=max(1,int(math.hypot(b[0]-a[0],b[1]-a[1])/p));o+=[(a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m,i/m) for i in range(m)]
     return o+[(*P[-1][:2],0)]
+# ---------- profil en long : on lisse les altitudes sur tout le réseau (déblais et remblais), sans marche aux carrefours
+def lisse():
+    import scipy.sparse as sp;from scipy.sparse.linalg import spsolve
+    pas=6.;ix={};h0=[];w=[];T=[];bouts=collections.defaultdict(list)
+    def pt(k,h,p):
+        if k not in ix:ix[k]=len(h0);h0.append(h);w.append(p)
+        return ix[k]
+    for i,e in enumerate(E):
+        P=e['P'];s=[0]
+        for a,b in zip(P,P[1:]):s.append(s[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
+        P=e['P']=[p if abs(p[2]-sol(p[0],p[1]))<12 else (p[0],p[1],sol(p[0],p[1])) for p in P];n=max(2,round(s[-1]/pas));t=np.linspace(0,s[-1],n+1);q=np.stack([np.interp(t,s,[p[c] for p in P]) for c in range(3)],1);ids=[]
+        for j in range(n+1):
+            c=dedans(q[j][0],q[j][1]);ids.append(pt(cle(P[0]) if j==0 else cle(P[-1]) if j==n else ('s',i,j),205. if c else q[j][2],1e4 if c else 1.))
+        T.append((q,ids,s[-1]/n));bouts[cle(P[0])].append((i,ids[1],q[1]-q[0]));bouts[cle(P[-1])].append((i,ids[-2],q[-2]-q[-1]))
+    r,c,v=[],[],[];n=0
+    def d2(a,b,d,f):
+        nonlocal n
+        r.extend([n]*3);c.extend([a,b,d]);v.extend([f,-2*f,f]);n+=1
+    for q,ids,l in T:
+        for a,b,d in zip(ids,ids[1:],ids[2:]):d2(a,b,d,1.)
+    for k,l in bouts.items():
+        for x in range(len(l)):
+            for y in range(x):
+                A,B_=l[x][2],l[y][2];co=(A[0]*B_[0]+A[1]*B_[1])/(math.hypot(*A[:2])*math.hypot(*B_[:2])+1e-9)
+                if co<-.6:d2(l[x][1],ix[k],l[y][1],1.)
+        ax=max(((A[2][:2]@B_[2][:2])*-1,i,j) for i,A in enumerate(l) for j,B_ in enumerate(l) if i<j)[1:] if len(l)>2 else ()
+        for x in range(len(l)):
+            if len(l)>2 and x not in ax:r.extend([n,n]);c.extend([l[x][1],ix[k]]);v.extend([.4,-.4]);n+=1 # petit palier où une rue débouche
+    M=sp.csr_matrix((v,(r,c)),(n,len(h0)));W=sp.diags(w);h=spsolve((W+LISSE*(M.T@M)).tocsc(),np.array(w)*np.array(h0));d=np.abs(h-np.array(h0));print('lissage : écart médian',round(np.median(d),2),'p95',round(np.quantile(d,.95),2),'max',round(d.max(),1))
+    for e,(q,ids,l) in zip(E,T):
+        s=[0]
+        for a,b in zip(e['P'],e['P'][1:]):s.append(s[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
+        t=np.arange(len(ids))*l;z=h[ids];e['P']=[(p[0],p[1],float(np.interp(u,t,z))) for p,u in zip(e['P'],s)];m=max(1,round(24/l));add=[(float(np.interp(t[j],s,[p[0] for p in e['P']])),float(np.interp(t[j],s,[p[1] for p in e['P']])),float(z[j]),float(t[j])) for j in range(m,len(ids)-1,m)]
+        P=simp(e['P'],.35);sp_=[s[e['P'].index(p)] for p in P];tout=sorted([(*p,u) for p,u in zip(P,sp_)]+[a for a in add if min(abs(a[3]-u) for u in sp_)>8],key=lambda a:a[3]);e['P']=[a[:3] for a in tout]
+LISSE=9000 # raideur : environ 370 m de longueur d'onde
+COUR=[(-75+a*.11875,-105+b*.11875) for a,b in [(360,-150),(1250,-150),(1330,330),(1500,520),(1650,660),(1650,1120),(1150,1110),(1000,970),(905,905),(1010,892),(770,752),(640,600),(500,440),(440,200)]]
+def dedans(x,z):
+    c=math.hypot(x-48,z-1)<9
+    for (a,b),(d,e) in zip(COUR,COUR[1:]+COUR[:1]):
+        if (b>z)!=(e>z) and x<(d-a)*(z-b)/(e-b)+a:c=not c if math.hypot(x-48,z-1)>=9 else c
+    return c
+lisse()
 # ---------- bâtiments
 def rect(P):# plus petit rectangle : (aire, cx, cz, long, large, angle)
     best=None
@@ -139,7 +181,7 @@ def terrain(cx,cz,r,pente,R=1500):
                 if (abs(t)>.022 if not pente else not .075<t<.125) or abs(q)>.035 or cr>2 or abs(g(-o+2,0)-g(-28,0))>1.6:continue
                 best=(sc,px,pz,u,i,x,z,t)
     return best
-LIEUX=dict(depot=dict(),carriere=dict())
+LIEUX=dict(depot=dict())
 VILLES=json.load(open(D+'/villes.json'))
 CH=dict(s1=('Vaison-la-Romaine',300,-1500,29,0),s2=('Saint-Romain-en-Viennois',0,250,29,0),s3=('Crestet',0,-300,29,1),s4=('Villedieu',0,300,33,0),s5=('Roaix',300,100,33,0),s6=('Vaison-la-Romaine',-70,1500,32,0),s7=('Entrechaux',0,0,29,1),s8=('Séguret',300,0,30,0),s9=('Puyméras',0,300,33,0))
 def coupe(i,x,z):# nouveau carrefour au point (x,z) du tronçon i
@@ -151,11 +193,6 @@ for k,(v,dx,dz,r,p) in CH.items():
     x,z=VILLES[v];b=terrain(x+dx,z+dz,r,p,2600 if p else 1600)
     if not b:print('rien pour',k,v);continue
     acces(k,r,b,v);print(k,v,[round(a) for a in b[1:3]],'à',round(b[0]),'m, pente',round(b[7],3))
-# carrière réelle à l'ouest ; accès par la route la plus proche
-b=None
-for r in(40,36,32,28):
-    b=b or terrain(-1786,61,r,0,900)
-    if b:acces('carriere',r,b,'Vaison-la-Romaine');print('carrière',b[1:3],b[0],r);break
 # ---------- dépôt : bout de la vraie entrée
 for i,e in enumerate(E):
     for q in(e['P'][0],e['P'][-1]):
@@ -203,9 +240,9 @@ A=np.round(alt*10).astype('i4');bloc('alt',np.concatenate([A[:,:1],np.diff(A,axi
 F=np.round(np.load(D+'/loin.npy')).astype('i4');bloc('loin',np.concatenate([F[:,:1],np.diff(F,axis=1)],1).astype('i2'));bloc('couv',couv)
 et=[];pt=[]
 for e in E:
-    P=simp(e['P'],.35);et.append([e['a'],e['b'],len(P),round(e['w']*10),e['t']*1+e['s']*2+e['rp']*4+e['pont']*8+e['urb']*16+(e['imp']<<5),e['l'],e['n'],e['v']])
+    P=e['P'];et.append([e['a'],e['b'],len(P),round(e['w']*10),e['t']*1+e['s']*2+e['rp']*4+e['pont']*8+e['urb']*16+(e['imp']<<5),e['l'],e['n'],e['v']])
     prev=None
-    for q in P:pt.append([round(q[0]*4),round(q[1]*4),round(q[2]*10)])
+    for q in P:pt.append([round(q[0]*4),round(q[1]*4),round(q[2]*40)])
 bloc('rt',np.array(et).T.astype('i2'));bloc('pts',np.array(pt).T.astype('i2'));print('points de route',len(pt),'carrefours',len(ND));bloc('nd',np.round(np.array(ND)*4).T.astype('i2'))
 R=[];Q=[]
 libre=lambda x,z:all(math.hypot(x-l['p'][0],z-l['p'][1])>l['r']+6 for l in LIEUX.values() if 'p' in l)
