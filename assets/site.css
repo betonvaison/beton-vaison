@@ -381,7 +381,7 @@ header nav{display:none}header .btn{margin-left:auto}
 @media(max-width:700px){.scene{--d:-100px}main:has(>.scene){display:flex;flex-direction:column}main>.scene{order:-1}}
 .s-mur{height:auto;padding:6px 0 0;background:linear-gradient(light-dark(#eef1ef,#1a211d) 35%,light-dark(#cfcec8,#2f3531))}
 .mur{position:relative;width:min(92%,600px);margin:0 auto}
-.avecroute{padding-bottom:0}
+.avecroute{padding-bottom:0;overflow:hidden}
 .avecroute .scene{margin:34px calc(-1*max(5vw,18px)) 0}
 @media(prefers-reduced-motion:no-preference){
 .js .rv{opacity:0;transform:translateY(16px)}
