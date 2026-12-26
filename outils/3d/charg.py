@@ -48,9 +48,10 @@ bras=[];P=bras.append
 br=[(3.68,1.95),(3.85,2.08),(4.25,2.02),(5.15,1.62),(5.72,1.1),(5.98,.62),(5.9,.45),(5.7,.45),(5.45,.82),(4.95,1.25),(4.1,1.62),(3.72,1.72)]
 P(profil(br,-.66,-.56,gris,.02));P(profil(br,.56,.66,gris,.02));P(boite(5.0,5.2,-.6,.6,1.18,1.42,gris,.03))
 for x,z in((3.85,1.88),(5.05,1.42),(5.82,.6)):P(tour([(0,.09),(-.03,.08)],alu,c=(x,-.66,z),n=24))
-P(profil([(4.75,2.15),(4.95,2.2),(5.3,1.35),(5.15,1.25)],-.08,.08,gris,.02));P(tube((3.75,0,2.05),(4.4,0,2.15),.085,gris));P(tube((4.35,0,2.14),(4.85,0,2.12),.05,alu));P(tube((5.2,0,1.32),(5.95,0,1.12),.05,gris))
+P(profil([(4.75,2.15),(4.95,2.2),(5.3,1.35),(5.15,1.25)],-.08,.08,gris,.02));P(tube((3.75,0,2.05),(4.4,0,2.15),.085,gris));P(tube((4.35,0,2.14),(4.85,0,2.12),.05,alu));P(tube((5.2,0,1.32),(6.12,0,1.08),.05,gris))
 P(tube((3.7,-.45,1.15),(4.4,-.45,1.3),.075,gris));P(tube((4.38,-.45,1.3),(5.0,-.45,1.42),.042,alu))
-# godet porté
+# godet (pose « chargé » ; le site le fait pivoter)
+ngd=len(bras)
 gd=[(5.86,.42),(5.9,1.15),(6.08,1.5),(6.14,1.48),(6.0,1.12),(6.02,.62),(6.25,.42),(6.6,.42),(7.28,.98),(7.32,.94),(6.68,.3),(6.1,.28)]
 P(profil(gd,-1.28,1.28,acier,.012))
 fl=[(5.88,.42),(5.92,1.15),(6.1,1.5),(6.5,1.42),(7.28,.98),(6.64,.33),(6.1,.31)]
@@ -61,6 +62,7 @@ def tas(x0,x1,y0,y1,f,m,nx=90,ny=60):
     v=[(x0+(x1-x0)*i/nx,y0+(y1-y0)*j/ny,0) for i in range(nx+1) for j in range(ny+1)];v=[(x,y,f(x,y)) for x,y,_ in v];return objet(v,[(i*(ny+1)+j,(i+1)*(ny+1)+j,(i+1)*(ny+1)+j+1,i*(ny+1)+j+1) for i in range(nx) for j in range(ny)],m,0,True)
 def fs(x,y):
     b=1.42-.36*(x-6.05);d=max(0,1-((x-6.6)/.75)**2)*max(0,1-(y/1.3)**2)**.7;return b-.05+.52*d+.035*noise.fractal(Vector((x*5,y*5,1)),1,2,5)
+ngs=len(bras)
 P(tas(6.03,7.27,-1.255,1.255,fs,sable))
 G=sol();pass
 R_=sum(roues,[])
@@ -69,10 +71,14 @@ if mode=='tout':rendu('charg')
 if mode=='base':
     for o in R_+bras+avant:o.visible_camera=False
     rendu('charg-base')
-if mode=='bras':
+if mode in('bras','godet','charge'):
     G.hide_render=True
     for o in fond+R_+avant:o.hide_render=True
-    rendu('charg-bras')
+    garde={'bras':bras[:ngd],'godet':bras[ngd:ngs],'charge':bras[ngs:]}[mode]
+    for o in bras:
+        if o not in garde:o.visible_camera=False
+        if mode=='bras' and o not in garde or mode!='charge' and o in bras[ngs:]:o.hide_render=True
+    rendu('charg-'+mode)
 if mode=='avant':
     G.hide_render=True
     for o in fond+R_+bras:o.hide_render=True
@@ -81,8 +87,8 @@ if mode=='roue':
     G.hide_render=True
     for o in fond+roues[0]+bras+avant:o.hide_render=True
     rendu('charg-roue')
-if mode=='tas':
+if mode in('tas','tas2'):
     for o in fond+R_+bras+avant:o.hide_render=True
     def ft(x,y):
-        d=math.hypot((x-4.1)/1.0,(y-.2)/1.0)+.18*noise.noise(Vector((x*.9,y*.9,3)));return max(-.05,2.45-.78*math.sqrt(d*d+.12))+.05*noise.fractal(Vector((x*3,y*3,2)),1,2,6)
-    tas(.4,7.8,-3.4,3.8,ft,sable,240,240);rendu('tas')
+        d=math.hypot((x-4.1)/1.0,(y-.2)/1.0)+.18*noise.noise(Vector((x*.9,y*.9,3)));return max(-.05,2.45-.78*math.sqrt(d*d+.12))+.05*noise.fractal(Vector((x*3,y*3,2)),1,2,6)-(.62*math.exp(-((x-2.35)/.62)**2-((y+.3)/1.5)**2) if mode=='tas2' else 0)
+    tas(.4,7.8,-3.4,3.8,ft,sable,240,240);rendu(mode)

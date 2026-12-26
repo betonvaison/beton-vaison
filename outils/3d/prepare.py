@@ -27,20 +27,20 @@ def roues(nom,sortie,W,H,larg,cx,cz,xs,y,R_):
     o='s';c['s']=f'transform-origin:{100*(cxp-b[0])/(b[2]-b[0]):.2f}% {100*(cyp-b[1])/(b[3]-b[1]):.2f}%'
     return [dict(c,x=round(c['x']+100*(x-xs[-1])*k/W,3)) for x in xs]
 W,H=1200,580
-base,_=couche('toupie-base','toupie','base',E_,fondu=66)
-im=[Image.open(f'{R}/cuve{k:02d}.png').convert('RGBA') for k in range(20)];bb=[i.getchannel('A').point(lambda a:255 if a>5 else 0).getbbox() for i in im]
-b=(min(x[0] for x in bb),min(x[1] for x in bb),max(x[2] for x in bb),max(x[3] for x in bb));l,h=round((b[2]-b[0])*E_),round((b[3]-b[1])*E_)
-S=Image.new('RGBA',(l,h*20))
-for k,i in enumerate(im):S.paste(i.crop(b).resize((l,h),Image.LANCZOS),(0,h*k))
-S.save(f'{OUT}/cuve.webp',quality=68,method=6,alpha_quality=80)
-cu=dict(t='cuve',f='cuve.webp',x=round(100*b[0]/W,3),y=round(100*b[1]/H,3),w=round(100*(b[2]-b[0])/W,3),l=l,h=h,n=20)
+base,_=couche('toupie-base','toupie','base',E_,72,fondu=66)
+# logo de la cuve : une seule image, que site.js fait tourner autour de l'axe (position = axe de la cuve en face du logo)
+g=Image.open(os.path.join(os.path.dirname(R),'logo.png')).convert('RGBA');g=g.resize((340,round(340*g.height/g.width)),Image.LANCZOS);g.save(f'{OUT}/cuve-logo.webp',quality=82,method=6)
+A=math.radians(12.2);sx=2.95-.81;k=W/9.9;lx,ly=px(6-sx*math.cos(A),0,1.93+sx*math.sin(A),W,H,k,4.42,1.98,e4);lw=1.62*k;lh=lw*g.height/g.width
+cu=dict(t='cuve',f='cuve-logo.webp',x=round(100*(lx-lw/2)/W,3),y=round(100*(ly-lh/2)/H,3),w=round(100*lw/W,3),l=g.width,h=g.height)
 D['toupie']=dict(ratio='1200/580',tour=round(2*math.pi*.52/9.9,4),couches=[base,cu]+roues('toupie-roue','toupie-roue',W,H,9.9,4.42,1.98,(1.45,2.83,5.35,7.35),-1.25,.52))
 W,H=1200,640
-base,_=couche('charg-base','charg','base',E_);br,b=couche('charg-bras','charg-bras','bras',E_);x,y=px(3.85,-.66,1.88,W,H,W/9,4.1,1.9,e4)
-br['s']=f'transform-origin:{100*(x-b[0])/(b[2]-b[0]):.2f}% {100*(y-b[1])/(b[3]-b[1]):.2f}%'
+base,_=couche('charg-base','charg','base',E_,72,fondu=50);br,_=couche('charg-bras','charg-bras','piece',E_);go,_=couche('charg-godet','charg-godet','piece',E_,76);ch,_=couche('charg-charge','charg-charge','charge',E_,76)
+pv=lambda x,z,y:'{:.2f}% {:.2f}%'.format(*(100*v/n for v,n in zip(px(x,y,z,W,H,W/9,4.1,1.9,e4),(W,H))))
+bras=dict(t='bras',o=pv(3.85,1.88,-.66),c=[br,dict(t='godet',o=pv(5.82,.6,-.66),c=[ch,go])])
 av,_=couche('charg-avant','charg-aile','aile',E_)
-D['charg']=dict(ratio='1200/640',tour=round(2*math.pi*.73/9,4),couches=[base,br]+roues('charg-roue','charg-roue',W,H,9,4.1,1.9,(1.75,4.75),-1.22,.73)+[av])
-D['tas'],_=couche('tas','tas','tas',.7,72)
-C=[couche('mur-ombre','mur-ombre','ombre',.5,60,fondu=110)[0]]+[couche(f'bloc{k}',f'bloc{k}','pose',1,74)[0] for k in range(9)]
+D['charg']=dict(ratio='1200/640',tour=round(2*math.pi*.73/9,4),couches=[base,bras]+roues('charg-roue','charg-roue',W,H,9,4.1,1.9,(1.75,4.75),-1.22,.73)+[av])
+bt=[net(Image.open(f'{R}/{n}.png').convert('RGBA')).getchannel('A').point(lambda a:255 if a>5 else 0).getbbox() for n in('tas','tas2')];bt=(min(b[0] for b in bt),min(b[1] for b in bt),max(b[2] for b in bt),max(b[3] for b in bt))
+D['tas'],_=couche('tas','tas','tas',.7,72,bt);D['tas2'],_=couche('tas2','tas2','tas tas2',.7,72,bt)
+C=[couche('mur-ombre','mur-ombre','ombre',.5,60,fondu=110)[0]]+[couche(f'bloc{k}',f'bloc{k}','pose',.8,76)[0] for k in range(9)]
 D['mur']=dict(ratio='1000/613',couches=C)
 json.dump(D,open(f'{OUT}/scenes.json','w'),indent=1)

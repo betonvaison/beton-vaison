@@ -370,11 +370,15 @@ header nav{display:none}header .btn{margin-left:auto}
 .scene .c{position:absolute;display:block;height:auto;max-width:none}
 .engin{position:absolute}
 .toupie{height:82%;bottom:3%;right:max(4vw,8px)}
-.charg{height:88%;bottom:3%;right:calc(var(--d) + var(--h)*.6)}
+.charg{height:88%;bottom:3%;right:calc(var(--d) + var(--h)*.88)}
 .scene .tas{left:auto!important;right:var(--d);bottom:6%;height:47%;width:auto!important;top:auto!important}
-.cuve{transform:rotate(12.2deg)}.cuve img{display:block;width:100%;height:auto;max-width:none;transform:translateY(7%)}.cuve+.cuve img{visibility:hidden}
-.joue .cuve+.cuve img{visibility:visible}.joue :is(.engin,.roue,.cuve img,.bras,.pose){will-change:transform}
-@media(max-width:700px){.scene{--d:-44px}main:has(>.scene){display:flex;flex-direction:column}main>.scene{order:-1}}
+.g{position:absolute;inset:0}
+.cuve{transform:rotate(12.2deg);mix-blend-mode:multiply}.cuve img,.cuve canvas{display:block;width:100%;max-width:none}.cuve img{height:auto;transform:translateY(7%)}
+.cuve canvas{position:absolute;left:0;top:-51%;height:202%}
+.joue .cuve img{visibility:hidden}
+.joue :is(.engin,.roue,.g,.pose){will-change:transform}
+.scene .tas:not(.tas2){opacity:0}
+@media(max-width:700px){.scene{--d:-100px}main:has(>.scene){display:flex;flex-direction:column}main>.scene{order:-1}}
 .s-mur{height:auto;padding:6px 0 0;background:linear-gradient(light-dark(#eef1ef,#1a211d) 35%,light-dark(#cfcec8,#2f3531))}
 .mur{position:relative;width:min(92%,600px);margin:0 auto}
 .avecroute{padding-bottom:0}
@@ -384,4 +388,4 @@ header nav{display:none}header .btn{margin-left:auto}
 .js .rv.vu{opacity:1;transform:none;transition:opacity .55s ease-out,transform .55s ease-out;transition-delay:calc(var(--i,0)*80ms)}
 .js [data-anim]:not(.joue) :is(.engin,.pose,.ombre){visibility:hidden}
 }
-.bras{transform:rotate(-15deg)}
+.bras{transform:rotate(-15deg)}.godet{transform:rotate(12deg)}

@@ -101,7 +101,7 @@ def pose_logo(ang):
     o=objet(v,f,lm,0,True);u=o.data.uv_layers.new()
     for lp in o.data.loops:u.data[lp.index].uv=uv[lp.vertex_index]
     return o
-cuv+=[pose_logo(0),pose_logo(math.pi)]
+if mode!='base':cuv+=[pose_logo(0),pose_logo(math.pi)]
 for o in cuv:o.parent=cu
 cu.location=(6.0,0,1.93);cu.rotation_euler=(0,A,0);cu.rotation_mode='XYZ'
 G=sol()
@@ -111,13 +111,8 @@ def tourne(t):
 tourne(0)
 if mode=='tout':rendu('toupie')
 if mode=='base':
-    for o in cuv+sum(roues,[]):o.visible_camera=False
+    for o in sum(roues,[]):o.visible_camera=False
     rendu('toupie-base')
-if mode=='cuve':
-    G.hide_render=True
-    for o in autres:o.is_holdout=True
-    for o in sum(roues,[]):o.hide_render=True
-    for k in map(int,sys.argv[3].split(',')):tourne(2*math.pi*k/40);rendu(f'cuve{k:02d}') # 20 images = 1 demi-tour (deux logos opposés)
 if mode=='roue':
     G.hide_render=True
     for o in autres+cuv+sum(roues[:-1],[]):o.hide_render=True

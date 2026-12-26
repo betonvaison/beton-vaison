@@ -212,19 +212,20 @@ def scenes(out):
         nom, st = img(c, classe, style)
         return f'<img class="c {classe}" src="/img/anim/{nom}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy" decoding="async" style="{st}">'
 
+    def piece(c):
+        if c["t"] == "cuve":  # le logo est enroulé sur la cuve par site.js
+            n, st = img(c, "")
+            return f'<span class="c cuve" style="{st}"><img src="/img/anim/{n}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy"></span>'
+        if "c" in c:  # pièce articulée : tourne autour de son axe avec tout ce qu'elle porte
+            return f'<div class="g {c["t"]}" style="transform-origin:{c["o"]}">' + "".join(map(piece, c["c"])) + "</div>"
+        return couche(c, c["t"], c.get("s", ""))
+
     def engin(d, nom):
-        h = ""
-        for c in d["couches"]:
-            if c["t"] == "cuve":
-                n, st = img(c, "")  # deux fois le même logo, un de chaque côté de la cuve
-                h += "".join(f'<span class="c cuve" style="{st}"><img src="/img/anim/{n}" width="{c["l"]}" height="{c["h"]}" alt="" loading="lazy"></span>' for _ in range(2))
-            else:
-                h += couche(c, c["t"], c.get("s", ""))
-        return f'<div class="engin {nom}" data-tour="{d["tour"]}" style="aspect-ratio:{d["ratio"]}">{h}</div>'
+        return f'<div class="engin {nom}" data-tour="{d["tour"]}" style="aspect-ratio:{d["ratio"]}">' + "".join(map(piece, d["couches"])) + "</div>"
 
     ouvre = lambda c: f'<div class="scene {c}" data-anim aria-hidden="true">'
     t = ouvre("s-toupie") + engin(D["toupie"], "toupie") + "</div>"
-    c = ouvre("s-charg") + couche(D["tas"], "tas") + engin(D["charg"], "charg") + "</div>"
+    c = ouvre("s-charg") + engin(D["charg"], "charg") + couche(D["tas2"], "tas tas2") + couche(D["tas"], "tas") + "</div>"
     m = "".join(couche(b, "pose" if k else "ombre", f"--n:{k - 1}" if k else "") for k, b in enumerate(D["mur"]["couches"]))
     b = (f'<div class="scene s-mur" data-anim role="img" aria-label="Mur en blocs béton qui se monte bloc par bloc, joints décalés, picots visibles">'
          f'<div class="mur" style="aspect-ratio:{D["mur"]["ratio"]}">{m}</div></div>')

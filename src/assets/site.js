@@ -309,17 +309,30 @@
     /* Scènes. Rien n'attend l'animation : la page s'affiche d'abord, les images arrivent après, et la scène ne démarre
        que lorsque toutes ses images sont prêtes. Tout le mouvement passe par la carte graphique (transform), donc reste fluide. */
     const va=(e,k,o)=>e.animate(k,{fill:'both',...o});
+    const depart=(sc,g)=>Math.round(g.getBoundingClientRect().right-sc.getBoundingClientRect().left+20);
     const scenes={
-      engin(sc,g){
-        const box=g.getBoundingClientRect(),d=Math.round(box.right-sc.getBoundingClientRect().left+20),T=Math.min(5200,3000+d*1.3),
-          frein='cubic-bezier(.3,.55,.45,1)',tour=d/(g.offsetWidth*g.dataset.tour)*360;
+      toupie(sc,g){
+        const d=depart(sc,g),T=Math.min(5200,3000+d*1.3),frein='cubic-bezier(.3,.55,.45,1)',tour=d/(g.offsetWidth*g.dataset.tour)*360;
         va(g,[{transform:'translate3d('+-d+'px,0,0)'},{transform:'none'}],{duration:T,easing:frein});
         sc.querySelectorAll('.roue').forEach(r=>va(r,[{transform:'rotate('+-tour+'deg)'},{transform:'none'}],{duration:T,easing:frein}));
-        const b=sc.querySelector('.bras');if(b)va(b,[{transform:'none'},{transform:'rotate(-15deg)'}],{duration:2600,delay:T-900,easing:'cubic-bezier(.5,0,.25,1)'});
-        /* logo enroulé sur la cuve : hauteur = sinus de l'angle, écrasement = cosinus ; il ralentit puis s'arrête de face */
-        sc.querySelectorAll('.cuve img').forEach((im,q)=>{const K=[],N=160;for(let i=0;i<=N;i++){const p=i/N,a=(1-p)**2*2*Math.PI*1.15+q*Math.PI-.07,c=Math.cos(a);
-            K.push({transform:'translateY('+(-Math.sin(a)*100.8).toFixed(2)+'%) scaleY('+Math.max(0,c).toFixed(4)+')',opacity:Math.min(1,Math.max(0,(c-.2)*4)).toFixed(2)})}
-          va(im,K,{duration:T+2600})})},
+        /* logo enroulé sur la cuve : dessiné ligne par ligne, chaque ligne à sa place sur l'arrondi ; il ralentit puis s'arrête de face */
+        const box=sc.querySelector('.cuve'),im=box.querySelector('img'),cv=document.createElement('canvas'),x=cv.getContext('2d'),D=T+2600,
+          w=cv.width=Math.min(im.naturalWidth,Math.round(box.offsetWidth*Math.min(3,devicePixelRatio||1))),h=cv.height=Math.round(w*im.naturalHeight/im.naturalWidth*2.02);
+        box.append(cv);x.beginPath();[[0,.955],[.123,1],[.895,1],[1,.975]].forEach(([a,r])=>x.lineTo(a*w,h/2*(1-r)));[[1,.87],[.62,.98],[.123,1],[0,.955]].forEach(([a,r])=>x.lineTo(a*w,h/2*(1+r)));x.clip();
+        const dessine=p=>{x.clearRect(0,0,w,h);const a=(1-p)**2*2*Math.PI*1.15-.07;
+          for(let y=0;y<h;y++){const f=Math.asin(1-2*y/h),n=Math.asin(Math.max(-1,1-2*(y+1)/h));let v=.5-(f-a);v-=Math.floor(v/Math.PI)*Math.PI;
+            if(v<1)x.drawImage(im,0,v*im.naturalHeight,im.naturalWidth,Math.max(.5,Math.min(f-n,1-v)*im.naturalHeight),0,y,w,1)}};
+        const horloge=va(cv,[{opacity:1},{opacity:1}],{duration:D}),suite=()=>{const p=Math.min(1,(horloge.currentTime||0)/D);dessine(p);if(p<1)requestAnimationFrame(suite)};suite()},
+      charg(sc,g){
+        /* arrive godet vide au ras du sol, plante dans le tas, cave en refermant le godet, lève, puis recule avec sa charge */
+        const d=depart(sc,g),H=sc.offsetHeight,k=H*.27,T1=Math.min(5000,3000+d*1.2),R=x=>x/(g.offsetWidth*g.dataset.tour)*360,D=T1+4700,
+          t=ms=>ms/D,b=sc.querySelector('.bras'),q=sc.querySelector('.godet'),frein='cubic-bezier(.3,.5,.5,1)',doux='cubic-bezier(.45,0,.35,1)';
+        const roule=(e,f)=>va(e,[{transform:f(-d),easing:frein},{transform:f(k),offset:t(T1),easing:'linear'},{transform:f(k),offset:t(T1+1900),easing:doux},{transform:f(0),offset:t(T1+4200)},{transform:f(0)}],{duration:D});
+        roule(g,x=>'translate3d('+x+'px,0,0)');sc.querySelectorAll('.roue').forEach(e=>roule(e,x=>'rotate('+R(x)+'deg)'));
+        va(q,[{transform:'rotate(37deg)'},{transform:'rotate(37deg)',offset:t(T1-150),easing:doux},{transform:'rotate(-4deg)',offset:t(T1+1250)},{transform:'rotate(12deg)'}],{duration:D});
+        va(b,[{transform:'rotate(-3.5deg)'},{transform:'rotate(-3.5deg)',offset:t(T1+350),easing:doux},{transform:'rotate(-15deg)',offset:t(T1+3100)},{transform:'rotate(-15deg)'}],{duration:D});
+        va(sc.querySelector('.charge'),[{opacity:0},{opacity:1}],{duration:200,delay:T1-100});
+        va(sc.querySelector('.tas:not(.tas2)'),[{opacity:1},{opacity:0}],{duration:500,delay:T1+850,easing:'ease-in-out'})},
       mur(sc){
         const h=sc.querySelector('.mur').offsetHeight*.3;
         sc.querySelectorAll('.pose').forEach((e,i)=>{const o={duration:820,delay:i*330};
@@ -329,7 +342,7 @@
     const pret=e=>e.pret||(e.pret=Promise.all([...e.querySelectorAll('img')].map(i=>{i.loading='eager';return i.decode()})));
     const o3=new IntersectionObserver(l=>l.forEach(x=>{if(x.isIntersecting){pret(x.target).catch(()=>{});o3.unobserve(x.target)}}),{rootMargin:'700px 0px'});
     const o2=new IntersectionObserver(l=>l.forEach(x=>{if(x.intersectionRatio>=.45){const e=x.target,g=e.querySelector('.engin');o2.unobserve(e);
-      pret(e).then(()=>requestAnimationFrame(()=>{e.classList.add('joue');g?scenes.engin(e,g):scenes.mur(e)})).catch(()=>{})}}),{threshold:[0,.45]});
+      pret(e).then(()=>requestAnimationFrame(()=>{e.classList.add('joue');g?scenes[g.classList[1]](e,g):scenes.mur(e)})).catch(()=>{})}}),{threshold:[0,.45]});
     document.querySelectorAll('[data-anim]').forEach(e=>{o3.observe(e);o2.observe(e)})}
 
   /* Appli sur l'écran d'accueil */
