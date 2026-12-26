@@ -18,8 +18,11 @@ def simp(P,t):
         if len(p)>2 and L>1e-6:d=max(d,1.2*abs(p[2]-a[2]-u*(b[2]-a[2])))
         if d>m:m,k=d,i
     return [a,b] if m<t else simp(P[:k+1],t)[:-1]+simp(P[k:],t)
-alt=np.load(D+'/alt.npy');n=701
-def sol(x,z):
+# relief adouci pour la conduite : hauteurs réduites et lissées près de la centrale, vraies vers les montagnes (bord de carte)
+from scipy.ndimage import gaussian_filter
+brut=np.load(D+'/alt.npy');n=701;_c=np.abs(np.arange(n)*20.-H);_m=np.maximum(_c[:,None],_c[None,:]);_t=np.clip((_m-4500)/2300,0,1);_t=_t*_t*(3-2*_t)
+_l=gaussian_filter(brut,2.);alt=205+(_l*(1-_t)+brut*_t-205)*(.3+.7*_t)
+def sol(x,z,alt=alt):
     a=max(0,min(n-1.001,(x+H)/20));b=max(0,min(n-1.001,(z+H)/20));i,j=int(a),int(b);u,v=a-i,b-j
     return (alt[j,i]*(1-u)+alt[j,i+1]*u)*(1-v)+(alt[j+1,i]*(1-u)+alt[j+1,i+1]*u)*v
 # ---------- couverture du sol, cases de 10 m : 1 bois, 2 vigne, 3 verger, 4 lande, 5 eau, 6 haie, 7 forêt claire
@@ -53,8 +56,9 @@ for f in lit('troncon_de_route'):
     terre=na=='Route empierrée';imp=int(p['importance'] or 5);w=p['largeur_de_chaussee'] or (3 if terre else {1:7,2:7,3:6,4:5.5}.get(imp,4.5));s={'Sens direct':1,'Sens inverse':-1}.get(p['sens_de_circulation'],0)
     if s<0:P=P[::-1];s=1
     urb=bool(p['urbain']);rp=na=='Rond-point';pont=str(p['position_par_rapport_au_sol'])in'123';ll=30 if rp or(urb and imp>=5 and w<5) or terre else 50 if urb else 80
-    if pont and any(abs(sol(x,z)-y)>40 for x,z,y in P):pont=False
-    E.append(dict(P=P,w=max(3,min(12,w)),t=terre,imp=imp,s=s,rp=rp,pont=pont,l=ll,urb=urb,n=nom(p['cpx_numero']),v=nom(p['nom_voie_ban_gauche'] or p['nom_voie_ban_droite'])))
+    if pont and any(abs(sol(x,z,brut)-y)>40 for x,z,y in P):pont=False
+    P=[(x,z,sol(x,z)+(max(0,min(9,y-sol(x,z,brut))) if pont else 0)) for x,z,y in P]
+    E.append(dict(P=P,w=max(3.4,min(13,w*(1.15 if rp else 1.35))),t=terre,imp=imp,s=s,rp=rp,pont=pont,l=ll,urb=urb,n=nom(p['cpx_numero']),v=nom(p['nom_voie_ban_gauche'] or p['nom_voie_ban_droite'])))
 cle=lambda q:(round(q[0]*2),round(q[1]*2))
 att=lambda e:(e['w'],e['t'],e['imp'],e['s'],e['rp'],e['pont'],e['l'],e['n'],e['v'])
 def degres():
@@ -127,7 +131,7 @@ def lisse():
         for a,b in zip(e['P'],e['P'][1:]):s.append(s[-1]+math.hypot(b[0]-a[0],b[1]-a[1]))
         t=np.arange(len(ids))*l;z=h[ids];e['P']=[(p[0],p[1],float(np.interp(u,t,z))) for p,u in zip(e['P'],s)];m=max(1,round(24/l));add=[(float(np.interp(t[j],s,[p[0] for p in e['P']])),float(np.interp(t[j],s,[p[1] for p in e['P']])),float(z[j]),float(t[j])) for j in range(m,len(ids)-1,m)]
         P=simp(e['P'],.35);sp_=[s[e['P'].index(p)] for p in P];tout=sorted([(*p,u) for p,u in zip(P,sp_)]+[a for a in add if min(abs(a[3]-u) for u in sp_)>8],key=lambda a:a[3]);e['P']=[a[:3] for a in tout]
-LISSE=9000 # raideur : environ 370 m de longueur d'onde
+LISSE=120000 # raideur : environ 700 m de longueur d'onde
 COUR=[(-75+a*.11875,-105+b*.11875) for a,b in [(360,-150),(1250,-150),(1330,330),(1500,520),(1650,660),(1650,1120),(1150,1110),(1000,970),(905,905),(1010,892),(770,752),(640,600),(500,440),(440,200)]]
 def dedans(x,z):
     c=math.hypot(x-48,z-1)<9
@@ -158,6 +162,11 @@ for f in lit('batiment'):
     na=p['nature'];k=2 if na in('Eglise','Chapelle') else 3 if na in('Tour, donjon','Château','Arène ou théâtre antique','Monument') else 4 if na=='Serre' else 1 if na.startswith('Indus') or na in('Silo','Tribune') or p['construction_legere'] else 0
     B.append([x,z,P,A,min(40,p['hauteur'] or 4),k])
 print('routes',len(E),'bâtiments',len(B))
+# routes élargies pour le jeu, sauf là où une façade est trop près
+from scipy.spatial import cKDTree
+KB=cKDTree([q for b in B for q in [p[:2] for p in reech([(*p,0) for p in b[2]+b[2][:1]],2)]])
+for e in E:
+    d=KB.query([q[:2] for q in reech(e['P'],3)])[0].min();e['w']=max(min(e['w'],2*(d-.7)),e['w']/(1.15 if e['rp'] else 1.35),3)
 # ---------- chantiers : terrains libres au bord d'une vraie route
 RP=np.array([(x,z,i) for i,e in enumerate(E) for x,z,_ in reech(e['P'],6)]);BP=np.array([(x,z) for b in B for x,z in b[2]]+[(b[0],b[1]) for b in B])
 def terrain(cx,cz,r,pente,R=1500):
@@ -177,7 +186,7 @@ def terrain(cx,cz,r,pente,R=1500):
                 if np.hypot(RP[:,0]-px,RP[:,1]-pz).min()<r+1:continue
                 a,b=int((px+H)/10),int((pz+H)/10);c=couv[b-4:b+5,a-4:a+5]
                 if np.isin(c,(1,5,7)).sum()>4:continue
-                g=lambda a,b:sol(px+u[0]*a-u[1]*b,pz+u[1]*a+u[0]*b);t=(g(28,0)-g(-28,0))/56;q=(g(0,28)-g(0,-28))/56;cr=abs(g(28,0)+g(-28,0)-2*g(0,0))
+                g=lambda a,b:sol(px+u[0]*a-u[1]*b,pz+u[1]*a+u[0]*b,brut);t=(g(28,0)-g(-28,0))/56;q=(g(0,28)-g(0,-28))/56;cr=abs(g(28,0)+g(-28,0)-2*g(0,0))
                 if (abs(t)>.022 if not pente else not .075<t<.125) or abs(q)>.035 or cr>2 or abs(g(-o+2,0)-g(-28,0))>1.6:continue
                 best=(sc,px,pz,u,i,x,z,t)
     return best
@@ -258,8 +267,10 @@ meta=dict(blocs=meta,noms=noms,ilots=ILOTS,lieux=LIEUX,villes=VILLES,panneaux=PA
 z=gzip.compress(b''.join(buf),9);print('carte',len(z)//1024,'Ko')
 open(OUT+'/carte.js','w').write('/* Données IGN (BD TOPO, RGE ALTI), Licence Ouverte 2.0. Fabriqué par outils/carte/carte.py */\nconst CARTE='+json.dumps(meta,default=float,ensure_ascii=False,separators=(',',':'))+';CARTE.gz="'+base64.b64encode(z).decode()+'";\n')
 # ---------- vue aérienne, éclaircie, en quatre images
-im=Image.open(D+'/photo.png').resize((3072,3072),Image.LANCZOS);a=np.asarray(im).astype('f4')/255;a=np.clip(a,0,1)**.72;m=a.mean(2,keepdims=True);a=np.clip(m+(a-m)*1.35,0,1);a=a*np.array([1.04,1.0,.9]);im=Image.fromarray((np.clip(a,0,1)*255).astype('u1'));o=[]
-for j in range(2):
-    for i in range(2):
-        b=io.BytesIO();im.crop((i*1536,j*1536,i*1536+1536,j*1536+1536)).save(b,'WEBP',quality=52,method=6);o.append(b.getvalue())
+def teinte(im):
+    a=np.asarray(im).astype('f4')/255;a=np.clip(a,0,1)**.72;m=a.mean(2,keepdims=True);a=np.clip(m+(a-m)*1.35,0,1);a=a*np.array([1.04,1.0,.9]);return Image.fromarray((np.clip(a,0,1)*255).astype('u1'))
+def webp(im,q):b=io.BytesIO();im.save(b,'WEBP',quality=q,method=6);return b.getvalue()
+im=teinte(Image.open(D+'/photo.png').convert('RGB').resize((3072,3072),Image.LANCZOS))
+o=[webp(im.crop((i*1536,j*1536,i*1536+1536,j*1536+1536)),52) for j in range(2) for i in range(2)]
+o.append(webp(teinte(Image.open(D+'/centre.png').convert('RGB').resize((2560,2560),Image.LANCZOS)),50));o.append(webp(teinte(Image.open(D+'/parc.png').convert('RGB')),62)) # 3 km autour, puis le parc
 print('photo',[len(b)//1024 for b in o]);open(OUT+'/photos.js','w').write('/* BD ORTHO, IGN, Licence Ouverte 2.0 */\nconst PHOTOS='+json.dumps(['data:image/webp;base64,'+base64.b64encode(b).decode() for b in o])+';\n')
