@@ -75,7 +75,7 @@ function souffle(v,f){if(!ac)return;if(!souffle.g){if(!v)return;const n=ac.sampl
 
 /* ---------- Les trois autres chauffeurs ---------- */
 /* repos → à pied vers son camion → marche arrière dehors → sous la centrale → chargement → livraison → retour → rangé droit */
-const CHAUF=[],NOMCH=['Karim','Luc','Mehdi'];let COINS=null;
+const CHAUF=[],NOMCH=['Jean-Luc','Antoine','Thomas'];let COINS=null;
 function coins(){if(COINS)return COINS;const R=HAN.R.p,l=[BUV.R.p(9.5,8),BUV.R.p(-1.5,7.5),R(29.8,-4),R(16.4,-3.4),R(35,-5),box(26,20),R(45.6,-4)];return COINS=l.filter(p=>clair(...p)>1.1||true)}
 function voies(i){const R=HAN.R.p,s=PORTE_(i),a=droite(route(LIEU.depot.acces).P.map(p=>[p.x,p.z]).reverse(),1.1).slice(0,-3);const E=TREMIE,c=Math.cos(E[2]),z=Math.sin(E[2]);
   return{sort:SG([R(s,4.9),R(s,0),R(s,-6),R(s+.7,-9.4),R(s+3.2,-12.4),R(s+7.6,-13.6)],1),va:SG([R(s+7.6,-13.6),R(s+2,-14.4),R(Math.max(24,s-6),-18.5),[20,-81],[25.6,-76.5],[27.7,-70],[27.7,-63],[28.4,-58.4],[30.3,-55.2],[33.4,-53.7]],0,2),recule:SG([[33.4,-53.7],[27.5,-54.2],[21.5,-53.5],[E[0]+c*13,E[1]+z*13],[E[0]+c*1.6,E[1]+z*1.6]],1),
