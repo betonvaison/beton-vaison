@@ -11,3 +11,5 @@ Modélisées et rendues avec Blender (`pip install bpy==5.1.2 pillow`, Python 3.
   pris dans le paquet PyPI `anny`, à décompresser dans `an/` à côté des scripts.
 - Hangar et accueil du jeu, d'après les photos du client : créer un dossier `tx/`, puis `ECH=220 python salles.py bureau tx/bureau.json`,
   `ECH=160 python salles.py hangar tx/hangar.json` (lumière calculée, quelques minutes), et `assemble.py ../../jeu`.
+- Ouverture du jeu (`jeu/img/ouv/`) : `ouverture/toupie-film.py` rend la toupie au soleil couchant (`base`, `roue`, `cuves`), `HDRI` = dossier
+  `studiolights/world` de Blender ; `fond.py` tire ciel, collines et vignes des photos de `img/` ; `ass.py` assemble les webp.
