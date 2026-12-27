@@ -110,7 +110,7 @@ function voirTel(w){const t=$('tel');if(!t.firstChild)creeTel();t.hidden=!w;$('h
 
 /* ---------- La bascule : le vrai poids de ce qui est dessus ---------- */
 /* poids à vide en kilos donnés par la centrale ; le béton fait 2 350 kg par m³ */
-const KG={auto:980,cli:980,vl:1500,toupie:15000,dix:10000,benne:16000,semi:15000,pumi:19000,pompe:26000,chargeuse:13000},KGM3=2350,ESS={toupie:[-.69,.69,3.21,5.21],auto:[-1.25,1.25],cli:[-1.25,1.25]};
+const KG={auto:980,cli:980,vl:1500,toupie:15000,dix:10000,benne:16000,semi:12000,pumi:19000,pompe:15000,chargeuse:13000},KGM3=2350,ESS={toupie:[-.69,.69,3.21,5.21],auto:[-1.25,1.25],cli:[-1.25,1.25]};
 const sur_=(x,z)=>{const c=Math.cos(BQ),n=Math.sin(BQ),a=x-BASC[0],b=z-BASC[1];return Math.abs(a*c+b*n)<9.1&&Math.abs(-a*n+b*c)<1.75};
 const kgPers=p=>p.kg||(p.kg=60+Math.floor(Math.random()*31));
 function pesee(dt){pesee.t=(pesee.t||0)-dt;if(pesee.t<=0){pesee.t=.12;let s=0;if(V&&ecart(V.x,V.z,...BASC)<140){const sur=sur_,vu=new Set(),v=(E,kg,X)=>{if(!E||!E.g||!E.g.visible||vu.has(E)||ecart(E.x,E.z,...BASC)>22)return;vu.add(E);const g=GAB[E.t]||[-1.5,2],P=X||ESS[E.t]||[0,1,2,3,4].map(i=>mix(g[0]+.9,g[1]-1.3,i/4));let k=0;for(const q of P)if(sur(E.x+Math.cos(E.cap)*q,E.z+Math.sin(E.cap)*q))k++;s+=kg*k/P.length};
