@@ -49,7 +49,12 @@ O=(2.14,0,0)
 src=sources('toupie').replace("range(44)","range(0)").replace("def pose_logo","#",0)
 g=lance(src,'export');sl=g['G'];rx=[r for r in g['roues']]
 corps=[o for o in g['autres'] if not (o.data.materials and o.data.materials[0].name.startswith('pneu') and o not in sum(rx,[]))]
-groupe('toupie',miroir(corps),O)
+def echelle(o):
+    bpy.context.view_layer.update();q=[o.matrix_world@v.co for v in o.data.vertices]
+    return o.data.materials[0].name.startswith('alu') and all(.5<p.x<.95 and -1.16<p.y<-.55 and p.z>.95 for p in q)
+# l'échelle d'accès à la trémie est à gauche, côté conducteur, et seulement là
+ECH=[o for o in corps if echelle(o)];assert len(ECH)==11,len(ECH)
+groupe('toupie',[o for o in miroir(corps) if o not in ECH],O)
 cu=g['cu'];bpy.context.view_layer.update();groupe('cuve',g['cuv'],inv=cu.matrix_world.inverted())
 groupe('roue',rx[0],(1.45,-1.25,.52));groupe('roueav',rx[3],(7.35,-1.25,.52))
 # --- porteur seul (châssis + cabine), pour la benne et la pompe
@@ -88,6 +93,7 @@ def pieds():
 lot('pompec',pompe);lot('pumic',pumi);lot('pieds',pieds)
 # arrière de la Pumi : même trémie et goulotte que la toupie, sans le support avant de cuve
 g=lance(src[:i]+src[src.index('# cadre arrière, trémie'):src.index('autres=[o for')]+"\n",'export');T_=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.data.materials and not o.data.materials[0].name.startswith('pneu')]
+ECH=[o for o in T_ if echelle(o)];assert len(ECH)==11,len(ECH);T_=[o for o in miroir(ECH) if o not in ECH]+[o for o in T_ if o not in ECH]
 bpy.context.view_layer.update();groupe('tremie',[o for o in T_ if max((o.matrix_world@v.co).z for v in o.data.vertices)>1.7 and max((o.matrix_world@v.co).x for v in o.data.vertices)<1.7],O)
 # cuve de la Pumi : bandes vertes et blanches en hélice
 PR=[(0,.3),(.06,.68),(.2,.93),(.45,1.03),(1.0,1.12),(1.5,1.2),(2.1,1.2),(2.75,1.18),(3.5,1.0),(4.35,.8),(5.0,.6)];n=36;MB=c.mat('cuve',(.9,.9,.9),.3);MV=c.mat('vert',(0,.3,.1),.3);v=[(-a,r*math.cos(2*math.pi*(q+t*1.2)/n),r*math.sin(2*math.pi*(q+t*1.2)/n)) for t,(a,r) in enumerate(PR) for q in range(n)];F={0:[],1:[]}
