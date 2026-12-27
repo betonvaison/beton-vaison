@@ -39,17 +39,19 @@ const bennes=()=>['benne','dix','semi'].map(k=>FLO[k]).filter(Boolean),camPour=t
 
 /* ---------- Le chargement en béton, gâchée par gâchée ---------- */
 /* trois temps : on pèse les granulats, on malaxe avec le ciment et l'eau, on vide dans la cuve */
-const TPS_={pese:[4.6,1.8],mal:[5.2,3.4],vide:[5.2,5.2],rince:[4.2,4.2]},NGACH={pese:'Pesée des granulats',mal:'Malaxage : ciment et eau',vide:'Vidange dans la cuve',rince:'Rinçage de la trémie'};
-function lanceCharge(but,q0){G.ch={but,q0,n:Math.max(1,Math.ceil((but-q0)/2-.05)),k:0,ph:'pese',t:0};dire(`Reçu, ${fr(but)} mètres cubes. Fais tourner la cuve, je lance la première gâchée.`,'Le centraliste',5)}
+const TPS_={pese:[4.6,1.4],mal:[5.2,2.8],vide:[4.6,4.4],rince:[4.2,4.2]},NGACH={pese:'Pesée des granulats',mal:'Malaxage : ciment et eau',vide:'Vidange dans la cuve',rince:'Rinçage de la trémie'};
+/* le malaxeur fait 1,5 m³ : des gâchées pleines, puis le reste */
+const GACHEE=1.5,resteG=C=>Math.min(GACHEE,C.but-C.q0-GACHEE*Math.min(C.k,C.n-1));
+function lanceCharge(but,q0){const n=Math.max(1,Math.ceil((but-q0)/GACHEE-.02));G.ch={but,q0,n,k:0,ph:'pese',t:0};dire(`Reçu, ${fr(but)} mètres cubes${n>1?`, en ${n} gâchées`:''}. Fais tourner la cuve, je lance la première.`,'Le centraliste',5)}
 function chargeBeton(dt){const C=G.ch,D=TPS_[C.ph][C.k?1:0];C.t+=dt;C.tt=(C.tt||0)+dt;const f=Math.min(1,C.t/D);let v=0;
-  if(C.ph==='vide'){const a=C.q0+(C.but-C.q0)*C.k/C.n,b=C.q0+(C.but-C.q0)*(C.k+1)/C.n,q=mix(a,b,doux(.06,.94,f)),dq=Math.max(0,q-G.q);G.q=Math.max(G.q,q);S.sable=Math.max(0,S.sable-dq);S.gravier=Math.max(0,S.gravier-dq);S.ciment=Math.max(0,S.ciment-dq*.3);v=f>.05&&f<.95?1:0;if(v&&camion)camion.vb-=dt*.55*Math.random()}
+  if(C.ph==='vide'){const a=C.q0+GACHEE*C.k,b=Math.min(C.but,a+GACHEE),q=mix(a,b,doux(.06,.94,f)),dq=Math.max(0,q-G.q);G.q=Math.max(G.q,q);S.sable=Math.max(0,S.sable-dq);S.gravier=Math.max(0,S.gravier-dq);S.ciment=Math.max(0,S.ciment-dq*.3);v=f>.05&&f<.95?1:0;if(v&&camion)camion.vb-=dt*.55*Math.random()}
   G.fl=mix(G.fl||0,v,Math.min(1,dt*7));if(f<1)return false;C.t=0;
   if(C.ph==='pese'){C.ph='mal';bip(620,.09,'square',.04)}else if(C.ph==='mal'){C.ph='vide';bip(420,.25,'sawtooth',.05);bip(90,.5,'sawtooth',.06,.1)}
   else if(C.ph==='vide'){C.k++;visTas();if(C.k<C.n){C.ph='pese';if(C.k===C.n-1)dire('Dernière gâchée.','Le centraliste',2.5)}else{G.q=C.but;C.ph='rince';dire('C\'est bon, tout est à bord. Rince ta trémie et file. Bonne route !','Le centraliste',5)}}
   else return finCharge();return false}
 function finCharge(){const C=G.ch;if(!C)return true;G.q=Math.max(G.q,C.but);G.ch=0;G.fl=0;visTas();cpi=true;ticket(G.q);return true}
 /* le tableau de bord du chargement */
-function panCharge(E){const C=G.ch,D=TPS_[C.ph][C.k?1:0],p=Math.min(1,C.t/D);panneau({k:'ch',t:NGACH[C.ph],q:C.ph==='rince'?`${fr(G.q)} m³`:`${fr(G.q)} m³`,b:G.q/E.cap0,u:C.but/E.cap0,r:1-E.legal/E.cap0,g:C.ph==='rince'?'On rince…':`Gâchée ${Math.min(C.n,C.k+1)} sur ${C.n}`,off:1,s:[['Passer le chargement','',()=>{G.q=G.ch.but;finCharge()}]]});return p}
+function panCharge(E){const C=G.ch,D=TPS_[C.ph][C.k?1:0],p=Math.min(1,C.t/D);panneau({k:'ch',t:NGACH[C.ph],q:C.ph==='rince'?`${fr(G.q)} m³`:`${fr(G.q)} m³`,b:G.q/E.cap0,u:C.but/E.cap0,r:1-E.legal/E.cap0,g:C.ph==='rince'?'On rince…':`Gâchée ${Math.min(C.n,C.k+1)} sur ${C.n} : ${fr(resteG(C))} m³`,off:1,s:[['Passer le chargement','',()=>{G.q=G.ch.but;finCharge()}]]});return p}
 /* le bon de livraison qui sort de l'imprimante */
 function ticket(q){let e=$('tic');if(!e){e=document.createElement('div');e.id='tic';document.body.append(e)}S.nbl=(S.nbl||1200)+1;const c=G.c&&G.c.v?G.c:MISS().find(c=>!c.mat);e.innerHTML=`<img src="img/logo.png" alt=""><b>Bon de livraison</b><small>n° ${S.nbl}</small><hr><p><span>Béton prêt à l'emploi</span><b>${fr(q)} m³</b></p>${c?`<p><span>Chantier</span><b>${c.n}</b></p>`:''}<p><span>Départ</span><b>${hr(G.jo&&S.j?S.j.t:G.h||480)}</b></p>`;e.className='';void e.offsetWidth;e.className='on';for(let i=0;i<9;i++)bip(900+70*(i%3),.04,'square',.018,i*.09);clearTimeout(ticket.t);ticket.t=setTimeout(()=>e.className='',5600)}
 /* caméra : un plan par étape, comme si on tournait autour du camion */
