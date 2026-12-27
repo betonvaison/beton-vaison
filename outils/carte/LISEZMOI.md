@@ -16,3 +16,5 @@ Adapté pour la conduite : routes élargies d'un tiers (sauf façade trop proche
 Le dépôt est modelé à la main dans `jeu/monde.js` (fonction `depot`) d'après la vue aérienne.
 
 Relief des routes : `lisse()` dans `carte.py` adoucit le profil en long de tout le réseau (moindres carrés), pour une conduite sans bosses.
+
+`adresses.py o.txt ../../jeu/adresses.js` : les adresses de la zone pour la recherche du GPS (Base Adresse Nationale).

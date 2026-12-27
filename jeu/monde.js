@@ -249,7 +249,7 @@ function engin(t){const g=new T3.Group(),c=new T3.Group();g.add(c);const E={t,g,
     if(t==='toupie'){const a=new T3.Group();a.position.set(3.86,1.93,0);a.rotation.z=-.2129;E.cuve=piece('cuve');a.add(E.cuve);c.add(a)}
     if(t==='benne'){E.benne=piece('benne');E.benne.position.set(-1.39,1.2,0);c.add(E.benne);E.tasb=new T3.Group();for(const x of [1.75,3.85]){const m=tas('#d6ab6c',1,1,4+x);m.position.set(x-2.8,.4,0);m.scale.set(1.75,1,1.13);E.tasb.add(m)}{const m=new T3.Mesh(new T3.BoxGeometry(5.9,.8,2.3),new T3.MeshLambertMaterial());m.position.y=.4;E.tasb.add(m)}E.tasb.position.set(2.85,.16,0);E.tasb.visible=false;E.benne.add(E.tasb);{const p=plaque(1.2);p.position.set(-.56,.95,0);E.benne.add(p)}}
     if(t!=='benne'){const p=plaque(.78,1);p.position.set(-1.752,2.93,0);c.add(p)}{const o=ombreSol(9.8,3.3);o.position.set(2.1,.05,0);g.add(o)}
-    c.add(faceCamion());Object.assign(E,{emp:4.2,avx:4.2,arx:0,cer:[[-1.2,1.35],[1.6,1.35],[4.2,1.35],[5.8,1.3]],nez:6.7,max:22,mot:2.9})}
+    c.add(faceCamion());Object.assign(E,{emp:4.2,avx:4.2,arx:0,cer:[[-1.2,1.35],[1.6,1.35],[4.2,1.35],[5.8,1.3]],nez:6.7,max:25,mot:2.9})}
   scene.add(g);return E}
 /* bras de pompage à quatre éléments, dessiné entre ses articulations */
 class Bras{constructor(p){this.g=new T3.Group();p.add(this.g);this.s=[.38,.31,.26,.21].map((e,i)=>{const L=new Lot();L.box(0,-.5,0,e,1,e,'#eef0ee');L.box(e*.72,-.5,0,e*.42,1,e*.42,'#c9cecb');const m=L.fin(MATN);this.g.add(m);return m});this.a=[.34,.32,.28,.24,.2].map(r=>{const m=new Lot().geo(new T3.CylinderGeometry(r,r,.62,14).rotateX(Math.PI/2),'#8d9592').fin(MATN);this.g.add(m);return m});this.t=new Lot().cyl(0,-1,0,.11,.13,1,'#262b28',10).fin(MATN);this.g.add(this.t)}
