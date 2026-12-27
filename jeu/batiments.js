@@ -125,11 +125,13 @@ function portes(dt){const E=V;if(!E||!BUV.porte)return;BUV.g.visible=ecart(E.x,E
 HAN.s=1;
 
 /* ---------- Panneau d'entrée, d'après celui du client ---------- */
-function panneauEntree(L){const x=43.6,z=6.6,y=sol(x,z),q=-.35,w=3.2,h=2.24,t=toile(1536,1075,c=>{const W=1536,H=1075,g=c.createLinearGradient(0,0,W,460);g.addColorStop(0,'#0c7a33');g.addColorStop(.45,'#075a26');g.addColorStop(1,'#0a6a2d');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#f4f5f4';c.fillRect(0,492,W,268);c.fillStyle='#0b7a36';c.fillRect(0,760,W,H-760);
+/* en haut, au bord du quai Maréchal Foch, là où notre chemin quitte la route */
+function panneauEntree(L){const x=PAN_[0],z=PAN_[1],y=sol(x,z),q=PAN_[2],w=4.4,h=3.08,t=toile(1536,1075,c=>{const W=1536,H=1075,g=c.createLinearGradient(0,0,W,460);g.addColorStop(0,'#0c7a33');g.addColorStop(.45,'#075a26');g.addColorStop(1,'#0a6a2d');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#f4f5f4';c.fillRect(0,492,W,268);c.fillStyle='#0b7a36';c.fillRect(0,760,W,H-760);
     const P=(l,Y,px_)=>{c.font=`800 ${px_}px Archivo,Montserrat,Arial,sans-serif`;c.textBaseline='middle';const k=l.map(a=>c.measureText(a[0]).width),T=k.reduce((a,b)=>a+b,0),s=Math.min(1,1400/T);c.save();c.translate(W/2,Y);c.scale(s,1);let X=-T/2;c.textAlign='left';l.forEach((a,i)=>{c.fillStyle=a[1];c.fillText(a[0],X,0);X+=k[i]});c.restore()};
     P([['LIVRAISON ','#0f8a41'],['BÉTON','#454b51']],566,104);P([['VENTE ','#0f8a41'],['SABLES & GRAVIERS','#454b51']],688,104);P([['06 14 70 71 27  -  04 90 36 14 16','#fff']],850,92);P([[['vaison','materiaux',String.fromCharCode(64),'gmail','.com'].join(''),'#fff']],972,78);
     const i=new Image();i.onload=()=>{const k=446/i.height;c.drawImage(i,W/2-i.width*k/2,24,i.width*k,446);t.needsUpdate=true};i.src='img/logo-clair.webp'});t.anisotropy=8;
-  const c=Math.cos(q),s=Math.sin(q);for(const e of [-1.25,1.25])L.box(x+e*c,y-.3,z-e*s,.12,3.5,.12,'#7f878a',q);L.box(x,y+.95,z,w+.08,h+.08,.05,'#c6cbcc',q);const m=new T3.MeshStandardMaterial({map:t,roughness:.32});MV.push(m);for(const d of [1,-1]){const o=new T3.Mesh(new T3.PlaneGeometry(w,h),m);o.position.set(x+d*s*.09,y+.99+h/2,z+d*c*.09);o.rotation.y=q+(d<0?Math.PI:0);o.castShadow=true;scene.add(o)}for(const e of [-1.25,1.25])obst(x+e*c,z-e*s,.2)}
+  const c=Math.cos(q),s=Math.sin(q);for(const e of [-1.75,1.75])L.box(x+e*c,y-.6,z-e*s,.14,4.6,.14,'#7f878a',q);L.box(x,y+.95,z,w+.08,h+.08,.05,'#c6cbcc',q);const m=new T3.MeshStandardMaterial({map:t,roughness:.32});MV.push(m);for(const d of [1,-1]){const o=new T3.Mesh(new T3.PlaneGeometry(w,h),m);o.position.set(x+d*s*.09,y+.99+h/2,z+d*c*.09);o.rotation.y=q+(d<0?Math.PI:0);o.castShadow=true;scene.add(o)}for(const e of [-1.75,1.75])obst(x+e*c,z-e*s,.2)}
+const PAN_=[-38.6,-67.4,.72];
 
 /* ---------- La tour, d'après la photo du client : panneaux clairs, encadrements galvanisés, aile en pente, cône vert et manchon orange ---------- */
 function tourBV(L,P,ta){const y=205,q=-ta,G='#98a1a5',G2='#b4bcbf',bx=(a,b,h,w,H,d,c)=>{const [x,z]=P(a,b);L.box(x,y+h,z,w,H,d,c,q)},po=(a,b,h,A,B,H,r,c)=>{const p=P(a,b),t=P(A,B);L.poutre([p[0],y+h,p[1]],[t[0],y+H,t[1]],r,c)};
