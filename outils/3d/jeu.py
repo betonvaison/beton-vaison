@@ -80,17 +80,62 @@ def lot(nom,f):
     av=set(bpy.context.scene.objects);f();groupe(nom,[o for o in bpy.context.scene.objects if o not in av],O)
 def tourelle(x):
     P([(x-.55,1.1),(x+.55,1.1),(x+.38,2.6),(x-.38,2.6)],-.6,.6,blanc,.04);c.tour([(2.6,.55),(2.75,.55),(2.8,.4),(3.45,.36)],blanc,'z',c=(x,0,0),n=64);B(x-.3,x+.3,-.34,.34,3.3,3.62,blanc,.03)
+# pompe d'après la photo du client : grand coffre blanc à filet vert, module arrière à grille noire, vérins de pompage à nu,
+# coffre alu et marchepied blanc sous le châssis, pied de bras blanc derrière la cabine
 def pompe():
-    B(1.55,5.6,-1.2,1.2,1.12,2.15,blanc,.04)
-    for y in(-1.215,1.2):B(1.55,5.6,y,y+.015,1.38,1.52,vert,0);B(4.0,4.03,y-.004,y+.015,1.15,2.1,gris,0);B(2.75,2.78,y-.004,y+.015,1.15,2.1,gris,0);B(1.8,2.5,y-.004,y+.015,1.65,2.0,noir,0)
-    P([(.2,.95),(1.2,.95),(1.45,1.7),(-.05,1.7)],-.85,.85,gris,0);B(-.12,1.5,-.92,.92,1.7,1.77,noir,0);tourelle(6.1)
+    B(.62,2.72,-1.2,1.2,1.12,1.52,blanc,.03);B(2.72,5.3,-1.23,1.23,1.12,2.34,blanc,.05);B(2.72,5.3,-1.16,1.16,2.34,2.38,gris,0)
+    B(.72,1.66,-1.17,1.17,1.52,2.2,blanc,.05);B(1.72,1.95,-.95,.95,1.52,2.28,blanc,.03)
+    for s_ in(-1,1):
+        o=lambda a:(min(s_*a,s_*(a+.012)),max(s_*a,s_*(a+.012)))
+        for x0,x1,a in((.62,2.72,1.2),(2.72,5.3,1.23)):y=o(a);B(x0,x1,y[0],y[1],1.36,1.47,vert,0)
+        y=o(1.17);B(.8,1.45,y[0],y[1],1.68,2.1,noir,0)
+        for q in range(6):z=1.71+q*.065;y=o(1.18);B(.8,1.45,y[0],y[1],z,z+.018,gris,0)
+        y=o(1.23)
+        for x in(2.8,4.86):B(x,x+.018,y[0],y[1],1.16,2.3,gris,0)
+        B(2.8,4.878,y[0],y[1],2.29,2.305,gris,0);B(3.72,3.86,y[0],y[1],1.19,1.31,noir,0);B(4.93,5.22,y[0],y[1],1.62,2.2,gris,0)
+        for q in range(4):y=o(1.241);B(4.96,5.19,y[0],y[1],1.66+q*.135,1.75+q*.135,blanc,0)
+        for x in(.95,2.4,3.3,5.0):y=o(1.205);B(x,x+.13,y[0],y[1],1.17,1.22,orange_,0)
+        # dessous : coffre alu nervuré, marchepied et barres blanches
+        a,b=sorted((s_*.72,s_*1.2));B(3.42,4.72,a,b,.46,1.04,alu,.03)
+        for q in range(7):x=3.52+q*.17;y=o(1.2);B(x,x+.05,y[0],y[1],.52,.98,gris,0)
+        a,b=sorted((s_*1.08,s_*1.2))
+        for z in(.5,.86):B(2.78,3.38,a,b,z,z+.09,blanc,0)
+        for x in(2.86,3.24):B(x,x+.06,a,b,.5,1.12,noir,0)
+    # vérins de pompage et tuyau de refoulement, visibles entre les deux coffres
+    for y in(-.32,.32):c.tour([(1.5,.13),(3.0,.13)],alu,'x',c=(0,y,1.72),n=64);c.tour([(1.95,.17),(2.05,.17)],noir,'x',c=(0,y,1.72),n=64);c.tour([(2.5,.17),(2.6,.17)],noir,'x',c=(0,y,1.72),n=64)
+    B(2.05,2.55,-.62,.62,1.52,1.62,gris,0);B(2.0,2.12,.55,.95,1.5,2.42,blanc,.02)
+    # trémie arrière : cuve grise évasée, grille, bavette, agitateur
+    P([(-.1,.8),(.55,.8),(.72,1.62),(-.62,1.62)],-.82,.82,gris,.02);B(-.68,.76,-.92,-.84,1.58,1.74,noir,0);B(-.68,.76,.84,.92,1.58,1.74,noir,0);B(-.7,-.62,-.92,.92,1.58,1.74,noir,0);B(.7,.78,-.92,.92,1.58,2.0,noir,0)
+    for q in range(9):y=-.8+q*.2;B(-.62,.7,y-.012,y+.012,1.6,1.64,gris,0)
+    for q in range(3):x=-.35+q*.4;B(x,x+.03,-.84,.84,1.585,1.62,gris,0)
+    B(-.66,-.6,-1.15,1.15,.62,.74,blanc,0)
+    for s_ in(-1,1):a,b=sorted((s_*.8,s_*1.12));B(-.67,-.6,a,b,.76,.9,rouge_,0)
+    # pied de bras : socle, couronne, chape triangulaire
+    P([(5.42,1.1),(6.32,1.1),(6.22,2.15),(6.1,2.62),(5.74,2.62),(5.5,2.15)],-.62,.62,blanc,.04);c.tour([(2.6,.5),(2.7,.5),(2.72,.42),(2.95,.42),(2.97,.5),(3.05,.5)],blanc,'z',c=(5.98,0,0),n=96)
+    for y in(-.33,.25):P([(5.62,3.02),(6.5,3.02),(6.52,3.3),(6.22,3.86),(6.02,3.9),(5.6,3.3)],y,y+.08,blanc,0)
+    for y in(-.36,.33):c.tour([(y,.1),(y+.03,.1)],noir,'y',c=(6.38,0,3.2),n=64)
 def pumi():
     tourelle(6.15);c.tour([(-.95,.26),(-.9,.32),(.9,.32),(.95,.26)],blanc,'y',c=(5.45,0,2.75),n=64)
     for y in(-1.12,.98):B(3.7,5.6,y,y+.14,1.12,1.55,gris,0)
+# stabilisateur vert : poutre qui sort du châssis, montant carré, bandes rouges et blanches, patin sur cale de bois
 def pieds():
     for s in(-1,1):
-        B(5.75,6.0,min(s*.6,s*2.35),max(s*.6,s*2.35),1.12,1.4,vert,0);B(5.76,5.99,s*2.35-.12,s*2.35+.12,.1,1.62,vert,0);B(5.55,6.2,s*2.35-.32,s*2.35+.32,0,.1,gris,0);B(5.755,5.995,s*2.35-.125,s*2.35+.125,.75,.95,c.mat('rouge',(.6,.02,.02),.4),0)
-lot('pompec',pompe);lot('pumic',pumi);lot('pieds',pieds)
+        a,b=sorted((s*.6,s*2.42));B(5.74,6.0,a,b,1.42,1.7,vert,.02);a,b=sorted((s*.6,s*1.7));B(5.7,6.04,a,b,1.38,1.74,vert,.02)
+        a,b=sorted((s*2.3,s*2.56));B(5.74,6.0,a,b,.62,1.8,vert,.02);a,b=sorted((s*2.34,s*2.52));B(5.78,5.96,a,b,.1,.66,gris,0);B(5.74,6.0,min(s*2.3,s*2.56),max(s*2.3,s*2.56),1.8,1.86,noir,0)
+        a,b=sorted((s*2.56,s*2.572));B(5.745,5.995,a,b,.78,1.26,blanc,0);a,b=sorted((s*2.565,s*2.58))
+        for z in(.8,1.04):P([(5.745,z),(5.995,z+.13),(5.995,z+.25),(5.745,z+.12)],a,b,rouge_,0)
+        for x in(5.728,6.0):
+            B(x,x+.012,min(s*2.3,s*2.56),max(s*2.3,s*2.56),.78,1.26,blanc,0)
+            for z in(.84,1.06):B(x-.004,x+.016,min(s*2.3,s*2.56),max(s*2.3,s*2.56),z,z+.11,rouge_,0)
+        c.tour([(.06,.24),(.12,.24),(.16,.1)],gris,'z',c=(5.87,s*2.43,0),n=64);B(5.55,6.19,s*2.43-.32,s*2.43+.32,0,.06,bois_,0)
+# les mêmes, repliés le long du châssis pour la route
+def piedr():
+    for s in(-1,1):
+        a,b=sorted((s*.55,s*1.22));B(5.42,5.68,a,b,1.42,1.7,vert,.02);a,b=sorted((s*1.0,s*1.25));B(5.42,5.68,a,b,.62,1.8,vert,.02);a,b=sorted((s*1.25,s*1.262));B(5.425,5.675,a,b,.78,1.26,blanc,0);a,b=sorted((s*1.255,s*1.27))
+        for z in(.8,1.04):P([(5.425,z),(5.675,z+.13),(5.675,z+.25),(5.425,z+.12)],a,b,rouge_,0)
+        c.tour([(.5,.2),(.56,.2),(.62,.1)],gris,'z',c=(5.55,s*1.1,0),n=64)
+orange_=c.mat('orange',(1,.3,.02),.3);rouge_=c.mat('rouge',(.6,.02,.02),.4);bois_=c.mat('sable',(.5,.35,.15),.9)
+lot('pompec',pompe);lot('pumic',pumi);lot('pieds',pieds);lot('piedr',piedr)
 # arrière de la Pumi : même trémie et goulotte que la toupie, sans le support avant de cuve
 g=lance(src[:i]+src[src.index('# cadre arrière, trémie'):src.index('autres=[o for')]+"\n",'export');T_=[o for o in bpy.context.scene.objects if o.type=='MESH' and o.data.materials and not o.data.materials[0].name.startswith('pneu')]
 ECH=[o for o in T_ if echelle(o)];assert len(ECH)==11,len(ECH);T_=[o for o in miroir(ECH) if o not in ECH]+[o for o in T_ if o not in ECH]

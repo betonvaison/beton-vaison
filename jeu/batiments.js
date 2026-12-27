@@ -113,7 +113,7 @@ function centraleBV(L,P,B){const y=205,R=RC1,q=R.q,C=R.o,bx=(a,b,h,w,H,d,c)=>{co
   /* case à sable sous la trémie, murets de béton */
   for(const a of [6.7,14.6]){bx(a,-4.6,0,.3,1.7,6,BE);mur(...R.p(a,-1.8),...R.p(a,-7.4),.3)}for(const [a,c,r,h] of [[9.2,'#77716a',2.3,1.7],[12.2,'#7f776d',2.0,1.4]]){const m=tas(c,r,h,a),[x,z]=R.p(a,-3.9);m.position.set(x,y,z);scene.add(m);obst(x,z,r*.7)}
   /* tapis incliné : du pied du bâtiment jusqu'à l'aile de la tour */
-  const [ex,ez]=P(-.2,5.5),s=R.p(-2.2,-1.4);for(const d of [-.42,.42]){const u=Math.cos(q),v=Math.sin(q);L.poutre([s[0]+u*d,y+3.7,s[1]+v*d],[ex+u*d,y+6.5,ez+v*d],.2,'#17733f')}L.poutre([s[0],y+3.72,s[1]],[ex,y+6.52,ez],.62,'#2b3033')}
+  const [ex,ez]=P(-.2,5.5),s=R.p(-2.2,-1.4);for(const d of [-.42,.42]){const u=Math.cos(q),v=Math.sin(q);L.poutre([s[0]+u*d,y+3.7,s[1]+v*d],[ex+u*d,y+6.5,ez+v*d],.2,'#17733f')}L.poutre([s[0],y+3.72,s[1]],[ex,y+6.52,ez],.62,'#2b3033');TRE.tapis=[[s[0],y+3.4,s[1]],[ex,y+6.2,ez]]}
 const TRE={},/* où les semi vident, d'après les croquis du client : la trémie en tôle (sable), les trémies du bâtiment (graviers), le stock de sable dans l'angle de blocs */
  ANGLE={o:[-19.7,-36.9],a:[-12.7,-41.5],b:[-15.9,-31.7],t:[-14.2,-35.7],h:.85},
  AGB=[['Gravier 6/16','#b3a793'],['Gravier 11/22','#93918b'],['Concassé 6/14','#cbb992']],
@@ -121,7 +121,7 @@ const TRE={},/* où les semi vident, d'après les croquis du client : la trémie
  betonM=()=>matB('beton',()=>{const t=toile(512,512,x=>{x.fillStyle='#aaa394';x.fillRect(0,0,512,512);for(let i=0;i<900;i++){x.fillStyle=`rgba(${i%3?'70,62,50':'225,220,208'},${.03+.06*hz(i+.4)})`;x.beginPath();x.ellipse(hz(i)*512,hz(i+.3)*512,4+44*hz(i+.6),3+18*hz(i+.8),hz(i+.1)*6,0,7);x.fill()}for(let i=0;i<26;i++){x.fillStyle='rgba(60,52,42,.09)';x.fillRect(hz(i+.2)*512,0,3+16*hz(i+.7),200+300*hz(i))}});t.wrapS=t.wrapT=T3.RepeatWrapping;const m=new T3.MeshStandardMaterial({map:t,roughness:.95,side:T3.DoubleSide});MV.push(m);return m});
 /* mouvements : porte du bureau, portes du hangar */
 function portes(dt){const E=V;if(!E||!BUV.porte)return;BUV.g.visible=ecart(E.x,E.z,...BUV.R.o)<120;HAN.g.visible=ecart(E.x,E.z,...HAN.R.p(25,7))<130;const p=BUV.porte,o=ecart(E.x,E.z,...p.c)<2.1&&E===pieton||GENS.some(e=>e.g.visible&&ecart(e.x,e.z,...p.c)<1.9)?1:0;if(p.o!==o){p.o+=lim(o-p.o,-dt*1.6,dt*2.2);p.g.rotation.y=p.q+doux(0,1,p.o)*1.62;if(p.o===o&&!o)bip(120,.08,'square',.03)}
-  for(const h of HAN.P){const o=ecart(E.x,E.z,h.x,h.z)<(E===pieton?8:14)||GENS.some(e=>e.g.visible&&ecart(e.x,e.z,h.x,h.z)<6)?1:0;if(h.o!==o){if((h.o===0||h.o===1)&&G.c)bip(95,.7,'sawtooth',.02);h.o+=lim(o-h.o,-dt*.4,dt*.5);h.pose(doux(0,1,h.o)*.97)}}}
+  const w=porteVoulue(E);HAN.P.forEach((h,i)=>{const o=h.ext||i===w?1:0;if(h.o!==o){if((h.o===0||h.o===1)&&G.c)ecart(E.x,E.z,h.x,h.z)<60&&bip(95,.7,'sawtooth',.02);h.o+=lim(o-h.o,-dt*.4,dt*.5);h.pose(doux(0,1,h.o)*.97)}})}
 HAN.s=1;
 
 /* ---------- Panneau d'entrée, d'après celui du client ---------- */
@@ -147,6 +147,7 @@ function tourBV(L,P,ta){const y=205,q=-ta,G='#98a1a5',G2='#b4bcbf',bx=(a,b,h,w,H
   haut(...P(0,0),ta,6,7.4,y+6,y+11.6);
   /* cône vert et manchon orange */
   const [tx,tz]=P(0,0);L.cyl(tx,y+6.05,tz,1.12,1.12,.34,'#2f6b4c',22);L.cyl(tx,y+5.05,tz,.44,1.12,1.0,'#3f8560',22);L.cyl(tx,y+4.2,tz,.36,.42,.9,'#d9743a',18);
+  /* feu de chargement, face aux camions */{const [x,z]=P(3.12,-3.4);bx(3.05,-3.4,2.55,.16,1.05,.5,'#22282a');TRE.feu=[x,y+3.33,z]}
   /* passerelle, crinoline et poste de lavage du côté droit */
   bx(1.4,-4.5,3.5,3.4,.1,1.9,G);for(const b of [-5.4])for(const h of [4.05,4.6])bx(1.4,b,h,3.4,.06,.06,G2);for(const h of [4.05,4.6])bx(3.05,-4.5,h,.06,.06,1.8,G2);for(const a of [-.25,1.4,3.05])bx(a,-5.4,3.5,.07,1.15,.07,G2);for(const a of [-.2,3])bx(a,-5.35,0,.12,3.5,.12,G);po(-.2,-5.35,.2,3,-5.35,3.4,.07,G);po(3,-5.35,.2,-.2,-5.35,3.4,.07,G);for(const d of [-.28,.28])bx(3.1,-4.5+d,.2,.06,4.4,.06,G2);for(let i=0;i<13;i++)bx(3.1,-4.5,.4+i*.3,.05,.04,.56,G2);
   po(1.9,-3.9,3.3,3.4,-5.0,1.9,.42,'#aab2b4');bx(1.7,-4.6,0,2.2,.42,2.0,'#aaa493');bx(2.1,-4.2,.42,1.2,.1,1.0,'#8f8a7c');obst(...P(1.4,-4.6),1.1);
