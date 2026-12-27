@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Centrale Béton Vaison</title>
-<meta name="claude:search" content="Jeu de conduite en 3D aux couleurs Béton Vaison, sur la vraie carte autour de Vaison-la-Romaine : routes, ronds-points, ponts, villages et Ventoux d'après les données ouvertes de l'IGN. On charge la toupie, la Pumi ou la benne au dépôt, on pèse à la bascule, on livre dans les villages, on coule en direct ou à la pompe, on évite surcharge et amendes. Journées types avec horloge et planning. Conduite assistée. Monde ouvert : à pied ou au volant, le chef donne les missions au bureau et verse la paie, GPS avec consignes de rue, plan et recherche, chargeuse à piloter.">
+<meta name="claude:search" content="Jeu de conduite en 3D aux couleurs Béton Vaison, sur la vraie carte autour de Vaison-la-Romaine (données ouvertes de l'IGN). On arrive en voiture au dépôt, puis on choisit : travailler (toupie, Pumi, benne, chargeuse, pesée à la bascule, livraisons, coulage en direct ou à la pompe, missions du chef et paie) ou être client et commander béton, sable ou gravier à l'accueil, livrés chez soi. Bureau et hangar visitables à pied. Monde ouvert, GPS avec consignes de rue, journées types avec horloge, conduite assistée.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d2618">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
 #act.mi{display:flex;width:min(420px,94vw);bottom:calc(max(20px,env(safe-area-inset-bottom)) + 214px)}#act.mi>*{flex:1;margin:0}#act.mi .gros{min-height:58px;font-size:calc(17px*var(--f));box-shadow:0 4px 0 #a57204}#act.mi .sec button{min-height:58px}
 .gros{touch-action:none;width:100%;min-height:76px;border-radius:18px;background:var(--or);color:#1d1602;font-weight:850;font-size:calc(20px*var(--f));box-shadow:0 7px 0 #a57204}.gros.on{transform:translateY(6px);box-shadow:0 1px 0 #a57204}.gros:disabled{background:#cfd5d1;color:#5d6761;box-shadow:none}
 .sec{display:flex;gap:8px;margin-top:4px}.sec button{flex:1;min-height:50px;border-radius:13px;background:#fff;font-weight:800;padding:4px 8px;line-height:1.15}.sec button.v{background:var(--g);color:#fff}
+#pas{position:absolute;right:max(14px,3vw);bottom:max(20px,env(safe-area-inset-bottom));z-index:5;padding:12px 20px;border-radius:12px;background:rgba(8,14,11,.72);color:#fff;font-weight:800;font-size:calc(17px*var(--f))}.rol{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.rol button{background:var(--g);color:#fff;border-radius:16px;padding:16px 12px;text-align:center;box-shadow:0 5px 0 var(--gd)}.rol button+button{background:#24465f;box-shadow:0 5px 0 #152c3d}.rol svg{width:50px;height:50px;display:block;margin:0 auto 6px}.rol b{display:block;font-size:calc(20px*var(--f));font-weight:850}.rol small{display:block;margin-top:5px;font-size:calc(14.5px*var(--f));line-height:1.3}.ch.prd button{background:#eaf0ec;color:var(--ink);font-size:calc(16.5px*var(--f));padding:0 4px}.ch.prd button.on{background:var(--g);color:#fff}.qte{display:grid;grid-template-columns:62px 1fr 62px;gap:10px;align-items:center;text-align:center;margin-top:12px}.qte button{height:62px;border-radius:14px;background:var(--deep);color:#fff;font-size:34px;font-weight:700;line-height:1}.qte button:disabled{opacity:.3}.qte b{display:block;font-size:calc(27px*var(--f));font-weight:900}.qte small{display:block;font-size:calc(14.5px*var(--f));line-height:1.3;color:#4a554e}.car p.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:calc(17px*var(--f))}.tot b{font-size:calc(21px*var(--f))}
 .pan{position:absolute;inset:0;overflow:auto;padding:12px;display:grid;place-items:end center;touch-action:pan-y;background:rgba(13,38,24,.28)}
 .car{background:#fff;border-radius:18px;width:min(620px,100%);padding:18px 18px 16px}.car p{margin:8px 0 0}
 .car h1{font-size:calc(25px*var(--f))}.car h2{font-size:calc(26px*var(--f))}
@@ -80,7 +81,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
     <div id="lev"><button id="bb"><svg viewBox="0 0 20 16"><path d="M10 14 1 4h18z" fill="currentColor"/></svg>Baisser</button><button id="bl"><svg viewBox="0 0 20 16"><path d="M10 2 1 12h18z" fill="currentColor"/></svg>Lever</button><button id="bv"><svg viewBox="0 0 20 16"><path d="M2 2h9l6 6-5 1-6 5z" fill="currentColor"/></svg>Vider</button></div><button class="rd" id="por" aria-label="Descendre du véhicule" hidden><svg width="28" height="28" viewBox="0 0 30 30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H5v22h8M11 15h14M19 9l6 6-6 6"/></svg></button><div class="pds"><button class="ped" id="frein">Reculer</button><button class="ped gaz" id="gaz">Accélérer</button></div></div>
   <div id="act" hidden><div class="t"><b id="aq"></b><span id="at"></span><div class="tube"><i id="ab"></i><s id="ar"></s><u id="au"></u></div></div><div class="t" id="deb"><b id="dq"></b>Risque de débordement<div class="tube"><i id="db"></i></div></div><button class="gros" id="ag"></button><div class="sec" id="as"></div></div>
 </div>
-<div class="pan" id="titre"><div class="car"><h1>Centrale Béton Vaison</h1><p>Montez dans un véhicule et roulez où vous voulez autour de Vaison-la-Romaine. Le chef vous attend au bureau avec une mission.</p><div class="mode"><div><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4"><circle cx="22" cy="22" r="17"/><path d="M22 22 6 19M22 22l16-3M22 22v17"/></svg>Volant à gauche</div><div><svg viewBox="0 0 44 44"><rect x="5" y="14" width="14" height="24" rx="4" fill="#8b9690"/><rect x="25" y="6" width="14" height="32" rx="4" fill="#4fd07f"/></svg>Frein et accélérateur à droite</div><div><svg viewBox="0 0 44 44" fill="none" stroke="#f6b21b" stroke-width="4" stroke-linecap="round"><circle cx="22" cy="22" r="17"/><path d="M22 12v10l7 5"/></svg>Suivez le GPS</div></div><div id="att"><i></i></div><button class="ok" id="go" disabled>Chargement…</button><p class="cr">Carte et vue aérienne © IGN, Licence Ouverte</p></div></div>
+<button id="pas" hidden>Passer</button>
+<div class="pan" id="titre"><div class="car"><h1>Centrale Béton Vaison</h1><p>Garez-vous au dépôt, puis choisissez : travailler pour Béton Vaison, ou venir commander en tant que client.</p><div class="mode"><div><svg viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4"><circle cx="22" cy="22" r="17"/><path d="M22 22 6 19M22 22l16-3M22 22v17"/></svg>Volant à gauche</div><div><svg viewBox="0 0 44 44"><rect x="5" y="14" width="14" height="24" rx="4" fill="#8b9690"/><rect x="25" y="6" width="14" height="32" rx="4" fill="#4fd07f"/></svg>Frein et accélérateur à droite</div><div><svg viewBox="0 0 44 44" fill="none" stroke="#f6b21b" stroke-width="4" stroke-linecap="round"><circle cx="22" cy="22" r="17"/><path d="M22 12v10l7 5"/></svg>Suivez le GPS</div></div><div id="att"><i></i></div><button class="ok" id="go" disabled>Chargement…</button><p class="cr">Carte et vue aérienne © IGN, Licence Ouverte</p></div></div>
 <div class="pan" id="bureau" hidden><div class="car"><div class="tete"><h2 id="jr">Journée</h2><div class="jh" id="jh"></div><div class="pc" id="bp"></div></div><div class="sv" id="sv"></div><button class="ok b" id="lb">Sortir en ville</button><div class="ong" id="ong"><button data-o="0">Planning</button><button data-o="1">Au choix</button><button data-o="2">Garage</button></div><ul class="lst" id="lst"></ul></div></div>
 <div class="pan" id="fiche" hidden><div class="car" id="fc"></div></div>
 <script src="lib/three.min.js"></script>
@@ -88,9 +90,15 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulat
 <script src="carte.js"></script>
 <script src="photos.js"></script>
 <script src="monde.js"></script>
+<script src="salles.js"></script>
+<script src="batiments.js"></script>
 <script src="vehicules.js"></script>
 <script src="gps.js"></script>
+<script src="humain.js"></script>
+<script src="humaine.js"></script>
+<script src="perso.js"></script>
 <script src="libre.js"></script>
+<script src="client.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

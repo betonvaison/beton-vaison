@@ -24,7 +24,7 @@ function guide(){const on=CHEM.length>1&&G.pla!==G.ph&&!(G.ph==='charger'&&!G.de
 /* ---------- Destinations ---------- */
 let VIL=null,PLA=null;function lieux(){if(PLA)return PLA;
   const libre=(x,z,r)=>{let b=[x,z],m=1e9;if(!CLAIR)clairiere();for(let i=-9;i<10;i++)for(let j=-9;j<10;j++){const d=Math.hypot(i,j),X=x+i,Z=z+j;if(d<m&&clair(X,Z)>r){m=d;b=[X,Z]}}return b},o=box(26,32);
-  PLA=[{n:'Centrale',cour:1,p:PARC('toupie').slice(0,2),r:9},{n:'Bureau',cour:1,p:libre(...box(31,30),2.6),r:8},{n:'Bascule',cour:1,p:BASC.slice(),r:7},{n:'Sables & graviers',cour:1,p:box(...QUAI),r:9}];BUR.p=PLA[1].p;/* les véhicules se garent un peu plus loin que la porte */PLA[1].p=libre(46,-21,3.5);PLA[1].r=6;return PLA}
+  PLA=[{n:'Centrale',cour:1,p:PARC('toupie').slice(0,2),r:9},{n:'Bureau',cour:1,p:libre(...box(31,30),2.6),r:8},{n:'Bascule',cour:1,p:BASC.slice(),r:7},{n:'Sables & graviers',cour:1,p:box(...QUAI),r:9}];BUR.p=BUV.R.p(5.15,4.15);/* les véhicules se garent un peu plus loin que la porte */PLA[1].p=libre(46,-21,3.5);PLA[1].r=6;return PLA}
 const BUR={p:[0,0]};
 function noeud(x,z){let b=0,m=1e18;for(let i=0;i<N.length;i++){const d=(N[i][0]-x)**2+(N[i][1]-z)**2;if(d<m&&SORT[i].some(e=>!RT[e].terre&&RT[e].w>=3)){m=d;b=i}}return b}
 /* mairies des communes, d'après l'API Découpage administratif */

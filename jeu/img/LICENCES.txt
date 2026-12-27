@@ -1,4 +1,4 @@
-Feuillages et herbe : EZ-Tree. Textures de sol : aframe-enviropacks (MIT), d'après Poly Haven (CC0). Ciel : @pmndrs/assets (CC0). Moteur : three.js (MIT).
+Feuillages et herbe : EZ-Tree. Textures de sol : aframe-enviropacks (MIT), d'après Poly Haven (CC0). Ciel : @pmndrs/assets (CC0). Moteur : three.js (MIT). Corps des personnages : MakeHuman / MPFB (CC0).
 
 MIT License
 
