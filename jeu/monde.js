@@ -266,7 +266,7 @@ class Bras{constructor(p,pl){this.pl=pl||Bras.PLI;this.g=new T3.Group();p.add(th
   repli(){this.pose(this.pl,.5)}}
 /* peinture blanche du bras : elle reste claire même à l'ombre */
 Bras.mat=()=>Bras.m||(Bras.m=(()=>{const m=MATN.clone();m.emissive=new T3.Color(.3,.3,.3);const f=MATN.onBeforeCompile;m.onBeforeCompile=(q,r)=>{if(f)f.call(m,q,r);q.fragmentShader=q.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb*vColor.rgb;')};m.customProgramCacheKey=()=>'bras';return m})());
-/* bras replié : sur la Pumi, à plat au-dessus de la cuve et de la cabine ; sur la pompe, couché au-dessus de la carrosserie. Tout passe sous la porte du hangar. */
+/* bras replié : sur le Pumi, à plat au-dessus de la cuve et de la cabine ; sur la pompe, couché au-dessus de la carrosserie. Tout passe sous la porte du hangar. */
 Bras.PLI=[[4,3.66,0],[-.42,3.72,0],[6.1,3.84,.06],[-.3,3.98,.34],[4.9,3.86,.44]];
 Bras.PLP=[[4,3.62,0],[-2,3.5,0],[3.2,3.16,.02],[-1.7,2.92,.06],[2.5,2.66,.1]];
 /* articulations pour atteindre un point (repère de l'engin) en passant par-dessus une maison */
@@ -274,7 +274,7 @@ Bras.vers=(x,y,z)=>{const b=[4,3.66,0],m=(t,h)=>[mix(b[0],x,t),h,mix(b[2],z,t)];
 /* pose l'engin sur le relief */
 const _a=new T3.Vector3(),_b=new T3.Vector3(),_c=new T3.Vector3(),_m=new T3.Matrix4();
 /* la route est posée 7 cm au-dessus du terrain, la cour non : les roues touchent toujours ce qu'on voit */
-function chaussee(E){if(E.hsx===undefined||ecart(E.x,E.z,E.hsx,E.hsz)>.8){const n=E.hsx===undefined||ecart(E.x,E.z,E.hsx,E.hsz)>8;E.hsx=E.x;E.hsz=E.z;const p=proche(E.x,E.z,r=>!(r.terre&&!r.nom)),r=p&&route(p.e);E.hv=r&&p.d<r.w/2+.5?.072:.012;if(n)E.hc=E.hv}return E.hc+=(E.hv-E.hc)*.12}
+function chaussee(E){if(E.hsx===undefined||ecart(E.x,E.z,E.hsx,E.hsz)>.8){const n=E.hsx===undefined||ecart(E.x,E.z,E.hsx,E.hsz)>8;E.hsx=E.x;E.hsz=E.z;const p=proche(E.x,E.z,r=>!(r.terre&&!r.nom)),r=p&&route(p.e);E.hv=r&&p.d<r.w/2+.5?.072:.012;if(n)E.hc=E.hv}return E.hc+=(E.hv-E.hc)*.3}
 function assise(E){const c=Math.cos(E.cap),s=Math.sin(E.cap),P=(a,b)=>{const X=E.x+c*a-s*b,Z=E.z+s*a+c*b;return sol(X,Z)+bosse(X,Z)},f=(P(E.avx,-1.1)+P(E.avx,1.1))/2,r=(P(E.arx,-1.1)+P(E.arx,1.1))/2,g=(P(E.avx,-1.1)+P(E.arx,-1.1))/2,d=(P(E.avx,1.1)+P(E.arx,1.1))/2,l=E.avx-E.arx,hc=chaussee(E);E.pente=(f-r)/l;
   _a.set(c,E.pente,s).normalize();_b.set(-s,(d-g)/2.2,c).normalize();_c.crossVectors(_b,_a).normalize();_b.crossVectors(_a,_c);_m.makeBasis(_a,_c,_b);E.g.quaternion.setFromRotationMatrix(_m);E.g.position.set(E.x,r-E.arx*E.pente+hc,E.z);if(E.rq)attelage(E);
   E.c.rotation.set(lim(E.rl,-.09,.09),0,lim(E.tg,-.05,.05));E.c.position.y=lim(E.bo,-.12,.14);if(E.rou){/* la caisse bouge sur ses ressorts, les roues restent au sol */const t=E.c.rotation.z=lim(E.tg,-.03,.03),r=E.c.rotation.x=lim(E.rl,-.05,.05),b=E.c.position.y=lim(E.bo,-.04,.05);for(const [p,,s,x] of E.rou){p.position.y=E.rou.R-b-x*t+p.position.z*r;p.rotation.x=-r}if(E.rou.o)E.rou.o.position.y=.03-b}for(const p of E.av)p.rotation.y=-E.br}

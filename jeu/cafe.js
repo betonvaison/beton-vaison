@@ -25,27 +25,27 @@ function coinCafe(){const g=new T3.Group(),L=new Lot(),bx=(x,h,z,w,ht,d,c)=>L.bo
   g.jet=new Lot().cyl(-.014,0,0,.0016,.0022,1,'#2c160a',8).cyl(.014,0,0,.0016,.0022,1,'#2c160a',8).fin(matB('coin'));g.jet.visible=false;g.add(g.jet);g.mor=[0,1].map(()=>{const c=new T3.Mesh(new T3.BoxGeometry(.015,.015,.015),new T3.MeshBasicMaterial({color:'#fbfaf5'}));c.visible=false;scene.add(c);return c});return g}
 /* éclairage simple cuit dans les couleurs : chaque face un peu plus claire ou plus sombre selon son orientation */
 function ombreFace(m){const n=m.geometry.attributes.normal,c=m.geometry.attributes.color;for(let i=0;i<n.count;i++){const k=.8+.2*Math.max(0,n.getY(i))+.08*n.getZ(i)-.05*Math.abs(n.getX(i));c.setXYZ(i,c.getX(i)*k,c.getY(i)*k,c.getZ(i)*k)}c.needsUpdate=true}
-/* ---------- Ce qu'on peut répondre au comptoir ---------- */
-function cafeB(){const C=CAF,sucre=n=>()=>{C.su=n;C.e=1;C.k=1;C.t=0;C.bu=1;SEC.i=0;dire(n?`${n===1?'Un sucre':'Deux sucres'}, c'est noté. Je vous le prépare.`:'Sans sucre, très bien. Je vous le prépare.','La secrétaire',3.5)};
-  return C.e===0&&!C.bu?[['Un café','v',()=>{C.e=4;C.t=0;dire('Avec plaisir ! Vous prenez du sucre ?','La secrétaire',8)}]]:C.e===4?[['Sans','v',sucre(0)],['1 sucre','v',sucre(1)],['2 sucres','v',sucre(2)]]:C.e===2?[['Prendre','v',()=>{C.e=3;C.t=0;C.de=null}]]:[]}
 /* ---------- La scène, image par image ---------- */
 function cafe(dt){const C=CAF,S=BUV.S,E=SEC;if(!E||!S)return;C.t+=dt;C.co=C.co||coinCafe();C.co.visible=BUV.g.visible;const T=C.g=C.g||gobelet(),W=(...a)=>S.p(...a),suite=k=>{C.k=k;C.t=0},vers=(p,v=5)=>{E.cap+=ang(Math.atan2(p[1]-E.z,p[0]-E.x),E.cap)*Math.min(1,dt*v)};
-  if(C.e&&(V!==pieton||!dansBureau(pieton.x,pieton.z))){C.e=0;C.k=0;lache_(pieton);pieton.geste=''}
+  if(C.e&&(V!==pieton||!dansBureau(pieton.x,pieton.z))){C.e=0;C.k=0;pieton.tb=undefined;lache_(pieton);pieton.geste=''}
   T.visible=C.e===3||C.e===2||C.e===1&&C.k>1;C.co.jet.visible=false;for(const m of C.co.mor)m.visible=false;
   if(C.e===1){const poste=()=>{E.v=0;foulee(E,dt)};
     if(C.k===1){E.geste='';if(promene(E,[W(3.05,1.65),W(...DEVANT)],dt,1.3)){suite(2);T.niv(0);T.ag.visible=false}}
-    else if(C.k===2){vers(W(BEC[0],BEC[2]));E.geste=C.t<1?'sert':'';poste();pose_(T,BEC[0],.953,BEC[2]);const v=lim((C.t-1.2)/3.4,0,1);T.niv(v);if(C.t>1&&!C.br){C.br=1;bip(140,3.6,'sawtooth',.008)}if(v>0&&v<1){const y=.953+.006+.056*v;C.co.jet.visible=true;C.co.jet.position.set(BEC[0],y,BEC[2]);C.co.jet.scale.y=1.086-y}if(C.t>5){C.br=0;suite(3)}}
-    else if(C.k===3){vers(W(BEC[0],BEC[2]));E.geste='sert';poste();if(C.t>.55){suite(C.su?4:5);E.i=0}}
-    else if(C.k===4){vers(W(3.3,4));E.geste='porte';poste();tient(E,T);E.g.updateMatrixWorld(true);for(let i=0;i<C.su;i++){const t=C.t-.6-i*.8,m=C.co.mor[i];if(t>-.35&&t<.32){m.visible=true;T.getWorldPosition(m.position);const h=t<0?.17:Math.max(.05,.17-4.9*t*t*1.2);m.position.y+=h;m.rotation.set(t*3,t*5,.3)}else if(t>=.32&&!(C.pl>i)){C.pl=i+1;bip(900,.04,'sine',.03)}}if(C.t>.6+C.su*.8)T.ag.visible=true;if(T.ag.visible)T.ag.rotation.y=C.t*9;if(C.t>1.6+C.su*.8){C.pl=0;T.ag.rotation.y=.4;suite(5);E.i=0}}
-    else{E.geste='porte';const f=promene(E,[W(3.2,1.7),W(...TENDRE)],dt,1.2);tient(E,T);if(f){C.e=2;C.t=0;dire(estClient()?'Voilà votre café. Attention, c\'est chaud.':'Voilà, tout chaud. Bonne route !','La secrétaire',5)}}}
-  if(C.e===2){vers([pieton.x,pieton.z]);E.geste='tend';E.v=0;foulee(E,dt);tient(E,T)}
+    else if(C.k===2){/* un gobelet pris sur la pile, posé sous le bec, le bouton, puis le café coule */const t=C.t,va=(a,h,b,k,p)=>{const q=W(a,b);E.vi=[q[0],205+h,q[1],p];E.vk=k;E.geste='atteint'};
+      if(t<1){vers(W(3.52,.6));va(3.47,1.06,.85,doux(0,.75,t))}else if(t<2.1){vers(W(BEC[0],BEC[2]-.2),4);const k=doux(1,1.9,t);va(mix(3.47,BEC[0],k),mix(1.1,1.0,k)+.05*Math.sin(k*3.14),mix(.85,BEC[2],k),1)}else if(t<3){const k=doux(2.15,2.6,t);va(mix(BEC[0],3.95,k),mix(1.0,1.2,k),mix(BEC[2],1.06,k),1-doux(2.8,3.1,t),1);if(t>2.65&&!C.br){C.br=1;bip(1100,.07,'sine',.04);bip(140,3.6,'sawtooth',.008,.15)}}else{E.geste=t>3.6&&t<5.6?'parle':'';regarde(E,pieton.x,pieton.z,dt)}
+      poste();if(t<.8)T.visible=false;else if(t<2.1){tient(E,T);T.niv(0)}else pose_(T,BEC[0],.953,BEC[2]);
+      const v=lim((t-3)/3.4,0,1);if(t>2.1)T.niv(v);if(v>0&&v<1){const y=.953+.006+.056*v;C.co.jet.visible=true;C.co.jet.position.set(BEC[0],y,BEC[2]);C.co.jet.scale.y=1.086-y}if(t>6.7){C.br=0;suite(3)}}
+    else if(C.k===3){vers(W(BEC[0],BEC[2]));const q=W(BEC[0],BEC[2]);E.vi=[q[0],206,q[1]];E.vk=doux(0,.55,C.t);E.geste='atteint';poste();if(C.t>.7){suite(C.su?4:5);E.i=0}}
+    else if(C.k===4){vers(W(3.3,4),3);E.geste='sucre';E.pi=Math.abs(Math.sin((C.t-.6)*3.9));poste();tient(E,T);E.g.updateMatrixWorld(true);for(let i=0;i<C.su;i++){const t=C.t-.6-i*.8,m=C.co.mor[i];if(t>-.35&&t<.32){m.visible=true;T.getWorldPosition(m.position);const h=t<0?.17:Math.max(.05,.17-4.9*t*t*1.2);m.position.y+=h;m.rotation.set(t*3,t*5,.3)}else if(t>=.32&&!(C.pl>i)){C.pl=i+1;bip(900,.04,'sine',.03)}}if(C.t>.6+C.su*.8)T.ag.visible=true;if(T.ag.visible)T.ag.rotation.y=C.t*9;if(C.t>1.6+C.su*.8){C.pl=0;T.ag.rotation.y=.4;suite(5);E.i=0}}
+    else{E.geste='porte';const f=promene(E,[W(3.2,1.7),W(...TENDRE)],dt,1.2);tient(E,T);if(f){C.e=2;C.t=0;dire(estClient()?'Voilà votre café. Attention, c\'est chaud.':'Voilà, tout chaud !','La secrétaire',5)}}}
+  if(C.e===2){vers([pieton.x,pieton.z]);E.geste='tend';E.v=0;foulee(E,dt);tient(E,T);if(C.t>.7){C.e=3;C.t=0;C.de=null;C.pr=0}}
   if(C.e===3){const P=pieton;if(!C.de){T.updateWorldMatrix(true,false);C.de=T.getWorldPosition(new T3.Vector3());lache_(E);E.geste='';E.i=0;C.k=6}
-    P.cap+=ang(Math.atan2(E.z-P.z,E.x-P.x),P.cap)*Math.min(1,dt*4);P.geste=C.t<1.3?'tend':C.t<2.2?'porte':'boit';poseH(P,P.ph,P.am||0,0);const b=P.geste==='boit'?.7*(P.bk||0):0;tient(P,T,b);if(C.t<.7){P.g.updateMatrixWorld(true);const f=T.getWorldPosition(new T3.Vector3()),k=doux(0,.7,C.t);scene.add(T);T.position.lerpVectors(C.de,f,k);T.rotation.set(0,.6,0)}T.niv(1-.8*doux(2.5,10,C.t));
-    if(C.t>10.5){C.e=0;P.geste='';lache_(P);scene.add(T);T.visible=false;dire('Merci, ça fait du bien.',estClient()?'Vous':'Le chauffeur',3)}}
+    P.cap+=ang(Math.atan2(E.z-P.z,E.x-P.x),P.cap)*Math.min(1,dt*4);/* on avance la main vers le gobelet, on le ramène à soi, puis on le boit par petites gorgées */if(C.t<.75){P.geste='atteint';P.vi=[C.de.x,C.de.y+.045,C.de.z];P.vk=doux(0,.6,C.t)}else P.geste=C.t<1.9?'porte':'boit';P.tb=C.t-1.9;poseH(P,P.ph,P.am||0,0);const b=P.geste==='boit'?.7*(P.bk||0):0;tient(P,T,b);if(C.t>1)E.geste=sousTitre.t>0?'parle':'';if(C.t<.7){P.g.updateMatrixWorld(true);const f=T.getWorldPosition(new T3.Vector3()),k=doux(0,.7,C.t);scene.add(T);T.position.lerpVectors(C.de,f,k);T.rotation.set(0,.6,0)}T.niv(1-.9*doux(5,16,C.t));
+    if(C.t>17.2){C.e=0;P.geste='';lache_(P);P.tb=undefined;scene.add(T);T.visible=false;if(estClient()||G.et!=='plan')dire('Merci, ça fait du bien.',estClient()?'Vous':'Le chauffeur',3)}}
   else if(pieton.geste&&C.e!==3)pieton.geste='';
   /* elle retourne à son poste */
   if(C.k===6||C.e===0&&ecart(E.x,E.z,...W(...POSTE))>.35){lache_(E);if(!E.geste||E.geste==='porte'||E.geste==='tend')E.geste='';if(C.k!==6){C.k=6;E.i=0}if(promene(E,[W(3.05,1.6),W(...POSTE)],dt,1.2))C.k=0}
   else if(!C.k&&C.e!==1)vers(W(3.1,4),2);
-  vapeur(T,T.visible&&(C.e!==1||C.k>2)&&!(C.e===3&&C.t>8));
+  vapeur(T,T.visible&&(C.e!==1||C.k>2)&&!(C.e===3&&C.t>13));
   /* le client à l'accueil a le sien */
   const L=VIE.cli,on=L&&L.e==='guichet'&&L.t>8&&L.p.g.visible;C.h=C.h||gobelet();C.h.visible=!!on;if(on){tient(L.p,C.h,.7*(L.p.bk||0));vapeur(C.h,1)}}

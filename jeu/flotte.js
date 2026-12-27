@@ -118,7 +118,7 @@ function chauffeurs(dt){if(!CHAUF.length)creeChauf();if(FILM&&!CEN.f){CEN.f=1;pl
     if(D.e!=='livre')for(const q of [-.9,1.4,3.6,5.5]){const [x,z]=loc(E,q,0);VIE.obs.push([x,z,1.3,E])}if(p.g.visible)VIE.obs.push([p.x,p.z,.3,p])}}
 function cacheChauf(){for(const D of CHAUF){if(D.site)continue;D.T.g.visible=false;D.p.g.visible=false}}
 /* balise de l'employé à pied : le camion qu'il faut prendre */
-function baliseCamion(){const b=BAL[2];if(!b)return;const c=!estClient()&&V===pieton&&!S.du&&MISS()[0];let E=null;if(c&&!FILM)E=c.mat?null:S.met==='pompe'||S.met==='pumi'?FLO[S.met]:FLO.toupie&&(FLO.toupie.q||0)>=Math.min(c.v,FLO.toupie.legal)-.35?FLO.toupie:FLO.pumi&&(FLO.pumi.q||0)>=c.v-.35?FLO.pumi:FLO.toupie;if(c&&c.mat&&!FILM)E=FLO[camPour(c.t)];b.visible=!!E;b.k=E?true:null;if(!E)return;const q=enBaie(E.x,E.z),p=q&&q[1]>1?HAN.R.p(PORTE_(q[0]),-1.6):loc(E,5,-2);b.position.set(p[0],204.6,p[1])}
+function baliseCamion(){const b=BAL[2];if(!b)return;const c=!estClient()&&V===pieton&&!S.du&&MISS()[0];let E=null;if(c&&!FILM)E=c.mat?null:S.met==='pompe'?FLO[pompeDe(c)]:FLO.toupie&&(FLO.toupie.q||0)>=Math.min(c.v,FLO.toupie.legal)-.35?FLO.toupie:FLO.pumi&&(FLO.pumi.q||0)>=c.v-.35?FLO.pumi:FLO.toupie;if(c&&c.mat&&!FILM)E=FLO[camPour(c.t)];b.visible=!!E;b.k=E?true:null;if(!E)return;const q=enBaie(E.x,E.z),p=q&&q[1]>1?HAN.R.p(PORTE_(q[0]),-1.6):loc(E,5,-2);b.position.set(p[0],204.6,p[1])}
 
 /* ---------- Reculer sous la centrale : une vue fixe et dégagée, deux lignes au sol, et le camion reste droit tout seul ---------- */
 /* a : distance à la trémie dans l'axe, b : écart de côté */

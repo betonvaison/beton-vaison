@@ -71,8 +71,13 @@ const cycle=(...K)=>{const n=K.length,T=[];for(let i=0;i<96;i++){const t=i/96;le
 /* avance du cycle pour une distance parcourue : la longueur d'enjambée grandit avec la vitesse */
 const allure=E=>{const v=Math.abs(E.v);return{pas:Math.PI*2/(v<2.6?lim(.72+.42*v,.8,1.75)*(E.H===HUMAINE?.94:1):mix(1.9,3.0,doux(2.6,5.2,v))),A:v<.08?0:lim(.35+v*.6,0,1),R:doux(2.3,3.6,v)}};
 const _ax=new T3.Vector3(),_qa=new T3.Quaternion(),_qb=new T3.Quaternion(),_X=new T3.Vector3(1,0,0),_Z=new T3.Vector3(0,0,1),TAU=Math.PI*2;
+/* pas sur place quand on tourne à l'arrêt */
+function pivote(E,dt){const w=E.cq===undefined||dt<=0?0:ang(E.cap,E.cq)/dt;E.cq=E.cap;E.wq=(E.wq||0)+(lim(w,-4,4)-(E.wq||0))*Math.min(1,dt*8);return E.v<.25?lim((Math.abs(E.wq)-.35)/2.4,0,.8):0}
+/* aucun geste ne démarre ni ne s'arrête d'un coup : chaque articulation glisse vers sa nouvelle position */
+const _FO=['brasD','avantD','brasG','avantG','dos','torse','tete','mainG'];
+function lisseOs(E,X){const t=temps,d=t-(E.ft??-9),F=E.fq||(E.fq=_FO.map(()=>new T3.Quaternion()));E.ft=t;const k=d<0||d>.4?1:1-Math.exp(-d*(E.co>.3?16:E.am>.4?12:8.5));_FO.forEach((n,i)=>{const q=X[n].quaternion;if(k<1)q.copy(F[i].slerp(q,k));else F[i].copy(q)})}
 function poseH(E,ph,A,R=0){const X=E.X,r=temps*1.6+(E.dec||(E.dec=Math.random()*9)),im=1-A,j=E.H.j,t0=ph/TAU,cou=(k,t)=>mix(MARCHE[k](t),COURSE[k](t),R),amp=mix(.72,1,A);let bas=9;
-  const roul=A*mix(.05,.075,R)*Math.sin(TAU*(t0-.05)),tour_=A*mix(.075,.12,R)*Math.cos(TAU*t0);
+  const roul=A*mix(.05,.075,R)*Math.sin(TAU*(t0-.05))+im*.035*Math.tanh(4*Math.sin(r*.19)),tour_=A*mix(.075,.12,R)*Math.cos(TAU*t0);
   for(const [n,d] of [['G',1],['D',-1]]){const t=d<0?t0:t0+.5,h=A*(amp*cou('h',t)-.06)+im*(.012*Math.sin(r*.31+d)+(d<0?.035:-.02)),k=-(A*Math.max(0,cou('g',t)*mix(.85,1,A)-.05)+im*(d<0?.07:.02)),c=A*cou('c',t)+im*-(h+k);
     X['cuisse'+n].rotation.set(-d*(.03*im+mix(.065,.09,R)*A)-roul,-tour_*.6,h);X['mollet'+n].rotation.set(d*.03*A,0,k);X['pied'+n].rotation.set(d*(.015*im+.03*A)+.2*roul,-d*.05*A,c);
     /* hauteur du talon et de la pointe sous la hanche */
@@ -81,9 +86,9 @@ function poseH(E,ph,A,R=0){const X=E.X,r=temps*1.6+(E.dec||(E.dec=Math.random()*
     const a=X['bras'+n],e=X['avant'+n],ba=-A*mix(.36,.74,R)*Math.cos(TAU*(t-.03))+A*mix(.0,-.2,R)+im*Math.sin(r*.6+d)*.012-.03;_qa.setFromAxisAngle(_Z,ba);_qb.setFromAxisAngle(_X,-d*(mix(.52,.42,R*A)+im*Math.sin(r)*.006));a.quaternion.copy(_qa).multiply(_qb);/* coude : dans le plan du bras et de l'avant ; en courant, plié à angle droit */_ax.set(0,-d*mix(.66,.42,R*A),mix(.75,.9,R*A)).normalize();
     e.quaternion.setFromAxisAngle(_ax,-.8+im*.33+A*mix(.24+.2*Math.max(0,-Math.cos(TAU*(t-.08))),1.85-.22*Math.cos(TAU*(t-.03)),R));X['main'+n].rotation.set(0,0,mix(-.1-.08*A*Math.sin(TAU*t),.12,R*A))}
   X.bassin.rotation.set(roul,tour_,0);X.bassin.position.set(j[0][0],j[0][1],j[0][2]+A*mix(.022,.01,R)*Math.cos(TAU*(t0-.3)));
-  X.dos.rotation.set(-roul*.8,-tour_*.9,-.02*im-A*mix(.02,.13,R));X.torse.rotation.set(-roul*.3,-tour_*1.15,.012*im*Math.sin(r)-A*mix(.01,.1,R));
+  X.dos.rotation.set(-roul*.8,-tour_*.9,-.02*im-A*mix(.02,.13,R));/* on se penche un peu dans les virages, et on respire */X.dos.rotation.x+=lim((E.wq||0)*Math.abs(E.v||0)*.028,-.13,.13);X.torse.rotation.set(-roul*.3,-tour_*1.15,.012*im*Math.sin(r)-A*mix(.01,.1,R));
   X.tete.rotation.set(roul*.1,tour_*1.0+im*Math.sin(r*.23)*(E.reg==null?.16:.02)+(E.rg||0),A*mix(.02,.19,R)-.01*im*Math.sin(r));
-  E.c.position.y=-bas+R*A*.075*Math.max(0,Math.sin(TAU*(2*t0-.55)));E.c.rotation.z=0;if(E.geste)GESTE[E.geste](E,X,temps)}
+  E.c.position.y=-bas+R*A*.075*Math.max(0,Math.sin(TAU*(2*t0-.55)));E.c.rotation.z=0;if(E.geste)GESTE[E.geste](E,X,temps+(E.dec||0)*(E.geste==='boit'?0:1));lisseOs(E,X)}
 /* tient un gobelet dans la main droite : doigts refermés, main tournée pour que le gobelet reste droit (pen : on l'incline vers la bouche) */
 /* le bras droit amène le bord du gobelet à la bouche (k de 0 à 1), coude vers le bas */
 function bouche(E,g,k,T){const j=E.H.j,X=E.X,V3=q=>new T3.Vector3(...q),S=V3(j[7]),u=V3(j[8]).sub(S),f=V3(j[9]).sub(V3(j[8])),a=u.length(),b=f.length(),W=E.H===HUMAINE?[.118,1.452,0]:[.122,1.57,0],pen=.35+.35*k,c=g.position.clone().applyQuaternion(T),h=new T3.Vector3(-Math.sin(pen)*.08-Math.cos(pen)*.036,Math.cos(pen)*.08-Math.sin(pen)*.036,0);
@@ -100,11 +105,16 @@ function vers(E,W,k,F,N){const j=E.H.j,X=E.X,V3=q=>new T3.Vector3(...q),S=V3(j[7
   const M=PAUME[E.H===HUMAINE?1:0],A=V3(F).normalize(),B=V3(N);B.addScaledVector(A,-B.dot(A)).normalize();const m=new T3.Matrix4().makeBasis(V3(M.F),V3(M.N),V3(M.W).negate()),qi=new T3.Quaternion().setFromRotationMatrix(m).invert(),T=new T3.Quaternion().setFromRotationMatrix(m.makeBasis(A,B,A.clone().cross(B))).multiply(qi),c=new T3.Quaternion();for(const o of ['bassin','dos','torse','brasD','avantD'])c.multiply(X[o].quaternion);X.mainD.quaternion.slerp(c.invert().multiply(T),k)}
 /* gestes : parler avec les mains, travailler à l'établi, pelleter, faire signe à un chauffeur */
 const leve=(X,n,ba,co,ec=.5)=>{const d=n==='G'?1:-1;_qa.setFromAxisAngle(_Z,ba);_qb.setFromAxisAngle(_X,-d*ec);X['bras'+n].quaternion.copy(_qa).multiply(_qb);_ax.set(0,-d*.66,.75);X['avant'+n].quaternion.setFromAxisAngle(_ax,co)},
- GESTE={boit(E,X,t){const k=E.bk=doux(.1,.75,Math.sin(t*1.15));leve(X,'D',.12,.75,.42);X.tete.rotation.z+=.1*k-.02},
+ GESTE={/* boire : on souffle dessus, une gorgée, on redescend, on souffle un peu */boit(E,X,t){const s=E.tb??t%5.2,c=(s-2.2)%4.3,h=s<2.2?.62*doux(.3,1,s)*(1-doux(1.7,2.2,s)):doux(.2,1.05,c)*(1-doux(2,2.9,c)),k=E.bk=h;leve(X,'D',.12+.05*k,.75,.42);leve(X,'G',.1+.03*Math.sin(t*.9),.3,.35);X.tete.rotation.z+=s<2.2?-.1*k:.17*k*doux(1,1.5,c)-.05*k;X.dos.rotation.z+=.03*k;X.torse.rotation.y+=.05*Math.sin(t*.6)},
   porte(E,X,t){leve(X,'D',.12,.75,.42)},
+  /* la main droite va à un point précis de la pièce (E.vi : x, hauteur, z du monde ; E.vk : de 0 à 1) */
+  atteint(E,X){const v=E.vi;if(!v)return;const c=Math.cos(E.cap),s=Math.sin(E.cap),a=v[0]-E.x,b=v[2]-E.z,u=a*c+b*s,w=-a*s+b*c,y=v[1]-E.g.position.y-E.c.position.y,d=Math.hypot(u,w)||1;vers(E,[u-u/d*.09,y,w-w/d*.09],E.vk??1,[u/d,-.05,w/d],v[3]?[0,-1,0]:[w/d,0,-u/d]);X.dos.rotation.z-=.12*(E.vk??1);X.tete.rotation.z-=.14*(E.vk??1)},
+  sucre(E,X,t){leve(X,'D',.3,.95,.2);const p=E.pi||0;leve(X,'G',.5+.1*p,.95-.1*p,.78);X.tete.rotation.z-=.24},
+  pointe(E,X,t){const h=CHEF&&CHEF.ho,c=Math.cos(E.cap),s=Math.sin(E.cap),a=h?h[0]-E.x:c,b=h?h[1]-E.z:s,u=a*c+b*s,w=-a*s+b*c,d=Math.hypot(u,w)||1;vers(E,[.55*u/d,1.42+.012*Math.sin(t*2),.12+.55*w/d],1,[u/d,.04,w/d],[0,-1,0]);X.torse.rotation.y-=.25*w/d;X.tete.rotation.y-=.3*w/d},
   tend(E,X,t){leve(X,'D',.78,.3+.02*Math.sin(t*1.6),.2);X.dos.rotation.z-=.06;X.tete.rotation.z-=.05},
   sert(E,X,t){leve(X,'D',.95,.35+.1*Math.sin(t*3),.15);leve(X,'G',.3,.6);X.tete.rotation.z-=.15},
-  parle(E,X,t){const s=Math.sin(t*3.1),c=Math.sin(t*1.7);leve(X,'D',.42+.16*s,-.1+.5+.25*c);leve(X,'G',.22+.1*c,.35+.15*s);X.tete.rotation.z+=.05*Math.sin(t*2.3);X.torse.rotation.y+=.04*c},
+  /* parler : les mains accompagnent les phrases, puis se reposent */
+  parle(E,X,t){const e=.35+.65*doux(-.35,.5,Math.sin(t*.83)+.35*Math.sin(t*1.9)),f=.25+.75*doux(-.2,.6,Math.sin(t*.61+2)),s=Math.sin(t*2.6)+.4*Math.sin(t*4.3+1),c=Math.sin(t*1.7)+.3*Math.sin(t*3.7);leve(X,'D',.1+e*(.3+.1*s),.2+e*(.45+.18*c),.42);leve(X,'G',.05+f*(.22+.07*c),.15+f*(.4+.12*s),.45);X.tete.rotation.z+=.035*Math.sin(t*2.3)+.03*Math.sin(t*5.1)*e;X.tete.rotation.y+=.05*Math.sin(t*.9);X.torse.rotation.y+=.05*c*e;X.dos.rotation.z-=.02*e},
   travail(E,X,t){const s=Math.sin(t*4.2),c=Math.sin(t*2.6);leve(X,'D',.72+.12*s,.45+.2*s);leve(X,'G',.7+.08*c,.5+.12*c);X.tete.rotation.z-=.28;X.dos.rotation.z-=.08},
   clavier(E,X,t){const s=Math.sin(t*17),c=Math.sin(t*13+1);leve(X,'D',.5+.012*s,.72+.02*s);leve(X,'G',.5+.012*c,.72+.02*c);X.tete.rotation.z-=.22+.05*Math.sin(t*.7)},
   pelle(E,X,t){const s=Math.sin(t*2.1);leve(X,'D',.75+.35*s,.3);leve(X,'G',.95+.35*s,.1);X.dos.rotation.z-=.22-.12*s;X.torse.rotation.y+=.3*Math.max(0,s);X.tete.rotation.z-=.15},

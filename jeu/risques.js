@@ -21,7 +21,7 @@ function chute(E,dt){const c=E.cou;if(c.dep){if(DEP)depanne(dt);return}c.t+=dt;E
 function releve(E){E.cou=null;E.ren=0;for(const o of E.g.children)if(o.geometry&&o.geometry.type==='PlaneGeometry')o.visible=true;assise(E)}
 /* ---------- L'appel au patron ---------- */
 const telJP=(l,b)=>`<div class="tel"><div class="tq"><img src="img/patron.webp" width="60" height="60" alt=""><div><b>Jean-Philippe</b><span>Le patron</span></div></div>${l.map(([q,t])=>`<p class="${q?'moi':'lui'}">${t}</p>`).join('')}</div>${b}`;
-function appelJP(E){const nom=E.ben?'Le camion benne':E.t==='pumi'?'La Pumi':'La toupie',e=E.ben?'':'e',per=E.cou.q,n=S.cou=(S.cou||0)+1;S.col=1;garde();
+function appelJP(E){const nom=E.ben?'Le camion benne':E.t==='pumi'?'Le Pumi':'La toupie',e=E.ben?'':'e',per=E.cou.q,n=S.cou=(S.cou||0)+1;S.col=1;garde();
   fiche(`<h2>${nom} est couché${e}</h2><p>Virage pris trop vite${per>.5?`, avec ${fr(per)} ${E.beton?'m³ de béton':'t'} derrière`:''}. Personne n'est blessé, mais il faut prévenir le patron. Il ne va pas être content.</p><button class="ok" data-f="a">Appeler Jean-Philippe</button>`,{a(){
     fiche(telJP([[0,'Ça sonne…']],''),{});for(const t of [0,.45,1.6,2.05])bip(440,.4,'sine',.07,t);setTimeout(()=>{if(E.cou)decroche()},2700)}});
   const L1=n===1?'Quoi ?! Couché ? Tu as couché mon camion ?! Mais qu\'est-ce que tu as fabriqué !':n===2?'Encore ?! Tu te moques de moi ? Deux camions couchés !':`Ah non ! Non, non et non ! ${n} fois ! Tu veux couler la maison ou quoi ?!`,
