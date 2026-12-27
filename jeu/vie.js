@@ -78,7 +78,7 @@ function vivants(dt){const p=pieton,pl=sousTitre.t>0?$('stt').textContent:'';for
   cafe(dt)}
 /* ---------- Le patron fait le tour du parc ; il revient devant le bureau dès qu'on a besoin de lui ---------- */
 const RONDE=()=>[[box(21,17),'regarde'],[BUV.R.p(9.5,7),'parle'],[HAN.R.p(24,-5),'regarde'],[box(24,33),'regarde'],[HAN.R.p(38,-7),'parle'],[[22,-36],'signe'],[box(20.5,8),'regarde'],[[46,-20],'']];
-function patron(dt){const e=CHEF;if(!e||!e.ho)return;const d=ecart(V.x,V.z,e.x,e.z),b=!estClient()&&(S.du||!S.mis.length)||FILM,lo=ecart(e.x,e.z,...e.ho)>.5;if(e.sal){VIE.obs.push([e.x,e.z,.3,e]);return}
+function patron(dt){const e=CHEF;if(!e||!e.ho)return;const d=ecart(V.x,V.z,e.x,e.z),b=!estClient()&&(S.du||besoinPlan()&&!ACCUEIL)||FILM,lo=ecart(e.x,e.z,...e.ho)>.5;if(e.sal){VIE.obs.push([e.x,e.z,.3,e]);return}
   if(b&&lo&&(d>75||FILM)){[e.x,e.z]=e.ho;e.cap=e.hc;e.r=null;e.v=0}
   const pres_=d<2.3&&V===pieton,vh=V!==pieton&&d<9&&Math.abs(V.v)>.5;if(pres_||vh){e.v=0;e.att=Math.max(e.att||0,1.5);if(pres_)e.cap+=ang(Math.atan2(V.z-e.z,V.x-e.x),e.cap)*Math.min(1,dt*4);foulee(e,dt)}
   else if(e.r){if(e.rb!==!!b){e.r=null;e.att=0}else if(promene(e,e.r,dt,b?1.9:1.3)){e.r=null;e.att=b?1:6+Math.random()*7}}
@@ -104,8 +104,8 @@ function chemins(){const c=Math.cos(BQ),s=Math.sin(BQ),B=d=>[BASC[0]+c*d,BASC[1]
 function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,n:0,S:chemins()};C.l='pause'}C.ch=charg;
   const L=C.ch,d=ecart(V.x,V.z,38,-45);C.t+=dt;const chez=ecart(L.x,L.z,...bt(21.6,13.5))<1&&Math.abs(ang(L.cap,RC))<.2;
   /* l'unique chargeuse du parc : un collègue la range quand vous l'avez laissée ailleurs et que vous êtes loin */if(C.l==='pause'&&!chez&&V!==charg&&!(vouloir&&vouloir())&&G.libre&&ecart(V.x,V.z,L.x,L.z)>70)rangeCharg();
-  const occ=vouloir&&vouloir()||V===charg||G.c&&G.c.mat;/* le joueur a besoin de la place : on ne le gêne pas */
-  if(C.e==='loin'){if(C.t>0&&d<240&&!FILM&&!occ&&chez){C.p=VENTE[C.n%2];const E=petiteBenne(['#eef0ee','#3d5a78','#8a1c20'][C.n%3],'GK-'+(210+C.n*53)%900+'-LM');C.n++;if(C.v){scene.remove(C.v.g)}C.v=E;for(const m of E.tas.children)m.material.color.set(C.p[1]);E.sd=0;E.v=8;C.e='entre';C.bl=0;C.k=0;[E.x,E.z]=C.S.entre.T.at(0);const q=C.S.entre.T.at(2);E.cap=Math.atan2(q[1]-E.z,q[0]-E.x)}
+  const occ=vouloir&&vouloir()||G.c&&G.c.mat,emp=!estClient()&&G.libre&&ecart(V.x,V.z,L.x,L.z)<130,met=S.met==='charge'&&emp;if(met&&C.e==='loin'&&C.t<-6)C.t=-6;/* le joueur a besoin de la place : on ne le gêne pas */
+  if(C.e==='loin'){if(C.t>0&&d<240&&!FILM&&!occ&&(chez||V===charg)){{const t=S.met==='charge'&&!estClient()&&resteP()[0];C.p=t?VENTE[t.mat==='sable'?0:1]:VENTE[C.n%2]}const E=petiteBenne(['#eef0ee','#3d5a78','#8a1c20'][C.n%3],'GK-'+(210+C.n*53)%900+'-LM');C.n++;if(C.v){scene.remove(C.v.g)}C.v=E;for(const m of E.tas.children)m.material.color.set(C.p[1]);E.sd=0;E.v=8;C.e='entre';C.bl=0;C.k=0;E.tq=0;if(emp&&!besoinPlan()&&(V===pieton&&!S.mis.length||V===charg))setTimeout(()=>dire(`Un client arrive pour du ${C.p[0].toLowerCase()}. Tu le charges ?`,'Jean-Philippe',4),1500);[E.x,E.z]=C.S.entre.T.at(0);const q=C.S.entre.T.at(2);E.cap=Math.atan2(q[1]-E.z,q[0]-E.x)}
     return}
   const E=C.v;if(d>430){C.e='loin';C.t=-15;E.g.visible=false;if(C.l!=='pause')rangeCharg();C.l='pause';return}
   const voit=(X,r,av,o)=>{const k=r?-1:1,c=Math.cos(X.cap)*k,s=Math.sin(X.cap)*k,p=av.map(q=>[X.x+c*q,X.z+s*q]);return gene(p,1.9)||W.obs.some(q=>q[3]!==X&&p.some(z=>ecart(q[0],q[1],...z)<q[2]+1.15))||(o&&p.some(z=>ecart(o.x,o.z,...z)<2.6))};
@@ -114,21 +114,30 @@ function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,
   else if(C.e==='tare'){if(C.t>4.2){suite('va');if(d<70)bip(880,.12,'sine',.03)}}
   else if(C.e==='va'){if(avance(C.S.va,4.2))suite('recule')}
   else if(C.e==='recule'){if(d<60&&(C.bi=(C.bi||0)-dt)<0){C.bi=.8;bip(1150,.25,'square',.01)}if(avance(C.S.recule,1.5))suite('charge')}
-  else if(C.e==='charge'){if(C.k===1&&C.t>1.4||C.l==='pause'&&C.t>90)suite('sort')}
+  else if(C.e==='charge'){if(C.k===1&&C.t>1.8||C.l==='pause'&&C.t>(V===charg?240:90))suite('sort')}
   else if(C.e==='sort'){if(avance(C.S.sort,3.8))suite('plein')}
   else if(C.e==='plein'){if(C.t>5.2){suite('part');if(d<70)bip(880,.12,'sine',.03)}}
   else if(C.e==='part'){if(avance(C.S.part,8.5)){C.e='loin';C.t=-45;E.g.visible=false;return}}
   /* la chargeuse : elle suit le client, prend dans la case, lève, vide, puis revient */
   const bras=(b,g)=>{L.bb+=lim(b-L.bb,-.5*dt,.5*dt);L.gg+=lim(g-L.gg,-1.1*dt,1.1*dt);L.bras.rotation.z=L.bb;L.godet.rotation.z=-L.gg;return Math.abs(b-L.bb)+Math.abs(g-L.gg)<.05},rou=(S,v)=>rail(L,S,dt,voit(L,S.r,S.r?[4.4,6]:C.l==='porte'?[]:[5,7],C.l==='suit'&&C.e==='va'?E:null)?0:v,1.6),pas_=l=>{C.l=l;C.lt=0;L.sd=0;L.v=0};C.lt=(C.lt||0)+dt;if(d<60&&C.l!=='pause'&&(C.m=(C.m||0)-dt)<0){C.m=.3;bip(62+L.v*9,.3,'sawtooth',.007)}
-  if(C.l==='pause'){if(chez&&V!==charg)bras(.05,.3);if(chez&&V!==charg&&(C.e==='va'&&E.sd>30||C.e==='recule'||C.e==='charge')&&!C.k)pas_('suit')}
+  if(C.l==='pause'){if(chez&&V!==charg)bras(.05,.3);if(chez&&V!==charg&&(C.e==='va'&&E.sd>30||C.e==='recule'||C.e==='charge')&&!C.k&&(!emp||C.e==='charge'&&C.t>(met?45:16)))pas_('suit')}
   else if(C.l==='suit'){const r=C.S.suit.T.L-L.sd;bras(r<9?0:.25,r<9?.65:.1);const stop=C.e==='va'&&r<10?0:3.1;if(rou(C.S.suit,r<4?1.3:stop))pas_('prend')}
   else if(C.l==='prend'){if(bras(.22,-.15)&&C.lt>1.2)pas_('rec');L.charge.scale.set(1,1,1);for(const m of L.charge.children)if(m.material.color){if(!m.mm)m.material=m.mm=m.material.clone();m.material.color.set(C.p[1])}L.charge.visible=C.lt>.35;if(C.lt<.9&&Math.random()<.4)part(L.x+Math.cos(L.cap)*3.7,L.g.position.y+.8,L.z+Math.sin(L.cap)*3.7,Math.random()-.5,.8,Math.random()-.5,.09,C.p[1],.6)}
   else if(C.l==='rec'){bras(.45,-.15);if(rou(C.S.rec,2.4))pas_('leve')}
   else if(C.l==='leve'){if(bras(.95,-.15)&&C.e==='charge')pas_('porte')}
   else if(C.l==='porte'){bras(.95,-.15);if(rou(C.S.porte,1.9))pas_('vide')}
-  else if(C.l==='vide'){const f=bras(.95,1.05);if(C.lt>.9){L.charge.visible=C.lt<1.7;E.tas.visible=true;E.tas.scale.y=Math.max(.1,doux(.9,2.6,C.lt));if(C.lt<2.4)for(let i=0;i<2;i++){const x=L.x+Math.cos(L.cap)*3.7,z=L.z+Math.sin(L.cap)*3.7;part(x+(Math.random()-.5)*1.1,L.g.position.y+2.5,z+(Math.random()-.5)*1.1,0,-.4,0,.09+.06*Math.random(),C.p[1],.55)}E.c.position.y=-.04*doux(.9,2.2,C.lt)}if(f&&C.lt>3){pas_('repart');C.k=1;C.t=0}}
+  else if(C.l==='vide'){const f=bras(.95,1.05);if(C.lt>.9){L.charge.visible=C.lt<1.7;E.tas.visible=true;E.tas.scale.y=Math.max(.1,doux(.9,2.6,C.lt));if(C.lt<2.4)for(let i=0;i<2;i++){const x=L.x+Math.cos(L.cap)*3.7,z=L.z+Math.sin(L.cap)*3.7;part(x+(Math.random()-.5)*1.1,L.g.position.y+2.5,z+(Math.random()-.5)*1.1,0,-.4,0,.09+.06*Math.random(),C.p[1],.55)}E.c.position.y=-.04*doux(.9,2.2,C.lt)}if(f&&C.lt>3){pas_('repart');C.k=1;C.t=0;E.tq=1.06}}
   else if(C.l==='repart'){bras(L.sd>3?.05:.95,.2);if(rou(C.S.repart,2.4)){pas_('pause')}}
   {const c=Math.cos(E.cap),s=Math.sin(E.cap);for(const q of [-1.7,0,1.7])W.obs.push([E.x+c*q,E.z+s*q,1.05,E])}if(C.l!=='pause')obsL(L)}
 function rangeCharg(){poseE(charg,[...bt(21.6,13.5),RC]);charg.plein=0;charg.bb=.05;charg.gg=.3;charg.charge.visible=false;poseBras(.05,.3)}
 const chargOcc=()=>!!(VIE.ben&&VIE.ben.l!=='pause');
 function obsL(L){const c=Math.cos(L.cap),s=Math.sin(L.cap);for(const q of [-1.6,.6,2.8])VIE.obs.push([L.x+c*q,L.z+s*q,1.3,L])}
+
+/* ---------- Servir le client à la chargeuse ---------- */
+/* le client en petite benne qui attend d'être servi : ce qu'il veut, et s'il est en place */
+function clientBen(){const C=VIE.ben;if(!C||!C.v||estClient()||!['entre','tare','va','recule','charge'].includes(C.e)||C.l!=='pause')return null;return{C,mat:C.p[0].toLowerCase(),ici:C.e==='charge'}}
+const surClient=(k,x,z)=>[-2.1,-1.3,-.5,.2].some(o=>ecart(k.C.v.x+Math.cos(k.C.v.cap)*o,k.C.v.z+Math.sin(k.C.v.cap)*o,x,z)<1.35);
+function sertClient(k,q){const E=k.C.v;E.tq=(E.tq||0)+q;E.tas.visible=true;for(const m of E.tas.children)m.material.color.set(k.C.p[1]);E.tas.scale.y=Math.max(.1,Math.min(1,E.tq));E.c.position.y=-.045*Math.min(1,E.tq);if(E.tq>=1&&!k.C.k){k.C.k=1;k.C.t=0;S.p+=15;garde();joie();dire('Stop, c\'est parfait ! Merci, bonne journée.','Le client',3.5);const fp=S.met==='charge'?faitP('client'):'';bandeau('Client servi','+15 pièces',[fp||`1 t de ${k.mat}`]);missions()}}
+/* le tas résiste : plus le godet se remplit, plus il faut pousser ; le moteur peine, les roues patinent */
+function resiste(E,src,bas,cg,dt,x,z){if(!src||E.v<=0)return;const r=E.plein/cg,haut=!bas;if(haut&&(src.k||ecart(x,z,...CASES[src.mat])>2.2))return;const vm=haut?.25:r>=.999?0:mix(1.15,.28,Math.pow(r,.6));if(E.v>vm)E.v+=(vm-E.v)*Math.min(1,dt*8);if(!T.gaz)E.v=Math.max(0,E.v-2.6*dt);if(!T.gaz)return;
+  E.vb+=Math.sin(temps*41)*(.03+.07*r);for(const [o,s] of E.roues)o.rotation.z-=s*dt*(.4+2.6*r);if((resiste.t=(resiste.t||0)-dt)<0){resiste.t=.14;bip(74-22*r+Math.random()*6,.24,'sawtooth',.03+.03*r);if(r>.45)for(const s of [1.2,-1.2])part(E.x-Math.cos(E.cap)*1.5-Math.sin(E.cap)*s,E.g.position.y+.12,E.z-Math.sin(E.cap)*1.5+Math.cos(E.cap)*s,-Math.cos(E.cap)*1.4,.5,-Math.sin(E.cap)*1.4,.09,'#b9ab90',.45)}}

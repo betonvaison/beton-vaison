@@ -116,7 +116,7 @@ const kgPers=p=>p.kg||(p.kg=60+Math.floor(Math.random()*31));
 function pesee(dt){pesee.t=(pesee.t||0)-dt;if(pesee.t<=0){pesee.t=.12;let s=0;if(V&&ecart(V.x,V.z,...BASC)<140){const sur=sur_,vu=new Set(),v=(E,kg,X)=>{if(!E||!E.g||!E.g.visible||vu.has(E)||ecart(E.x,E.z,...BASC)>22)return;vu.add(E);const g=GAB[E.t]||[-1.5,2],P=X||ESS[E.t]||[0,1,2,3,4].map(i=>mix(g[0]+.9,g[1]-1.3,i/4));let k=0;for(const q of P)if(sur(E.x+Math.cos(E.cap)*q,E.z+Math.sin(E.cap)*q))k++;s+=kg*k/P.length};
       const beton=(t,q)=>KG[t]+(q||0)*(t==='toupie'||t==='pumi'?KGM3:1000);
       if(camion&&!FLO[camion.t])v(camion,beton(camion.t,G.q));for(const k in FLO){const E=FLO[k];v(E,beton(E.t,E===camion?E.t==="auto"?0:G.q:E.q||0))}if(charg)v(charg,KG.chargeuse+(charg.plein||0)*1000);for(const D of CHAUF)v(D.T,beton('toupie',D.q));if(LIV&&LIV.E)v(LIV.E,beton(LIV.E.t,LIV.q));
-      if(VIE.ben&&VIE.ben.v)v(VIE.ben.v,KG.vl+(VIE.ben.v.tas.visible?1060:0),[-1.4,1.6]);if(VIE.cli&&VIE.cli.v)v(VIE.cli.v,VIE.nc%CLI.length===1?KG.vl:KG.cli);
+      if(VIE.ben&&VIE.ben.v)v(VIE.ben.v,KG.vl+(VIE.ben.v.tq||0)*1000,[-1.4,1.6]);if(VIE.cli&&VIE.cli.v)v(VIE.cli.v,VIE.nc%CLI.length===1?KG.vl:KG.cli);
       const gens=new Set([...GENS,...CHAUF.map(D=>D.p),V===pieton?pieton:null]);if(!s)for(const p of gens)if(p&&(p!==pieton||V===pieton)&&p.g.visible&&sur(p.x,p.z))s+=kgPers(p)}pesee.c=s;pesee.moi=!!(V&&ecart(V.x,V.z,...BASC)<12&&(V.t&&V!==pieton?ecart(V.x+Math.cos(V.cap)*2,V.z+Math.sin(V.cap)*2,...BASC)<5:sur_(V.x,V.z)))}
   const c=pesee.c||0;pesee.v=(pesee.v||0)+(c-(pesee.v||0))*Math.min(1,dt*5);if(Math.abs(c-pesee.v)<(c<300?.6:14))pesee.v=c;affiche(pesee.v)}
 const poidsTotal=()=>Math.round((KG[camion.t]+G.q*(camion.ben?1000:KGM3))/20)*20;
