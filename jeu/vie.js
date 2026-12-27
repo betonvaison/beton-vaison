@@ -110,14 +110,13 @@ function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,
   const E=C.v;if(d>430){C.e='loin';C.t=-15;E.g.visible=false;if(C.l!=='pause')rangeCharg();C.l='pause';return}
   const voit=(X,r,av,o)=>{const k=r?-1:1,c=Math.cos(X.cap)*k,s=Math.sin(X.cap)*k,p=av.map(q=>[X.x+c*q,X.z+s*q]);return gene(p,1.9)||W.obs.some(q=>q[3]!==X&&p.some(z=>ecart(q[0],q[1],...z)<q[2]+1.15))||(o&&p.some(z=>ecart(o.x,o.z,...z)<2.6))};
   const avance=(S,vm)=>{let b=voit(E,S.r,S.r?[3.6,5]:[4.2,6.2,8.4]);if(b){C.bl+=dt;if(C.bl>9){b=false;if(C.bl>12)C.bl=0}}else C.bl=Math.max(0,C.bl-dt*.5);const T=S.T;let v=vm;for(const q of [3,6,10]){const a=T.at(E.sd+q-2),m=T.at(E.sd+q),z=T.at(E.sd+q+2),h=Math.abs(ang(Math.atan2(z[1]-m[1],z[0]-m[0]),Math.atan2(m[1]-a[1],m[0]-a[0])));if(h>.06&&E.sd+q+2<T.L)v=Math.min(v,Math.max(1.8,Math.sqrt(3.4/h)))}return rail(E,S,dt,b?0:v)},suite=e=>{C.e=e;C.t=0;E.sd=0;E.v=0};
-  const pese=t=>{if(C.t>.7&&ecart(V.x,V.z,...BASC)>4)affiche(fr(t)+' t')};
   if(C.e==='entre'){if(avance(C.S.entre,8.5))suite('tare')}
-  else if(C.e==='tare'){pese(2.32);if(C.t>4.2){suite('va');if(d<70)bip(880,.12,'sine',.03)}}
+  else if(C.e==='tare'){if(C.t>4.2){suite('va');if(d<70)bip(880,.12,'sine',.03)}}
   else if(C.e==='va'){if(avance(C.S.va,4.2))suite('recule')}
   else if(C.e==='recule'){if(d<60&&(C.bi=(C.bi||0)-dt)<0){C.bi=.8;bip(1150,.25,'square',.01)}if(avance(C.S.recule,1.5))suite('charge')}
   else if(C.e==='charge'){if(C.k===1&&C.t>1.4||C.l==='pause'&&C.t>90)suite('sort')}
   else if(C.e==='sort'){if(avance(C.S.sort,3.8))suite('plein')}
-  else if(C.e==='plein'){pese(3.38);if(C.t>5.2){suite('part');if(d<70)bip(880,.12,'sine',.03)}}
+  else if(C.e==='plein'){if(C.t>5.2){suite('part');if(d<70)bip(880,.12,'sine',.03)}}
   else if(C.e==='part'){if(avance(C.S.part,8.5)){C.e='loin';C.t=-45;E.g.visible=false;return}}
   /* la chargeuse : elle suit le client, prend dans la case, lève, vide, puis revient */
   const bras=(b,g)=>{L.bb+=lim(b-L.bb,-.5*dt,.5*dt);L.gg+=lim(g-L.gg,-1.1*dt,1.1*dt);L.bras.rotation.z=L.bb;L.godet.rotation.z=-L.gg;return Math.abs(b-L.bb)+Math.abs(g-L.gg)<.05},rou=(S,v)=>rail(L,S,dt,voit(L,S.r,S.r?[4.4,6]:C.l==='porte'?[]:[5,7],C.l==='suit'&&C.e==='va'?E:null)?0:v,1.6),pas_=l=>{C.l=l;C.lt=0;L.sd=0;L.v=0};C.lt=(C.lt||0)+dt;if(d<60&&C.l!=='pause'&&(C.m=(C.m||0)-dt)<0){C.m=.3;bip(62+L.v*9,.3,'sawtooth',.007)}
