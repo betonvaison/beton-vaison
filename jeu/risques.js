@@ -19,7 +19,7 @@ function chute(E,dt){const c=E.cou;c.t+=dt;E.pb=0;const k=Math.min(1,c.t/1.05),a
   if(c.t>3.6&&!c.f){c.f=1;appelJP(E)}}
 function releve(E){E.cou=null;E.ren=0;for(const o of E.g.children)if(o.geometry&&o.geometry.type==='PlaneGeometry')o.visible=true;assise(E)}
 /* ---------- L'appel au patron ---------- */
-const telJP=(l,b)=>`<div class="tel"><div class="tq"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6.6 2.8 9.4 3l1.2 4.3-2 1.6a12 12 0 0 0 6.5 6.5l1.6-2 4.3 1.2.2 2.8c0 2-1.7 3.8-3.7 3.6C10 20.4 3.6 14 3 6.5 2.9 4.5 4.6 2.8 6.6 2.8z"/></svg><div><b>Jean-Philippe</b><span>Le patron</span></div></div>${l.map(([q,t])=>`<p class="${q?'moi':'lui'}">${t}</p>`).join('')}</div>${b}`;
+const telJP=(l,b)=>`<div class="tel"><div class="tq"><img src="img/patron.webp" width="60" height="60" alt=""><div><b>Jean-Philippe</b><span>Le patron</span></div></div>${l.map(([q,t])=>`<p class="${q?'moi':'lui'}">${t}</p>`).join('')}</div>${b}`;
 function appelJP(E){const nom=E.t==='benne'?'Le camion benne':E.t==='pumi'?'La Pumi':'La toupie',e=E.t==='benne'?'':'e',per=E.cou.q,n=S.cou=(S.cou||0)+1;garde();
   fiche(`<h2>${nom} est couché${e}</h2><p>Virage pris trop vite${per>.5?`, avec ${fr(per)} ${E.beton?'m³ de béton':'t'} derrière`:''}. Personne n'est blessé, mais il faut prévenir le patron.</p><button class="ok" data-f="a">Appeler Jean-Philippe</button>`,{a(){
     fiche(telJP([[0,'Ça sonne…']],''),{});for(const t of [0,.45,1.6,2.05])bip(440,.4,'sine',.07,t);setTimeout(()=>{if(E.cou)decroche()},2700)}});
