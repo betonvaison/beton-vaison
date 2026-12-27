@@ -94,6 +94,7 @@ body.pc .ped::after{content:'clic droit';font-weight:600;font-size:12px;opacity:
 .pro1{display:flex;gap:14px;align-items:center;background:#dff2e5;border-radius:14px;padding:11px 14px}.pro1 p{margin:3px 0 0}.pro1 h3{margin:0;font-size:calc(19px*var(--f))}.hg{font-size:calc(21px*var(--f));font-weight:850;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mode{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;text-align:center;font-weight:700;font-size:calc(14px*var(--f));line-height:1.2}.mode svg{display:block;width:44px;height:44px;margin:0 auto 6px}
 @media (max-height:450px) and (min-width:560px){.rol.met{grid-template-columns:repeat(5,1fr)}.rol.met button:last-child:nth-child(odd){grid-column:auto}.met button{padding-left:8px;padding-right:8px}}
+.tache{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;padding:11px 14px;border-left:6px solid var(--or);font-size:calc(18px*var(--f));font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.28)}.tache small{grid-column:1;font-size:calc(15px*var(--f));color:#e3f3e8;margin-top:2px}.tache .fd{grid-column:2;grid-row:1/3;font-style:normal;color:var(--or);text-align:center;min-width:46px}.tache .fd[hidden]{display:none}.tache .fd svg{width:32px;height:32px;display:block;margin:0 auto}.tache .fd em{display:block;font-style:normal;font-size:calc(14px*var(--f));font-weight:800;color:#fff;font-variant-numeric:tabular-nums}.tache.mini{font-size:calc(15px*var(--f));border-left-width:4px}.tache.neuf{animation:neuf .9s}@keyframes neuf{0%{transform:translateY(-8px) scale(.96);background:var(--or);color:#1d1602}60%{transform:scale(1.03)}100%{transform:none}}@media(prefers-reduced-motion:reduce){.tache.neuf{animation:none}}.chp{width:100%;font:inherit;font-size:20px;font-weight:700;padding:13px 14px;border:2px solid #cfd8d2;border-radius:14px;margin:12px 0 4px;color:var(--ink);background:#fff}.chp:focus{outline:3px solid var(--or);border-color:var(--g)}body.pc .ped.gaz.pied::after{content:'Entrée'}body.pc #vol.pied::after{content:'flèches, ou clic au sol'}
 </style>
 </head>
 <body>
@@ -147,6 +148,8 @@ body.pc .ped::after{content:'clic droit';font-weight:600;font-size:12px;opacity:
 <script src="depanne.js"></script>
 <script src="planning.js"></script>
 <script src="accueil.js"></script>
+<script src="carriere.js"></script>
+<script src="guide.js"></script>
 <script src="prudence.js"></script>
 <script src="trafic.js"></script>
 <script src="jeu.js"></script>

@@ -11,7 +11,7 @@ function dialogue(o){const e=$('dia');if(!o){if(DIA){DIA='';e.hidden=true;$('hud
 /* ---------- L'arrivée : on descend de voiture et on va trouver Jean-Philippe, qui se promène dans le parc ---------- */
 /* e : 0 on le cherche, 1 on parle, 2 il nous accompagne au bureau */
 let ARR=null;const FLANE=()=>[[17,-40.5],[21.5,-37],[15.5,-36],[19.5,-41.5]];
-function debutVisite(){const x=pieton.x,z=pieton.z,av=S.met&&S.plan&&(S.pl||S.met==='charge')?1:0;role('client',1);pieton.x=x;pieton.z=z;ARR={e:0,av,n:'',F:FLANE(),k:1};placeVisite();pieton.cap=cc=Math.atan2(CHEF.z-z,CHEF.x-x);foulee(pieton,.01);cpi=true;missions();bandeau('Bienvenue','Allez voir Jean-Philippe')}
+function debutVisite(){const x=pieton.x,z=pieton.z,av=S.met&&(S.pl||S.met==='charge')?1:0;role('client',1);pieton.x=x;pieton.z=z;ARR={e:0,av,n:'',F:FLANE(),k:1};placeVisite();pieton.cap=cc=Math.atan2(CHEF.z-z,CHEF.x-x);foulee(pieton,.01);cpi=true;missions();bandeau('Bienvenue','Allez voir Jean-Philippe')}
 function placeVisite(){const e=CHEF;[e.x,e.z]=FLANE()[0];e.r=null;e.v=0;e.i=0;e.att=1;e.geste='';e.cap=2.2;SALUES.delete(e)}
 /* à chaque image : le patron pendant la visite */
 function chefVisite(dt){const e=CHEF,A=ARR,P=pieton,d=ecart(P.x,P.z,e.x,e.z),face=(x,z,v=4)=>{e.cap+=ang(Math.atan2(z-e.z,x-e.x),e.cap)*Math.min(1,dt*v)};e.g.visible=true;VIE.obs.push([e.x,e.z,.3,e]);if(e.sal)return;
@@ -26,14 +26,19 @@ function finVisite(){ARR=null;ACCUEIL=1;CHEF.r=null;CHEF.att=4;CHEF.geste='';CHE
 /* ce qu'on se dit */
 const MOTS={beton:'du béton',granu:'des sables & graviers',blocs:'des blocs béton'};
 function jpDit(n){const A=ARR,va=(q,t,s)=>{A.n=q;sousTitre(t,s||7)};A.n=n;
-  if(n==='n0')va(n,'Oula, vous êtes arrivé bien vite chez Vaison Béton ! Qu\'est-ce qui vous amène ici ?');
-  else if(n==='n1'){SAL={e:CHEF,t:0,main:true,o:orb,s:0,fixe:1};CHEF.sal=1;SALUES.set(CHEF,temps);va(n,'Ah, ça tombe bien, j\'ai besoin de monde ! Moi, c\'est Jean-Philippe, le patron. Vous avez votre permis poids lourd ?')}
+  if(n==='n0')va(n,A.av?unDe([`Ah, bonjour${prenom()} ! Content de te revoir. Prêt pour une nouvelle journée ?`,`Salut${prenom()} ! Toujours aussi vite dans le virage, à ce que je vois. On attaque ?`,`Bonjour${prenom()} ! Il y a du travail qui t'attend aujourd'hui.`]):'Oula, vous êtes arrivé bien vite chez Vaison Béton ! Qu\'est-ce qui vous amène ici ?');
+  else if(n==='n1'){SAL={e:CHEF,t:0,main:true,o:orb,s:0,fixe:1};CHEF.sal=1;SALUES.set(CHEF,temps);va(n,'Ah, ça tombe bien, j\'ai besoin de monde ! Moi, c\'est Jean-Philippe, le patron. Et vous, comment vous appelez-vous ?')}
+  else if(n==='np')va(n,`Enchanté${prenom()} ! Vous avez votre permis poids lourd ?`)
   else if(n==='c1'){SAL={e:CHEF,t:0,main:true,o:orb,s:0,fixe:1};CHEF.sal=1;SALUES.set(CHEF,temps);va(n,'Enchanté ! Moi, c\'est Jean-Philippe, le patron. Et il vous faudrait quoi ?')}
   else if(n==='c2')va(n,`${A.q?`Très bien, on a ce qu'il faut. `:'Pas de souci. '}Pour toutes les informations et le devis, voyez la secrétaire au bureau, c'est juste là-bas. Bonne journée, et allez-y doucement en repartant !`,9)}
 function prendMetier(k){const ch=S.met!==k;S.met=k;if(ch)S.mis=(S.mis||[]).filter(i=>{const c=cmd(i);return c&&pourMetier(c)});garde();ARR.n='n3';sousTitre(`${METIER[k][0]} ? Très bon choix. Ici on se tutoie ! Tiens, ton casque et ton gilet. Viens, je t'accompagne au bureau.`,7)}
+/* on repart sur une journée toute neuve */
+function neuf(){S.plan=S.plan?{j:S.plan.j}:null;S.mis=[];garde()}
 function choixVisite(){const A=ARR,m=METIER[S.met];
-  if(A.n==='n0')return[...(A.av&&m?[[S.met,'Je reprends mon travail',m[0],()=>embauche(1)]]:[]),['travail','Je viens travailler','Conduire, livrer, toucher la paie',()=>jpDit('n1')],['client','Je suis client','Béton, sables & graviers, blocs',()=>jpDit('c1')]];
-  if(A.n==='n1')return[['oui','Oui, je l\'ai','',()=>{S.pl=1;garde();A.n='n2';sousTitre('Parfait ! Mais ici on roule sur toutes ses roues, pas sur deux. Alors, quel métier vous plairait ?',7)}],['non','Non, pas encore','',()=>{S.pl=0;garde();A.n='n4';sousTitre('Ah, là c\'est obligatoire : pas de permis poids lourd, pas de camion. Par contre, il me faut un cariste à la chargeuse. Ça vous dit ?',8)}]];
+  const cours=planOk()&&resteP().length&&resteP().length<S.plan.l.length;if(A.n==='n0'&&A.av&&m)return[...(cours?[['travail','Je finis ma journée',`Il reste ${resteP().length} rendez-vous`,()=>embauche(1)]]:[]),[S.met,'Nouvelle journée',m[0],()=>{neuf();embauche(1)}],['oui','Changer de métier','',()=>{neuf();A.n=S.pl?'n2':'np';sousTitre(S.pl?'Pas de problème. Quel métier aujourd\'hui ?':'Pas de problème. Vous avez votre permis poids lourd ?',6)}],['client','Je ne suis pas'+(S.nom?prenom():' la même personne'),'Changer de personne',()=>changeProfil(()=>{A.av=S.met&&(S.pl||S.met==='charge')?1:0;jpDit('n0')})]];
+  if(A.n==='n0')return[['travail','Je viens travailler','Conduire, livrer, toucher la paie',()=>jpDit('n1')],['client','Je suis client','Béton, sables & graviers, blocs',()=>jpDit('c1')]];
+  if(A.n==='n1')return[['oui','Je me présente','Donner mon prénom',()=>demandeNom(()=>jpDit('np'))]];
+  if(A.n==='np')return[['oui','Oui, je l\'ai','',()=>{S.pl=1;garde();A.n='n2';sousTitre('Parfait ! Mais ici on roule sur toutes ses roues, pas sur deux. Alors, quel métier vous plairait ?',7)}],['non','Non, pas encore','',()=>{S.pl=0;garde();A.n='n4';sousTitre('Ah, là c\'est obligatoire : pas de permis poids lourd, pas de camion. Par contre, il me faut un cariste à la chargeuse. Ça vous dit ?',8)}]];
   if(A.n==='n4')return[['charge','Oui, cariste','Servir les clients à la chargeuse',()=>prendMetier('charge')],['oui','Si, j\'ai mon permis !','Je l\'avais dans la voiture',()=>{S.pl=1;garde();A.n='n2';sousTitre('Ah, je préfère ça ! Alors, quel métier vous plairait ?',6)}],['client','Alors je suis client','',()=>{A.n='c1';sousTitre('Pas de souci ! Et il vous faudrait quoi ?',6)}]];
   if(A.n==='n2')return Object.entries(METIER).map(([k,[n]])=>[k,n,k==='pompe'?'Pumi jusqu\'à 5 m³, pompe au-delà':'',()=>prendMetier(k)]);
   if(A.n==='n3')return[['oui','On y va','Suivez Jean-Philippe',()=>embauche(0)]];
@@ -44,7 +49,7 @@ function embauche(reprise){const A=ARR;if(A.va)return;A.va=1;const x=pieton.x,z=
   if(reprise){ARR=null;CHEF.att=5;CHEF.geste='';parleChef()}else{ARR={e:2,n:'',w:null};missions();sousTitre('Allez, suis-moi, c\'est par là.',3)}setTimeout(()=>n.classList.remove('on'),90)},260)}
 /* à pied : vrai tant que la visite s'occupe de tout */
 function aPiedVisite(){const A=ARR,P=pieton,d=ecart(P.x,P.z,CHEF.x,CHEF.z);
-  if(A.e===0){G.acc=0;dialogue(null);panneau(null);tache('Allez voir Jean-Philippe','Il se promène dans le parc, au rond jaune');const b=BAL[1];if(b){b.visible=true;b.k=true;b.position.set(CHEF.x,sol(CHEF.x,CHEF.z)-.4,CHEF.z)}if(d<2.5&&!FILM){A.e=1;P.v=0;jpDit('n0')}return true}
+  if(A.e===0){G.acc=0;dialogue(null);panneau(null);tache('Allez voir Jean-Philippe','Suivez les flèches');const b=BAL[1];if(b){b.visible=true;b.k=true;b.position.set(CHEF.x,sol(CHEF.x,CHEF.z)-.4,CHEF.z)}if(d<2.5&&!FILM){A.e=1;P.v=0;jpDit('n0')}return true}
   if(A.e===1){if(BAL[1])BAL[1].visible=false;G.acc=1;P.v=0;P.cap+=ang(Math.atan2(CHEF.z-P.z,CHEF.x-P.x),P.cap)*.08;dialogue({k:'jp',l:SAL||A.va?[]:choixVisite()});return true}
   tache('Suivez Jean-Philippe','Il vous accompagne au bureau');return false}
 /* la vue de la conversation : par-dessus l'épaule */
@@ -53,8 +58,8 @@ function cadreVisite(dt,E,p,l){const e=CHEF,port=innerWidth<innerHeight,a=Math.a
 /* ---------- Au bureau : une question à la fois ---------- */
 /* G.et : bon (bonjour), plan (la journée), menu ; client : cli */
 function auBureau(){const C=CAF,cl=estClient(),q='La secrétaire',sucre=n=>()=>{C.su=n;C.e=1;C.k=1;C.t=0;C.bu=1;SEC.i=0;dire(n?`${n===1?'Un sucre':'Deux sucres'}, c'est noté. Je vous prépare ça.`:'Sans sucre, très bien. Je vous prépare ça.',q,3.5)},veut=()=>{C.e=4;C.t=0;dire('Avec plaisir ! Du sucre ?',q,8)},
-   plan=()=>{const neuf=!resteP().length;if(neuf)creePlan();G.et='plan';const r=tacheP();dire(!r?'Votre journée est finie, bravo !':`${neuf?C.e===3?'Et voici votre journée. ':'Voici votre journée. ':''}${neuf?'Premier rendez-vous':'Prochain rendez-vous'} à ${hP(S.plan.l.indexOf(r))}, soyez à l'heure !`,q,7)},sors=['sortir','Sortir du bureau','',sortBureau];
-  if(!G.bj){G.bj=1;const b=!cl&&besoinPlan();G.et=cl?'cli':b?'bon':'menu';dire(cl?S.liv?'Votre commande est notée, elle part tout de suite.':'Bonjour ! Je peux vous faire un devis, et vous offrir un café.':b?'Bonjour ! Je vous offre un café, et on regarde votre planning ?':'Rebonjour ! Qu\'est-ce que je peux faire pour vous ?',q,6)}
+   plan=()=>{const neuf=!resteP().length;if(neuf)creePlan();G.et='plan';const r=tacheP();dire(!r?'Votre journée est finie, bravo !':`${neuf?C.e===3?'Et voici votre journée. ':'Voici votre journée. ':''}${neuf?'Premier rendez-vous':'Prochain rendez-vous'} à ${hP(S.plan.l.indexOf(r))}, soyez à l'heure !`,q,7)},sors=['sortir','C\'est tout, merci','',sortBureau];
+  if(!G.bj){G.bj=1;const b=!cl&&besoinPlan();G.et=cl?'cli':b?'bon':'menu';dire(cl?S.liv?'Votre commande est notée, elle part tout de suite.':'Bonjour ! Je peux vous faire un devis, et vous offrir un café.':b?`Bonjour${prenom()} ! Je vous offre un café, et on regarde votre planning ?`:'Rebonjour ! Qu\'est-ce que je peux faire pour vous ?',q,6)}
   let k=G.et,l;
   if(C.e===4){k='sucre';l=[['s0','Sans sucre','',sucre(0)],['s1','Un sucre','',sucre(1)],['s2','Deux sucres','',sucre(2)]]}
   else if(C.e===1||C.e===2){k='prep';l=C.e===1&&C.t>.4?[['vite','Passer','',()=>{C.e=3;C.k=6;C.t=1.6;C.de=null;SEC.geste='';SEC.i=0;C.pr=0}]]:[]}
