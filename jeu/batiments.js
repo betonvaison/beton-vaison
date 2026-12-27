@@ -41,7 +41,7 @@ const HAN={};function hangarBV(L){const A=px(630,405),B=px(520,-10),l=ecart(...A
   mur(...R.p(0,0),...R.p(S0+.2,0),.3);for(let i=0;i<7;i++)mur(...R.p(P[i][1]+.25,0),...R.p(i<6?P[i+1][0]-.25:W,0),.25);mur(...R.p(0,0),...R.p(0,D),.5);mur(...R.p(0,D),...R.p(W,D),.5);mur(...R.p(W,0),...R.p(W,D),.5);for(const [a,b,c] of [[17,23.5,12.9],[25,31,13.1],[33,36,12.8],[39,45,12.6]])mur(...R.p(a,c),...R.p(b,c),.6);
   /* moules à blocs de béton, alignés devant la partie pleine côté nord */
   for(let i=0;i<4;i++){const a=W+1.8+i*2.6,b=-3.4;if(dedans(COUR,...R.p(a,b))>3)continue;const c='#c2502d';bx(a,b,0,2.1,.1,1.1,'#8f6f45');for(const s of [-.42,.42]){bx(a,b+s,.1,1.9,.72,.07,c);for(const t of [-.7,0,.7])bx(a+t,b+s*1.12,.1,.07,.72,.1,'#a8431f')}for(const s of [-.92,.92])bx(a+s,b,.1,.07,.72,.86,c);bx(a,b,.12,1.76,.66,.76,'#b5b3ab');obst(...R.p(a,b),1.05)}}
-/* ---------- Le bureau : bardage gris, auvent, blocs béton devant, accueil visitable ---------- */
+/* ---------- Le bureau : bardage gris, auvent, accueil visitable ---------- */
 const BUV={};function bureauBV(L){const a=px(885,505),b=px(975,590),q=Math.atan2(b[1]-a[1],b[0]-a[0]),e=[Math.cos(q),Math.sin(q)],f=[-e[1],e[0]],o1=box(26.4,29.2),o2=box(25.3,35),C=[(o1[0]+o2[0])/2,(o1[1]+o2[1])/2],R=rep(C,e,f),y=205,D=2.75,W=6.5,H=3.2,bx=(E,F,h,w,ht,d,c)=>{const [x,z]=R.p(E,F);L.box(x,y+h,z,w,ht,d,c,-q)};
   const RX=1.1,RY=-2.5,S=BUV.S=rep(R.p(RX,RY),e,f);BUV.R=R;const PO=[RX+3.55,RX+4.55,-.6,2.12],F3=[RX+.95,RX+2.6,1.0,2.1],F1=[-4.9,-3.1,1.0,2.1],F2=[-1.35,.25,1.0,2.1],FE=[RY+2.35+D,RY+4.35+D,1.05,2.15];
   paroi(R,[-W,D],[W,D],-.4,H,[PO,F1,F2,F3].map(t=>[t[0]+W,t[1]+W,t[2],t[3]]),tole());paroi(R,[-W,-D],[W,-D],-.4,H,[],tole());paroi(R,[-W,-D],[-W,D],-.4,H,[],tole());paroi(R,[W,-D],[W,D],-.4,H,[FE],tole());
@@ -61,8 +61,8 @@ const BUV={};function bureauBV(L){const a=px(885,505),b=px(975,590),q=Math.atan2
   /* panneau de sortie, et petit logo au mur de l'accueil */
   {const sg=new T3.Mesh(new T3.PlaneGeometry(.34,.17),new T3.MeshBasicMaterial({map:toile(256,128,x=>{x.fillStyle='#0d7a45';x.fillRect(0,0,256,128);x.fillStyle='#fff';x.fillRect(118,10,4,108);x.beginPath();x.moveTo(188,104);x.lineTo(226,64);x.lineTo(202,64);x.lineTo(202,22);x.lineTo(174,22);x.lineTo(174,64);x.lineTo(150,64);x.fill();x.fillRect(76,18,32,92);x.lineWidth=11;x.strokeStyle='#fff';x.lineCap='round';x.beginPath();x.moveTo(56,46);x.lineTo(46,74);x.lineTo(62,92);x.moveTo(46,74);x.lineTo(28,98);x.moveTo(36,54);x.lineTo(56,48);x.lineTo(72,62);x.stroke();x.beginPath();x.arc(60,28,9,0,7);x.fill()})})),[x,z]=S.p(4.05,4.98);sg.position.set(x,y+2.42,z);sg.rotation.y=-q+Math.PI;scene.add(sg);
    const l=new T3.Mesh(new T3.PlaneGeometry(1.15,1.15*.741),new T3.MeshBasicMaterial({map:tex('logo'),transparent:true})),[X,Z]=S.p(1.0,.02);l.material.color.setScalar(.85);l.position.set(X,y+1.65,Z);l.rotation.y=-q;scene.add(l)}
-  /* seuil, blocs béton alignés devant la façade */
-  bx((PO[0]+PO[1])/2,D+.55,-.1,1.5,.14,1.1,'#b3b0a7');for(const E of [-5.4,-3.2,-1,1.1,3.2]){bx(E,D+1.35,0,1.6,.8,.8,E>0?'#b5b3ac':'#aba9a2');for(const i of [-.6,-.2,.2,.6])for(const j of [-.2,.2])bx(E+i,D+1.35+j,.78,.22,.1,.24,'#b0aea7');mur(...R.p(E-.45,D+1.35),...R.p(E+.45,D+1.35),.45)}
+  /* seuil de la porte */
+  bx((PO[0]+PO[1])/2,D+.55,-.1,1.5,.14,1.1,'#b3b0a7');
   /* murs et mobilier : on ne les traverse pas */
   const m=(P,A,B)=>mur(...P(...A),...P(...B),.1);m(R.p,[-W,D-.12],[PO[0]-.1,D-.12]);m(R.p,[PO[1]+.1,D-.12],[W,D-.12]);m(R.p,[-W,-D+.12],[W,-D+.12]);m(R.p,[W-.12,-D],[W-.12,D]);m(R.p,[-W+.1,-D],[-W+.1,D]);m(R.p,[RX-.15,-D],[RX-.15,D]);m(S.p,[1.42,3.04],[5.2,3.04]);m(S.p,[1.42,1.2],[1.42,3]);m(S.p,[1.5,2.4],[5.2,2.4]);m(S.p,[2,.45],[5.2,.45]);m(S.p,[.3,1.15],[.3,2.7]);haut(C[0],C[1],q,2*W,2*D,y,y+H+1);
   const [hx,hz_]=px(845,513);L.box(hx,y,hz_,3.4,2.6,2.8,'#5f656a',-q);L.box(hx,y+2.6,hz_,3.7,.16,3.1,'#8d9498',-q);haut(hx,hz_,q,3.4,2.8,y,y+3);obst(hx,hz_,2)}
