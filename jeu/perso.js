@@ -66,7 +66,8 @@ let _bc;function perso(role='client'){const H=CO(role);const g=new T3.Group(),b=
    commence quand le talon touche le sol). La hauteur du bassin est calculée pour que le pied d'appui reste posé par terre. */
 const cycle=(...K)=>{const n=K.length,T=[];for(let i=0;i<96;i++){const t=i/96;let k=0;while(k<n-1&&K[k+1][0]<=t)k++;const P=q=>{const m=((q%n)+n)%n;return[K[m][0]+Math.floor(q/n),K[m][1]]},[a,b,c,d]=[P(k-1),P(k),P(k+1),P(k+2)],u=(t-b[0])/(c[0]-b[0]),h=c[0]-b[0],p=(c[1]-a[1])/(c[0]-a[0])*h,q=(d[1]-b[1])/(d[0]-b[0])*h;T.push(((2*u**3-3*u*u+1)*b[1]+(u**3-2*u*u+u)*p+(-2*u**3+3*u*u)*c[1]+(u**3-u*u)*q)*Math.PI/180)}return t=>{const x=(t-Math.floor(t))*96,k=Math.floor(x)%96;return mix(T[k],T[(k+1)%96],x-Math.floor(x))}},
  MARCHE={h:cycle([0,25],[.12,21],[.3,5],[.5,-10],[.6,-4],[.73,16],[.86,27]),g:cycle([0,3],[.13,15],[.3,6],[.42,5],[.52,16],[.62,42],[.72,58],[.84,30],[.95,3]),c:cycle([0,0],[.07,-6],[.25,4],[.43,10],[.52,0],[.6,-16],[.72,-4],[.85,2])},
- COURSE={h:cycle([0,30],[.15,18],[.36,-12],[.44,-12],[.6,14],[.76,43],[.9,38]),g:cycle([0,16],[.14,38],[.33,16],[.45,44],[.62,96],[.76,76],[.92,18]),c:cycle([0,4],[.14,20],[.28,2],[.37,-20],[.5,-10],[.8,2])};
+ /* course : appui court (0 à 0,3), poussée loin derrière, un temps en l'air, puis le genou monte et la jambe se replie sous la cuisse */
+ COURSE={h:cycle([0,31],[.14,8],[.29,-22],[.36,-23],[.5,-2],[.66,38],[.78,51],[.9,43]),g:cycle([0,15],[.12,37],[.29,13],[.42,52],[.57,108],[.71,94],[.87,30]),c:cycle([0,2],[.12,17],[.21,3],[.3,-26],[.42,-18],[.6,-6],[.85,4])};
 /* avance du cycle pour une distance parcourue : la longueur d'enjambée grandit avec la vitesse */
 const allure=E=>{const v=Math.abs(E.v);return{pas:Math.PI*2/(v<2.6?lim(.72+.42*v,.8,1.75)*(E.H===HUMAINE?.94:1):mix(1.9,3.0,doux(2.6,5.2,v))),A:v<.08?0:lim(.35+v*.6,0,1),R:doux(2.3,3.6,v)}};
 const _ax=new T3.Vector3(),_qa=new T3.Quaternion(),_qb=new T3.Quaternion(),_X=new T3.Vector3(1,0,0),_Z=new T3.Vector3(0,0,1),TAU=Math.PI*2;
@@ -77,12 +78,12 @@ function poseH(E,ph,A,R=0){const X=E.X,r=temps*1.6+(E.dec||(E.dec=Math.random()*
     /* hauteur du talon et de la pointe sous la hanche */
     const q=d>0?10:13,H=j[q],K=j[q+1],P=j[q+2],rot=(x,y,a)=>x*Math.sin(a)+y*Math.cos(a);const yP=H[1]+rot(K[0]-H[0],K[1]-H[1],h)+rot(P[0]-K[0],P[1]-K[1],h+k)-d*roul*H[2]*-d*1;for(const [u,v] of [[-.055,-P[1]],[.09,-P[1]],[.165,-P[1]+.012]])bas=Math.min(bas,yP+rot(u,v,h+k+c));
     /* les bras balancent à l'opposé des jambes ; en courant, les coudes se ferment */
-    const a=X['bras'+n],e=X['avant'+n],ba=-A*mix(.36,.62,R)*Math.cos(TAU*(t-.03))+A*mix(.0,-.12,R)+im*Math.sin(r*.6+d)*.012-.03;_qa.setFromAxisAngle(_Z,ba);_qb.setFromAxisAngle(_X,-d*(mix(.52,.42,R*A)+im*Math.sin(r)*.006));a.quaternion.copy(_qa).multiply(_qb);/* coude : dans le plan du bras et de l'avant */_ax.set(0,-d*.66,.75);
-    e.quaternion.setFromAxisAngle(_ax,-.8+im*.33+A*mix(.24+.2*Math.max(0,-Math.cos(TAU*(t-.08))),1.25,R));X['main'+n].rotation.set(0,0,-.1-.08*A*Math.sin(TAU*t))}
+    const a=X['bras'+n],e=X['avant'+n],ba=-A*mix(.36,.74,R)*Math.cos(TAU*(t-.03))+A*mix(.0,-.2,R)+im*Math.sin(r*.6+d)*.012-.03;_qa.setFromAxisAngle(_Z,ba);_qb.setFromAxisAngle(_X,-d*(mix(.52,.42,R*A)+im*Math.sin(r)*.006));a.quaternion.copy(_qa).multiply(_qb);/* coude : dans le plan du bras et de l'avant ; en courant, plié à angle droit */_ax.set(0,-d*mix(.66,.42,R*A),mix(.75,.9,R*A)).normalize();
+    e.quaternion.setFromAxisAngle(_ax,-.8+im*.33+A*mix(.24+.2*Math.max(0,-Math.cos(TAU*(t-.08))),1.85-.22*Math.cos(TAU*(t-.03)),R));X['main'+n].rotation.set(0,0,mix(-.1-.08*A*Math.sin(TAU*t),.12,R*A))}
   X.bassin.rotation.set(roul,tour_,0);X.bassin.position.set(j[0][0],j[0][1],j[0][2]+A*mix(.022,.01,R)*Math.cos(TAU*(t0-.3)));
-  X.dos.rotation.set(-roul*.8,-tour_*.9,-.02*im-A*mix(.02,.1,R));X.torse.rotation.set(-roul*.3,-tour_*1.15,.012*im*Math.sin(r)-A*mix(.01,.07,R));
-  X.tete.rotation.set(roul*.1,tour_*1.0+im*Math.sin(r*.23)*(E.reg==null?.16:.02)+(E.rg||0),A*mix(.02,.14,R)-.01*im*Math.sin(r));
-  E.c.position.y=-bas+R*A*.055*Math.max(0,Math.sin(TAU*(2*t0-.78)));E.c.rotation.z=0;if(E.geste)GESTE[E.geste](E,X,temps)}
+  X.dos.rotation.set(-roul*.8,-tour_*.9,-.02*im-A*mix(.02,.13,R));X.torse.rotation.set(-roul*.3,-tour_*1.15,.012*im*Math.sin(r)-A*mix(.01,.1,R));
+  X.tete.rotation.set(roul*.1,tour_*1.0+im*Math.sin(r*.23)*(E.reg==null?.16:.02)+(E.rg||0),A*mix(.02,.19,R)-.01*im*Math.sin(r));
+  E.c.position.y=-bas+R*A*.075*Math.max(0,Math.sin(TAU*(2*t0-.55)));E.c.rotation.z=0;if(E.geste)GESTE[E.geste](E,X,temps)}
 /* tient un gobelet dans la main droite : doigts refermés, main tournée pour que le gobelet reste droit (pen : on l'incline vers la bouche) */
 /* le bras droit amène le bord du gobelet à la bouche (k de 0 à 1), coude vers le bas */
 function bouche(E,g,k,T){const j=E.H.j,X=E.X,V3=q=>new T3.Vector3(...q),S=V3(j[7]),u=V3(j[8]).sub(S),f=V3(j[9]).sub(V3(j[8])),a=u.length(),b=f.length(),W=E.H===HUMAINE?[.118,1.452,0]:[.122,1.57,0],pen=.35+.35*k,c=g.position.clone().applyQuaternion(T),h=new T3.Vector3(-Math.sin(pen)*.08-Math.cos(pen)*.036,Math.cos(pen)*.08-Math.sin(pen)*.036,0);
