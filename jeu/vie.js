@@ -50,7 +50,7 @@ function poseToupie(E){const c=Math.cos(TREMIE[2]),s=Math.sin(TREMIE[2]);poseE(E
 /* ---------- Des gens ---------- */
 /* fait marcher quelqu'un le long de points ; renvoie vrai à l'arrivée */
 function promene(E,P,dt,v=1.35){if(E.i>=P.length){E.v=0;foulee(E,dt);return true}const [x,z]=P[E.i],d=ecart(E.x,E.z,x,z),de=pieton&&pieton.g.visible&&ecart(pieton.x,pieton.z,E.x+Math.cos(E.cap)*.7,E.z+Math.sin(E.cap)*.7)<.7;E.cap+=ang(Math.atan2(z-E.z,x-E.x),E.cap)*Math.min(1,dt*7);E.v+=lim((de?0:v)-E.v,-6*dt,4*dt);if(d<.25+E.v*.06){E.i++;return false}const a=Math.atan2(z-E.z,x-E.x);E.x+=Math.cos(a)*E.v*dt;E.z+=Math.sin(a)*E.v*dt;foulee(E,dt);return false}
-function foulee(E,dt){const y=sol(E.x,E.z),am=lim(E.v/5.2,0,1),A=E.v<.1?0:mix(.42,.95,am);E.ph+=E.v*dt*mix(3.6,2.1,am);E.am=mix(E.am||0,A,Math.min(1,dt*9));poseH(E,E.ph,E.am,0);E.c.position.y=Math.abs(Math.cos(E.ph))*E.am*.05-E.am*.035;E.g.position.set(E.x,y+.02,E.z);E.g.rotation.set(0,-E.cap,0)}
+function foulee(E,dt){const y=sol(E.x,E.z),q=allure(E);E.ph+=E.v*dt*q.pas;E.am=mix(E.am||0,q.A,Math.min(1,dt*7));E.co=mix(E.co||0,q.R,Math.min(1,dt*6));poseH(E,E.ph,E.am,E.co);E.g.position.set(E.x,y+.02,E.z);E.g.rotation.set(0,-E.cap,0)}
 const PORTES_=()=>[BUV.R.p(5.15,5.3),BUV.R.p(5.15,3.5),BUV.S.p(4,4.35)];
 function equipeGens(){const ps=HAN.R.p,B=RC1.p,E=(r,P,g,te)=>{const e=perso(r);[e.x,e.z]=P[0];Object.assign(e,{P,k:0,i:0,att:2+3*Math.random(),ge:g,te});GENS.push(e);return e},h=13.8+5.314*1.5;
   E('ouvrier',[ps(h-3.6,11.6),ps(h,5),ps(h,-4.5),ps(h+11,-6),ps(h,-4.5),ps(h,5)],{0:['travail',14],3:['parle',4]});
@@ -60,7 +60,7 @@ function equipeGens(){const ps=HAN.R.p,B=RC1.p,E=(r,P,g,te)=>{const e=perso(r);[
   const p=GENS[1].outil=new Lot().cyl(0,-.75,0,.018,.018,1.35,'#b98d55',7).box(0,-.98,0,.25,.3,.03,'#6a7074').fin(MATN);p.rotation.z=.55;p.position.set(.32,.98,.05);GENS[1].c.add(p)}
 function ouvriers(dt){for(const e of GENS){if(e.cli)continue;const d=ecart(V.x,V.z,e.x,e.z);e.g.visible=d<110;if(d>110)continue;const vo=d<5&&V===pieton;regarde(e,vo?V.x:null,V.z,dt);
     if(e.te===2){const s=VIE.semi,on=s&&(s.e==='recule'||s.e==='attend');e.geste=on?'signe':'';if(s&&s.e!=='loin'&&ecart(s.tx,s.tz,e.x,e.z)<34){e.cap+=ang(Math.atan2(s.tz-e.z,s.tx-e.x),e.cap)*Math.min(1,dt*3)}e.v=0;foulee(e,dt);continue}
-    if(e.te===3){e.geste=vo?'parle':'clavier';e.cap+=ang(vo?Math.atan2(V.z-e.z,V.x-e.x):e.c0,e.cap)*Math.min(1,dt*3);e.v=0;foulee(e,dt);if(vo&&!e.dit){e.dit=1;dire('Salut ! Je lance les gâchées d\'ici. Tu recules sous le cône et je charge.','Le centralier',6)}if(!vo&&d>14)e.dit=0;continue}
+    if(e.te===3){e.geste=vo?'parle':'clavier';e.cap+=ang(vo?Math.atan2(V.z-e.z,V.x-e.x):e.c0,e.cap)*Math.min(1,dt*3);e.v=0;foulee(e,dt);if(vo&&!e.dit){e.dit=1;dire('Salut ! Je lance les gâchées d\'ici. Tu recules sous le cône et je charge.','Le centraliste',6)}if(!vo&&d>14)e.dit=0;continue}
     if(e.outil)e.outil.visible=e.geste==='pelle';if(e.att>0){e.att-=dt;const g=e.ge[e.k];e.geste=vo?'parle':g?g[0]:'';e.v=0;if(g&&g[0]==='travail')e.cap+=ang(HAN.R.q+Math.PI/2*Math.sign(HAN.R.n[1]*HAN.R.u[0]-HAN.R.n[0]*HAN.R.u[1]),e.cap)*Math.min(1,dt*4);if(g&&g[0]==='pelle')e.cap+=ang(Math.atan2(RC1.n[1],RC1.n[0]),e.cap)*Math.min(1,dt*4);foulee(e,dt);if(e.att<=0){e.k=(e.k+1)%e.P.length;e.geste='';e.i=0}}
     else if(promene(e,[e.P[e.k]],dt))e.att=e.ge[e.k]?e.ge[e.k][1]:.05}}
 /* un client : il se gare, va à l'accueil, puis repart */
@@ -73,30 +73,27 @@ function clients(dt){const W=VIE;let C=W.cli;if(!C){const e=perso('client');e.cl
   if(C.e==='arrive'){if(ac(C.T,9)){C.e='descend';C.t=0;E.v=0}}
   else if(C.e==='descend'){if(C.t>1){P.habille('client');P.x=E.x+Math.sin(E.cap)*1.5;P.z=E.z-Math.cos(E.cap)*1.5;P.cap=E.cap;P.g.visible=true;P.i=0;C.r=[pkg(1,3.4,-1.2),pkg(-1,3.6,-2.2),...PORTES_(),BUV.S.p(4.35,3.72)];C.e='va';if(d<60)bip(90,.12,'square',.03)}}
   else if(C.e==='va'){if(promene(P,C.r,dt,1.5)){C.e='guichet';C.t=0}}
-  else if(C.e==='guichet'){P.v=0;P.cap+=ang(Math.atan2(SEC.z-P.z,SEC.x-P.x),P.cap)*Math.min(1,dt*5);P.geste=C.t>8?'boit':C.t%7<3.5?'parle':'';foulee(P,dt);if(C.t>16){P.geste='';P.i=0;C.r=[...PORTES_().reverse(),pkg(-1,3.6,-2.2),pkg(1,3.4,-1.2),[E.x+Math.sin(E.cap)*1.3,E.z-Math.cos(E.cap)*1.3]];C.e='revient'}}
+  else if(C.e==='guichet'){P.v=0;P.cap+=ang(Math.atan2(SEC.z-P.z,SEC.x-P.x),P.cap)*Math.min(1,dt*5);P.geste=C.t>8&&CAF.lib?'boit':C.t%7<3.5?'parle':'';foulee(P,dt);if(C.t>16){P.geste='';lache_(P);P.i=0;C.r=[...PORTES_().reverse(),pkg(-1,3.6,-2.2),pkg(1,3.4,-1.2),[E.x+Math.sin(E.cap)*1.3,E.z-Math.cos(E.cap)*1.3]];C.e='revient'}}
   else if(C.e==='revient'){if(promene(P,C.r,dt,1.5)){P.g.visible=false;C.e='recule';C.t=0;E.sd=0;E.v=0;if(d<60)bip(90,.12,'square',.03)}}
   else if(C.e==='recule'){const c=Math.cos(E.cap),s=Math.sin(E.cap),T=C.rec,o=C.t>1.2&&!gene([3.5,5].map(q=>[E.x-c*q,E.z-s*q]),1.8);E.v+=lim((o?Math.min(1.7,(T.L-E.sd)*.8+.15):0)-E.v,-3*dt,1.2*dt);E.sd+=E.v*dt;const a=T.at(E.sd-1.2),b=T.at(E.sd+1.2);if(E.sd>1.3)E.cap+=ang(Math.atan2(a[1]-b[1],a[0]-b[0]),E.cap)*Math.min(1,dt*3);[E.x,E.z]=T.at(E.sd);for(const [r,s,R0] of E.roues)r.rotation.z+=s*E.v*dt/R0;assise(E);if(T.L-E.sd<.1){C.e='part';C.t=0;E.sd=0;E.v=0}}
   else if(C.t>1&&ac(C.sort,9)){C.e='loin';C.t=-18;E.g.visible=false;return}
   if(E.g.visible){const c=Math.cos(E.cap),s=Math.sin(E.cap);for(const q of [-1.2,1.2])W.obs.push([E.x+c*q,E.z+s*q,.95])}}
-/* le chef et la secrétaire : ils vous regardent et parlent avec les mains */
-function vivants(dt){const p=pieton,pl=sousTitre.t>0?$('stt').textContent:'';for(const [e,n] of [[CHEF,'Jean-Philippe'],[SEC,'La secrétaire']]){if(!e)continue;const C=VIE.cli,cl=e===SEC&&C&&C.e==='guichet'?C.p:null,pr=p.g.visible&&ecart(p.x,p.z,e.x,e.z)<6?p:cl;regarde(e,pr?pr.x:null,pr?pr.z:0,dt);e.geste=e===SEC&&CAF.e===1?'sert':pl.startsWith(n)||cl&&VIE.cli.t%7>3.5||G.compt&&e===SEC&&temps%5<2.2?'parle':e===SEC&&!pr?'clavier':'';if(e===SEC)poseH(e,0,0,0)}
-  cafe(dt);if(CHEF.geste||CHEF.reg!=null)poseH(CHEF,0,0,0)}
+/* le patron et la secrétaire : ils vous regardent et parlent avec les mains */
+function vivants(dt){const p=pieton,pl=sousTitre.t>0?$('stt').textContent:'';for(const [e,n] of [[CHEF,'Jean-Philippe'],[SEC,'La secrétaire']]){if(!e)continue;const C=VIE.cli,cl=e===SEC&&C&&C.e==='guichet'?C.p:null,pr=p.g.visible&&ecart(p.x,p.z,e.x,e.z)<6||G.acc&&e===SEC?p:cl,oc=e===SEC&&CAF.e>=1&&CAF.e<3;regarde(e,pr&&!(oc&&CAF.k<5)?pr.x:null,pr?pr.z:0,dt);
+    if(oc)continue;e.geste=pl.startsWith(n)||cl&&VIE.cli.t%7>3.5||G.compt&&e===SEC&&temps%5<2.2?'parle':e===SEC&&!pr?'clavier':'';if(e===SEC){e.v=0;foulee(e,dt)}}
+  cafe(dt)}
+/* ---------- Le patron fait le tour du parc ; il revient devant le bureau dès qu'on a besoin de lui ---------- */
+const RONDE=()=>[[box(21,17),'regarde'],[BUV.R.p(9.5,7),'parle'],[HAN.R.p(24,-5),'regarde'],[box(24,33),'regarde'],[HAN.R.p(38,-7),'parle'],[[22,-36],'signe'],[box(20.5,8),'regarde'],[[46,-20],'']];
+function patron(dt){const e=CHEF;if(!e||!e.ho)return;const d=ecart(V.x,V.z,e.x,e.z),b=!estClient()&&(S.du||!S.mis.length)||FILM,lo=ecart(e.x,e.z,...e.ho)>.5;
+  if(b&&lo&&(d>75||FILM)){[e.x,e.z]=e.ho;e.cap=e.hc;e.r=null;e.v=0}
+  const pres_=d<2.3&&V===pieton,vh=V!==pieton&&d<9&&Math.abs(V.v)>.5;if(pres_||vh){e.v=0;e.att=Math.max(e.att||0,1.5);if(pres_)e.cap+=ang(Math.atan2(V.z-e.z,V.x-e.x),e.cap)*Math.min(1,dt*4);foulee(e,dt)}
+  else if(e.r){if(e.rb!==!!b){e.r=null;e.att=0}else if(promene(e,e.r,dt,b?1.9:1.3)){e.r=null;e.att=b?1:6+Math.random()*7}}
+  else{e.v=0;if(b&&!lo)e.cap+=ang(e.hc,e.cap)*Math.min(1,dt*3);foulee(e,dt);if((e.att=(e.att??5)-dt)<=0){const L=e.L=e.L||RONDE();let c=null;if(b)c=lo?e.ho:null;else{e.n=((e.n||0)+1)%L.length;c=L[e.n][0];e.ac=L[e.n][1]}e.att=2;if(c&&dedans(COUR,...c)<2){const P=parCour([e.x,e.z],c);if(P&&P.length>0){e.r=P.length>1?P:[[e.x,e.z],...P];e.i=0;e.rb=!!b}}}
+    if(!b&&!pres_&&!e.geste&&!e.r&&e.ac&&e.att>1&&e.att<5.5)e.geste=e.ac==='regarde'?'':e.ac}
+  e.g.visible=d<160;VIE.obs.push([e.x,e.z,.3,e])}
 function vie(dt){const W=VIE;W.obs.length=0;if(!V||!pieton||!CHEF||(!G.libre&&!G.ow&&!FILM)||G.pause&&!FILM){if(W.on&&G.c&&!G.libre&&!G.ow&&!FILM)cacheVie();if(G.pause&&W.on&&W.der)W.obs.push(...W.der);return}W.on=1;const d=ecart(V.x,V.z,25,-25);if(d>600){if(W.toup)W.toup.g.visible=W.toup.f.visible=false;return}
-  if(!GENS.length)equipeGens();toupieVie(dt);if(!FILM||FILM.e)semi(dt);clients(dt);clientBenne(dt);ouvriers(dt);W.der=W.obs.slice()}
-function cacheVie(){const W=VIE;W.on=0;for(const e of GENS)e.g.visible=false;if(W.semi){W.semi.montre(false);W.semi.e='loin';W.semi.t=0}if(W.ben){W.ben.e='loin';W.ben.t=-10;W.ben.ch.g.visible=false;if(W.ben.v)W.ben.v.g.visible=false}if(W.toup){W.toup.e='loin';W.toup.t=0;W.toup.g.visible=W.toup.f.visible=false}if(W.cli){W.cli.e='loin';W.cli.t=-10;if(W.cli.v)W.cli.v.g.visible=false}}
-/* ---------- Le café de l'accueil ---------- */
-const COMPT=[2.35,3.0],HCOMPT=1.145,CAF={e:0,t:0,bu:0};
-function tasse(){const g=new T3.Group(),m=new T3.MeshBasicMaterial({vertexColors:true}),s=g.so=new Lot().cyl(0,-.004,0,.04,.062,.01,'#dcd9d0',18).fin(m);g.add(new Lot().cyl(0,.004,0,.027,.037,.064,'#f1efe8',16).cyl(0,.064,0,.033,.033,.005,'#3a2113',16).box(.045,.018,0,.024,.032,.009,'#e6e3da').fin(m),s);g.va=[0,1,2].map(i=>{const v=new T3.Mesh(new T3.PlaneGeometry(1,1),new T3.MeshBasicMaterial({map:matB('vap',()=>toile(64,64,x=>{const d=x.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,'rgba(255,255,255,.55)');d.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=d;x.fillRect(0,0,64,64)})),transparent:true,depthWrite:false,color:'#c9cfd2'}));g.add(v);return v});scene.add(g);return g}
-/* tasse tenue dans la main droite */
-function enMain(g,E){const v=new T3.Vector3();E.g.updateMatrixWorld(true);E.X.mainD.getWorldPosition(v);const c=Math.cos(E.cap),s=Math.sin(E.cap);g.position.set(v.x+c*.1,v.y+.01,v.z+s*.1);g.rotation.set(0,-E.cap+1.4,0)}
-function cafeB(){return CAF.e===0&&!CAF.bu?[['Oui, un café','v',()=>{CAF.e=1;CAF.t=0;CAF.bu=1;dire('Avec plaisir, je vous le prépare.','La secrétaire',3)}]]:CAF.e===2?[['Boire le café','v',()=>{CAF.e=3;CAF.t=0}]]:[]}
-function cafe(dt){const C=CAF;C.t+=dt;const po=BUV.S.p(...COMPT),T=C.g=C.g||tasse();if(C.e&&C.e<3&&!dansBureau(pieton.x,pieton.z)||V!==pieton)C.e=0;
-  T.visible=C.e>1;if(C.e===1){if(C.t<.1&&!C.br){C.br=1;bip(140,1.6,'sawtooth',.008)}if(C.t>2.6){C.e=2;C.t=0;C.br=0;bip(1900,.05,'sine',.05);dire(estClient()?'Voilà votre café. Prenez votre temps.':'Voilà, tout chaud. Bonne route !','La secrétaire',5)}}
-  if(C.e===2){T.position.set(po[0],205+HCOMPT,po[1]);T.rotation.y=.6}vapeur(T,C.e===2);
-  if(C.e===3){pieton.geste='boit';enMain(T,pieton);if(C.t>6.5){C.e=0;pieton.geste='';T.visible=false;dire('Merci, ça fait du bien.',estClient()?'Vous':'Le chauffeur',3)}}else if(pieton.geste==='boit')pieton.geste='';
-  /* le client à l'accueil a le sien */
-  const L=VIE.cli,on=L&&L.e==='guichet'&&L.t>5;C.h=C.h||tasse();C.h.visible=!!on;if(on){if(L.t<8){const q=BUV.S.p(4.1,3.0);C.h.position.set(q[0],205+HCOMPT,q[1]);vapeur(C.h,1)}else{L.p.geste='boit';enMain(C.h,L.p);vapeur(C.h,0)}}}
-function vapeur(g,on){g.so.visible=!!on;g.va.forEach((v,i)=>{const t=(temps*.55+i/3)%1;v.visible=!!on;v.position.set(.012*Math.sin(temps*2+i*2),.09+t*.16,.01*Math.cos(temps*1.7+i));v.quaternion.copy(g.quaternion).invert().multiply(cam.quaternion);v.scale.setScalar(.045+t*.07);v.material.opacity=.6*Math.sin(t*Math.PI)})}
+  if(!GENS.length)equipeGens();toupieVie(dt);if(!FILM||FILM.e)semi(dt);clients(dt);clientBenne(dt);ouvriers(dt);patron(dt);W.der=W.obs.slice()}
+function cacheVie(){const W=VIE;W.on=0;for(const e of GENS)e.g.visible=false;if(W.semi){W.semi.montre(false);W.semi.e='loin';W.semi.t=0}if(W.ben){W.ben.e='loin';W.ben.t=-10;W.ben.l='pause';if(W.ben.v)W.ben.v.g.visible=false}if(W.toup){W.toup.e='loin';W.toup.t=0;W.toup.g.visible=W.toup.f.visible=false}if(W.cli){W.cli.e='loin';W.cli.t=-10;if(W.cli.v)W.cli.v.g.visible=false}}
 /* ---------- Le client en petite benne : pesée à vide, la chargeuse le suit et le charge, pesée en charge, puis il repart ---------- */
 function petiteBenne(col,pl){const S=VEH.fourgon,a=auto('fourgon',col,pl),g=new T3.Group(),b=new T3.Group();const m=a.children[0],G0=m.geometry.clone(),P=G0.attributes.position,I=G0.index?G0.index.array:[...Array(P.count).keys()],n=[],cx=.62;for(let i=0;i<I.length;i+=3)if(Math.min(P.getX(I[i]),P.getX(I[i+1]),P.getX(I[i+2]))>cx-.14)n.push(I[i],I[i+1],I[i+2]);G0.setIndex(n);const im=new T3.InstancedMesh(G0,m.material,1);im.setMatrixAt(0,new T3.Matrix4());im.setColorAt(0,new T3.Color(col));im.castShadow=true;im.frustumCulled=false;a.remove(m);a.add(im);b.add(a);g.add(b);scene.add(g);
   const L=new Lot(),N='#2a2e31';L.box(cx-.03,.45,0,.06,1.95,1.86,col).box(cx-.075,1.55,0,.04,.62,1.3,'#20282b');for(const z of [-.4,.4])L.box(-1.05,.5,z,3.3,.16,.08,N);L.box(-2.72,.42,0,.08,.14,1.8,'#c7cccd');for(const z of [-.78,.78])L.box(-2.76,.6,z,.04,.13,.3,'#b3181d');L.box(-2.77,.45,0,.02,.11,.5,'#f2f2ee');for(const z of [-.85,.85])L.box(S.ar,.78,z,.85,.04,.34,'#1b1e1f');b.add(L.fin(MATN));
@@ -110,12 +107,13 @@ const RAMASSE=21.1,STAND=29.4,VENTE=[['Sable','#d8ad6e'],['Gravier','#b0ac9d']];
 function chemins(){const c=Math.cos(BQ),s=Math.sin(BQ),B=d=>[BASC[0]+c*d,BASC[1]+s*d],K=RAMASSE,A=STAND,e=route(LIEU.depot.acces).P.map(p=>[p.x,p.z]);
   return{/* le client */entre:SG([...droite(e.slice().reverse().slice(0,-3),1.1),[50.4,-1.5],[50.6,-8],[47.5,-14.5],B(16),B(11),B(7),B(.8)],0),va:SG([B(.8),B(-6),B(-11.5),[21,-44.2],[22.6,-47.6],[27,-49.7],[32,-50.2],bt(20.3,24.5),bt(19.4,30),bt(19.8,A+6.2)],0),recule:SG([bt(19.8,A+6.2),bt(19.3,A+3.6),bt(17.6,A+.9),bt(15.4,A),bt(13.3,A)],1,0),sort:SG([bt(13.3,A),bt(17,A),bt(20.6,A-1.6),bt(22.4,A-6),[27.5,-49.6],[21.6,-48.6],[18.3,-46.6],[18.2,-44.2],B(-15.2),B(-11),B(-6),B(-.8)],0),part:SG([B(-.8),B(6),B(11),[41.5,-20],[47,-13.5],[48.6,-7],[48.3,-3.4],...droite(e.slice(3),1.1)],0),
    /* la chargeuse */suit:SG([bt(21.6,13.5),bt(21,K-4),bt(18.6,K-.8),bt(15.5,K),bt(12,K),bt(7.9,K)],0),rec:SG([bt(7.9,K),bt(13,K),bt(18,K)],1,0),porte:SG([bt(18,K),bt(16.2,K+.2),bt(14.4,K+1.6),bt(13.7,K+3.2),bt(13.6,A-4.15)],0,0),repart:SG([bt(13.6,A-4.15),bt(13.8,K+1.5),bt(16,K-2),bt(20.6,K-4.5),bt(21.6,13.5)],1,0)}}
-function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,n:0,S:chemins()};const E=C.ch=engin('chargeuse');Object.assign(E,{bb:0,gg:.5,v:0,sd:0});for(const [r,s] of E.roues)r;poseE(E,[...bt(21.6,13.5),RC]);C.l='pause';for(const m of E.charge.children)m.material=m.material.clone()}
-  const L=C.ch,d=ecart(V.x,V.z,38,-45);C.t+=dt;L.g.visible=d<420;
+function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,n:0,S:chemins()};C.l='pause'}C.ch=charg;
+  const L=C.ch,d=ecart(V.x,V.z,38,-45);C.t+=dt;const chez=ecart(L.x,L.z,...bt(21.6,13.5))<1&&Math.abs(ang(L.cap,RC))<.2;
+  /* l'unique chargeuse du parc : un collègue la range quand vous l'avez laissée ailleurs et que vous êtes loin */if(C.l==='pause'&&!chez&&V!==charg&&!(vouloir&&vouloir())&&G.libre&&ecart(V.x,V.z,L.x,L.z)>70)rangeCharg();
   const occ=vouloir&&vouloir()||V===charg||G.c&&G.c.mat;/* le joueur a besoin de la place : on ne le gêne pas */
-  if(C.e==='loin'){if(C.t>0&&d<240&&!FILM&&!occ){C.p=VENTE[C.n%2];const E=petiteBenne(['#eef0ee','#3d5a78','#8a1c20'][C.n%3],'GK-'+(210+C.n*53)%900+'-LM');C.n++;if(C.v){scene.remove(C.v.g)}C.v=E;for(const m of E.tas.children)m.material.color.set(C.p[1]);for(const m of L.charge.children)m.material.color.set(C.p[1]);E.sd=0;E.v=8;C.e='entre';C.bl=0;C.k=0;[E.x,E.z]=C.S.entre.T.at(0);const q=C.S.entre.T.at(2);E.cap=Math.atan2(q[1]-E.z,q[0]-E.x)}
-    if(L.g.visible)obsL(L);return}
-  const E=C.v;if(d>430){C.e='loin';C.t=-15;E.g.visible=false;poseE(L,[...bt(21.6,13.5),RC]);C.l='pause';L.bb=0;L.charge.visible=false;return}
+  if(C.e==='loin'){if(C.t>0&&d<240&&!FILM&&!occ&&chez){C.p=VENTE[C.n%2];const E=petiteBenne(['#eef0ee','#3d5a78','#8a1c20'][C.n%3],'GK-'+(210+C.n*53)%900+'-LM');C.n++;if(C.v){scene.remove(C.v.g)}C.v=E;for(const m of E.tas.children)m.material.color.set(C.p[1]);E.sd=0;E.v=8;C.e='entre';C.bl=0;C.k=0;[E.x,E.z]=C.S.entre.T.at(0);const q=C.S.entre.T.at(2);E.cap=Math.atan2(q[1]-E.z,q[0]-E.x)}
+    return}
+  const E=C.v;if(d>430){C.e='loin';C.t=-15;E.g.visible=false;if(C.l!=='pause')rangeCharg();C.l='pause';return}
   const voit=(X,r,av,o)=>{const k=r?-1:1,c=Math.cos(X.cap)*k,s=Math.sin(X.cap)*k,p=av.map(q=>[X.x+c*q,X.z+s*q]);return gene(p,1.9)||W.obs.some(q=>q[3]!==X&&p.some(z=>ecart(q[0],q[1],...z)<q[2]+1.15))||(o&&p.some(z=>ecart(o.x,o.z,...z)<2.6))};
   const avance=(S,vm)=>{let b=voit(E,S.r,S.r?[3.6,5]:[4.2,6.2,8.4]);if(b){C.bl+=dt;if(C.bl>9){b=false;if(C.bl>12)C.bl=0}}else C.bl=Math.max(0,C.bl-dt*.5);const T=S.T;let v=vm;for(const q of [3,6,10]){const a=T.at(E.sd+q-2),m=T.at(E.sd+q),z=T.at(E.sd+q+2),h=Math.abs(ang(Math.atan2(z[1]-m[1],z[0]-m[0]),Math.atan2(m[1]-a[1],m[0]-a[0])));if(h>.06&&E.sd+q+2<T.L)v=Math.min(v,Math.max(1.8,Math.sqrt(3.4/h)))}return rail(E,S,dt,b?0:v)},suite=e=>{C.e=e;C.t=0;E.sd=0;E.v=0};
   const pese=t=>{if(C.t>.7&&ecart(V.x,V.z,...BASC)>4)affiche(fr(t)+' t')};
@@ -123,19 +121,21 @@ function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,
   else if(C.e==='tare'){pese(2.32);if(C.t>4.2){suite('va');if(d<70)bip(880,.12,'sine',.03)}}
   else if(C.e==='va'){if(avance(C.S.va,4.2))suite('recule')}
   else if(C.e==='recule'){if(d<60&&(C.bi=(C.bi||0)-dt)<0){C.bi=.8;bip(1150,.25,'square',.01)}if(avance(C.S.recule,1.5))suite('charge')}
-  else if(C.e==='charge'){if(C.k===1&&C.t>1.4)suite('sort')}
+  else if(C.e==='charge'){if(C.k===1&&C.t>1.4||C.l==='pause'&&C.t>90)suite('sort')}
   else if(C.e==='sort'){if(avance(C.S.sort,3.8))suite('plein')}
   else if(C.e==='plein'){pese(3.38);if(C.t>5.2){suite('part');if(d<70)bip(880,.12,'sine',.03)}}
   else if(C.e==='part'){if(avance(C.S.part,8.5)){C.e='loin';C.t=-45;E.g.visible=false;return}}
   /* la chargeuse : elle suit le client, prend dans la case, lève, vide, puis revient */
   const bras=(b,g)=>{L.bb+=lim(b-L.bb,-.5*dt,.5*dt);L.gg+=lim(g-L.gg,-1.1*dt,1.1*dt);L.bras.rotation.z=L.bb;L.godet.rotation.z=-L.gg;return Math.abs(b-L.bb)+Math.abs(g-L.gg)<.05},rou=(S,v)=>rail(L,S,dt,voit(L,S.r,S.r?[4.4,6]:C.l==='porte'?[]:[5,7],C.l==='suit'&&C.e==='va'?E:null)?0:v,1.6),pas_=l=>{C.l=l;C.lt=0;L.sd=0;L.v=0};C.lt=(C.lt||0)+dt;if(d<60&&C.l!=='pause'&&(C.m=(C.m||0)-dt)<0){C.m=.3;bip(62+L.v*9,.3,'sawtooth',.007)}
-  if(C.l==='pause'){bras(.05,.3);if(C.e==='va'&&E.sd>30&&!C.k)pas_('suit')}
+  if(C.l==='pause'){if(chez&&V!==charg)bras(.05,.3);if(chez&&V!==charg&&(C.e==='va'&&E.sd>30||C.e==='recule'||C.e==='charge')&&!C.k)pas_('suit')}
   else if(C.l==='suit'){const r=C.S.suit.T.L-L.sd;bras(r<9?0:.25,r<9?.65:.1);const stop=C.e==='va'&&r<10?0:3.1;if(rou(C.S.suit,r<4?1.3:stop))pas_('prend')}
-  else if(C.l==='prend'){if(bras(.22,-.15)&&C.lt>1.2)pas_('rec');L.charge.visible=C.lt>.35;if(C.lt<.9&&Math.random()<.4)part(L.x+Math.cos(L.cap)*3.7,L.g.position.y+.8,L.z+Math.sin(L.cap)*3.7,Math.random()-.5,.8,Math.random()-.5,.09,C.p[1],.6)}
+  else if(C.l==='prend'){if(bras(.22,-.15)&&C.lt>1.2)pas_('rec');L.charge.scale.set(1,1,1);for(const m of L.charge.children)if(m.material.color){if(!m.mm)m.material=m.mm=m.material.clone();m.material.color.set(C.p[1])}L.charge.visible=C.lt>.35;if(C.lt<.9&&Math.random()<.4)part(L.x+Math.cos(L.cap)*3.7,L.g.position.y+.8,L.z+Math.sin(L.cap)*3.7,Math.random()-.5,.8,Math.random()-.5,.09,C.p[1],.6)}
   else if(C.l==='rec'){bras(.45,-.15);if(rou(C.S.rec,2.4))pas_('leve')}
   else if(C.l==='leve'){if(bras(.95,-.15)&&C.e==='charge')pas_('porte')}
   else if(C.l==='porte'){bras(.95,-.15);if(rou(C.S.porte,1.9))pas_('vide')}
   else if(C.l==='vide'){const f=bras(.95,1.05);if(C.lt>.9){L.charge.visible=C.lt<1.7;E.tas.visible=true;E.tas.scale.y=Math.max(.1,doux(.9,2.6,C.lt));if(C.lt<2.4)for(let i=0;i<2;i++){const x=L.x+Math.cos(L.cap)*3.7,z=L.z+Math.sin(L.cap)*3.7;part(x+(Math.random()-.5)*1.1,L.g.position.y+2.5,z+(Math.random()-.5)*1.1,0,-.4,0,.09+.06*Math.random(),C.p[1],.55)}E.c.position.y=-.04*doux(.9,2.2,C.lt)}if(f&&C.lt>3){pas_('repart');C.k=1;C.t=0}}
   else if(C.l==='repart'){bras(L.sd>3?.05:.95,.2);if(rou(C.S.repart,2.4)){pas_('pause')}}
-  {const c=Math.cos(E.cap),s=Math.sin(E.cap);for(const q of [-1.7,0,1.7])W.obs.push([E.x+c*q,E.z+s*q,1.05,E])}obsL(L)}
+  {const c=Math.cos(E.cap),s=Math.sin(E.cap);for(const q of [-1.7,0,1.7])W.obs.push([E.x+c*q,E.z+s*q,1.05,E])}if(C.l!=='pause')obsL(L)}
+function rangeCharg(){poseE(charg,[...bt(21.6,13.5),RC]);charg.plein=0;charg.bb=.05;charg.gg=.3;charg.charge.visible=false;poseBras(.05,.3)}
+const chargOcc=()=>!!(VIE.ben&&VIE.ben.l!=='pause');
 function obsL(L){const c=Math.cos(L.cap),s=Math.sin(L.cap);for(const q of [-1.6,.6,2.8])VIE.obs.push([L.x+c*q,L.z+s*q,1.3,L])}
