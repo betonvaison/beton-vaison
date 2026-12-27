@@ -1,6 +1,6 @@
 'use strict';
 /* Le métier que l'on choisit en arrivant, et le travail de pompiste : on installe la pompe, un collègue arrive en toupie. */
-const METIER={toupie:['Toupie','Charger à la centrale et livrer le béton','la toupie'],benne:['Livreur','Livrer sables & graviers en camion benne','le camion benne'],pompe:['Pompe à béton','Installer la pompe, un collègue vous rejoint en toupie','la pompe à béton'],pumi:['Pumi','Charger, livrer et couler tout seul','la Pumi'],charge:['Chargeuse','Servir les clients qui viennent chercher sables & graviers','la chargeuse']};
+const METIER={toupie:['Toupie','Charger à la centrale et livrer le béton','la toupie'],benne:['Livreur','Livrer sables & graviers en camion benne','le camion benne'],pompe:['Pompe à béton','Installer la pompe, un collègue vous rejoint en toupie','la pompe à béton'],pumi:['Pumi','Charger, livrer et couler tout seul','la Pumi'],charge:['Cariste','Servir les clients qui viennent chercher sables & graviers','la chargeuse']};
 const pourMetier=c=>S.met!=='charge'&&(!S.met||(S.met==='benne'?!!c.mat:!c.mat&&(S.met!=='pumi'||c.v<=10)));
 /* quand le métier ne propose rien de neuf, on reprend un chantier déjà fait */
 const secours=()=>CMD.find(c=>ouverte(c)&&pourMetier(c)&&c.id!==S.der)||CMD.find(c=>ouverte(c)&&pourMetier(c))||CMD[0];

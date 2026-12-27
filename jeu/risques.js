@@ -3,9 +3,9 @@
 /* ---------- Le béton bouge dans la cuve ---------- */
 /* E.bal suit les à-coups (démarrage, frein, virage, pente) ; plus la cuve est pleine, moins elle en supporte */
 function pertes(dt){const E=camion,t=E.beton,lm=E.legal,ai=conduit.ai;G.fuit=0;E.pb=0;if(E.t==='auto'||E.t==='pompe'||E.cou||G.ph==='charger'||G.ch||G.lev||G.fl>.05){E.bal=0;return}
-  const aa=lim(E.aa,-9,9),a=Math.abs(E.v)<.25&&aa<=0?0:Math.hypot(aa>0?aa*1.25:aa*.8,E.al)*(ai?.5:1)+Math.max(0,Math.abs(E.pente)-.05)*8;E.bal=(E.bal||0)+(a-(E.bal||0))*Math.min(1,dt/.55);
-  if(!t&&G.q<=lm)return;const se=Math.max(.45,1.5+(lm+.7*lm/7.5-G.q)*.8*7.5/lm);E.pb=lim(E.bal/se,0,1.4);if(G.q<lm*.6||Math.abs(E.v)<.3)return;
-  if(E.bal>se){G.fuit=1;lache(Math.min(G.q,(E.bal-se)*(t?.02:.06)*dt));if(temps-(G.av||-99)>9){G.av=temps;dit(!t?'Benne trop pleine : ça tombe sur la route !':G.q>lm+.04?'Cuve trop pleine : le béton déborde !':aa>.8?'Le béton déborde ! Repartez en douceur':aa<-.8?'Le béton déborde ! Freinez plus tôt':'Le béton déborde ! Moins vite en virage','mal',3.2);bip(150,.4,'square',.08)}}}
+  const aa=lim(E.aa,-9,9),a=Math.abs(E.v)<.25&&aa<=0?0:Math.hypot(aa>0?aa*.7:aa*.55,E.al*.8)*(ai?.5:1)+Math.max(0,Math.abs(E.pente)-.08)*4;E.bal=(E.bal||0)+(a-(E.bal||0))*Math.min(1,dt/.55);
+  if(!t&&G.q<=lm)return;const se=Math.max(1.2,3.6+(lm+.7*lm/7.5-G.q)*.8*7.5/lm);E.pb=lim(E.bal/se,0,1.4);if(G.q<lm*.6||Math.abs(E.v)<.3)return;
+  if(E.bal>se){G.fuit=1;lache(Math.min(G.q,(E.bal-se)*(t?.01:.04)*dt));if(temps-(G.av||-99)>14){G.av=temps;dit(!t?'Benne trop pleine : ça tombe sur la route !':G.q>lm+.04?'Cuve trop pleine : le béton déborde !':Math.abs(E.al)>Math.abs(aa)?'Le béton déborde ! Moins vite en virage':aa>.8?'Le béton déborde ! Repartez en douceur':aa<-.8?'Le béton déborde ! Freinez plus tôt':'Le béton déborde ! Moins vite en virage','mal',3.2);bip(150,.4,'square',.08)}}}
 /* ---------- Le camion penche, puis se couche ---------- */
 function penche(E,al,dt){if(E.rq||E===charg||E.t==='auto'||E===pieton)return;const p=G.q/E.cap0,se=(E.beton?4.9:5.3)-p*1.25,x=Math.abs(al)-se;E.ren=lim((E.ren||0)+(x>0&&Math.abs(E.v)>8?Math.min(1.05,(x*.7+.3)*lim((Math.abs(E.v)-7)/7,.12,1)):-1.6)*dt,0,1);
   if(E.ren>.12&&temps-(E.rp||-99)>5){E.rp=temps;dit('Ralentissez, le camion penche !','mal',2);bip(520,.18,'square',.07);bip(520,.18,'square',.07,.28)}

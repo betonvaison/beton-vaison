@@ -115,3 +115,11 @@ function chauffeurs(dt){if(!CHAUF.length)creeChauf();if(FILM&&!CEN.f){CEN.f=1;pl
 function cacheChauf(){for(const D of CHAUF){if(D.site)continue;D.T.g.visible=false;D.p.g.visible=false}}
 /* balise de l'employé à pied : le camion qu'il faut prendre */
 function baliseCamion(){const b=BAL[2];if(!b)return;const c=!estClient()&&V===pieton&&!S.du&&MISS()[0];let E=null;if(c&&!FILM)E=c.mat?null:S.met==='pompe'||S.met==='pumi'?FLO[S.met]:FLO.toupie&&(FLO.toupie.q||0)>=Math.min(c.v,FLO.toupie.legal)-.35?FLO.toupie:FLO.pumi&&(FLO.pumi.q||0)>=c.v-.35?FLO.pumi:FLO.toupie;if(c&&c.mat&&!FILM)E=FLO[camPour(c.t)];b.visible=!!E;b.k=E?true:null;if(!E)return;const q=enBaie(E.x,E.z),p=q&&q[1]>1?HAN.R.p(PORTE_(q[0]),-1.6):loc(E,5,-2);b.position.set(p[0],204.6,p[1])}
+
+/* ---------- Reculer sous la centrale : une vue fixe et dégagée, deux lignes au sol, et le camion reste droit tout seul ---------- */
+/* a : distance à la trémie dans l'axe, b : écart de côté */
+const repC=(x,z)=>{const c=Math.cos(TREMIE[2]),s=Math.sin(TREMIE[2]),u=x-TREMIE[0],v=z-TREMIE[1];return[u*c+v*s,-u*s+v*c]},locC=(a,b)=>{const c=Math.cos(TREMIE[2]),s=Math.sin(TREMIE[2]);return[TREMIE[0]+a*c-b*s,TREMIE[1]+a*s+b*c]};
+function recCentrale(E,y,s){const [a,b]=repC(E.x,E.z);return !G.ch&&(y||s&&G.q<E.legal-.1)&&a>-1&&a<17&&Math.abs(b)<4&&Math.abs(ang(E.cap,TREMIE[2]))<.5&&E.v<1.2?1:0}
+function alignCentrale(E,main,dt){const [a,b]=repC(E.x,E.z);if(E.v<-.1&&!main){E.br=0;const k=Math.min(1,dt*1.6),p=locC(a,b*(1-k));E.x=p[0];E.z=p[1];E.cap-=ang(E.cap,TREMIE[2])*k}const m=Math.max(.7,Math.min(2.6,a*.35));if(E.v<-m)E.v=-m}
+let marqC=null;function vueCentrale(E,p,l){const on=!!G.sc&&E===camion;if(!marqC&&on){const L=new Lot(),y=.07;for(const s of [-1.55,1.55])for(let a=-1;a<15;a+=1.5)L.box(a,y,s,1,.02,.16,'#35c46a');for(const s of [-1,1])L.box(6.4,y,s*1.1,.2,.02,1.05,'#ffc531');marqC=L.fin(new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false}));marqC.position.set(TREMIE[0],sol(TREMIE[0],TREMIE[1]),TREMIE[1]);marqC.rotation.y=-TREMIE[2];scene.add(marqC)}if(marqC)marqC.visible=on;
+  if(!on||vueN!==0||op!==null||orbt>temps){vueCentrale.o=0;return false}if(!vueCentrale.o){vueCentrale.o=1;cpi=true}const t=innerWidth<innerHeight,y=E.g.position.y,q=locC(t?33:25,t?13:12),c=locC(t?8:7.5,t?.6:0);p.set(q[0],y+(t?14:10),q[1]);l.set(c[0],y+(t?1.5:1.8),c[1]);return true}

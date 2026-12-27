@@ -36,7 +36,7 @@ function visGou(){if(!gou)creeGou();const on=!!(G.c&&CH&&CH.na&&G.ph==='livrer'&
 function coulee(dt,veut,debit){const c=G.c,[x,z]=chuteB(),p=dansCof(x,z);G.p=p;let f=veut;if(p.ok){f*=lim((1.28-haut_(p.u,p.v))/.22,0,1);G.acote=0}else if(G.co){G.acote=(G.acote||0)+dt;f*=.4}
   G.fl=mix(G.fl||0,f,Math.min(1,dt*7));const q=Math.min(G.q,G.fl*debit*dt,p.ok?reste():9);G.q-=q;
   if(q>0){if(p.ok){G.coule=Math.min(c.v,G.coule+q);verse(p.u,p.v,q/c.v)}else{G.perte=(G.perte||0)+q;if(Math.random()<dt*9)flaque(x+Math.random()*.7-.35,z+Math.random()*.7-.35,.25+.3*Math.random())}}
-  if(G.acote>1.3){G.co=0;G.acote=0;bip(120,.4,'triangle',.2);dit('À côté du coffrage ! Dirigez le béton dedans','mal',3)}return q}
+  if(G.acote>2.6){G.co=0;G.acote=0;bip(120,.4,'triangle',.2);dit('À côté du coffrage ! Dirigez le béton dedans','mal',3)}return q}
 const debitDe=c=>Math.max(.42,c.v/17);
 /* conseil pendant le coulage : là où c'est creux */
 function creux(){const N=CH.na,p=G.p;if(!p||!p.ok)return'';if(haut_(p.u,p.v)<1.08)return'Dans le coffrage';return'Ça monte ici, déplacez'}
