@@ -183,7 +183,7 @@ function depot(L){const y=205,B=(p,h0,w,h,d,c,q)=>{if(h0+h>2.9&&w>2.4&&d>2.4)hau
   /* trémie de chargement */
   const [tx,tz,ta]=TREMIE,c=Math.cos(ta),s=Math.sin(ta),P=(a,b)=>[tx+a*c-b*s,tz+a*s+b*c];tourBV(L,P,ta);productionBV(L);
   centraleBV(L,P,B);W(618,538,690,640,2.6);
-  bureauBV(L);aireLavage();
+  bureauBV(L);
   /* bassins de décantation */
   {const a=an(px(690,335),px(812,300)),o=px(752,345);B(o,-.4,14.5,1.1,9.5,'#c9c6ba',a);for(const t of [-4.6,0,4.6])B([o[0]+Math.cos(a)*t,o[1]+Math.sin(a)*t],.6,3.9,.16,8.6,'#6f9a90',a);W(695,350,745,408,1.5);W(700,335,808,303,1.5);W(812,305,812,380,1.5);W(745,408,810,392,1.5)}
   /* cases en blocs béton : la rangée double du milieu, la rangée du bas, les cases de droite */

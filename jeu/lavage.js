@@ -10,12 +10,9 @@ function mauvaisV(e){const c=MISS()[0],q=NOMV[e.t],v=c?camMission(c):S.met==='ch
   else t=`Ce n'est pas le véhicule prévu sur ton planning du jour. Avec ${q}, tu ne pourras pas bien faire ton travail : prends ${NOMV[v]}.`;
   bip(220,.16,'triangle',.12);dire(t,'Thomas',7)}
 /* ---------- Le lavage de la pompe ---------- */
-const LAVP=()=>LAVP.l||(LAVP.l={n:'Aire de lavage',cour:1,p:[57.5,-29],r:6});
+/* où se garer dans la cour pour laver : aucun équipement, la centrale n'a pas d'aire de lavage */
+const LAVP=()=>LAVP.l||(LAVP.l={n:'Centrale',cour:1,p:[57.5,-29],r:6});
 let LAV=null,_lv=null;
-/* l'aire de lavage : une dalle, un regard, une borne d'eau et son tuyau */
-function aireLavage(){const t=toile(1024,384,x=>{x.fillStyle='#8f918d';x.fillRect(0,0,1024,384);for(let i=0;i<420;i++){x.fillStyle=`rgba(${i%2?'60,64,66':'205,206,200'},${.03+.07*hz(i)})`;x.beginPath();x.ellipse(1024*hz(i+.2),384*hz(i+.6),10+50*hz(i+.4),6+22*hz(i+.8),0,0,7);x.fill()}x.fillStyle='#3a3f41';x.fillRect(494,20,36,344);x.fillStyle='#6d7375';for(let i=0;i<30;i++)x.fillRect(498,26+i*11.4,28,5);x.strokeStyle='#e9e9e2';x.lineWidth=9;x.strokeRect(12,12,1000,360);x.fillStyle='#e9e9e2';x.font='700 74px Arial';x.textAlign='center';x.fillText('LAVAGE',250,220);x.fillText('LAVAGE',774,220)}),[a,b]=LAVP().p,
-  m=new T3.Mesh(new T3.PlaneGeometry(13,4.9),new T3.MeshStandardMaterial({map:t,roughness:.55,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}));m.rotation.set(-Math.PI/2,0,Math.PI/2);m.position.set(a,sol(a,b)+.05,b);m.receiveShadow=true;scene.add(m);
-  const L=new Lot(),X=a+3.4,Z=b+3,y=sol(X,Z);L.box(X,y,Z,.34,1.25,.34,'#1c5fa8').box(X,y+1.25,Z,.42,.08,.42,'#e8ebec').box(X-.2,y+.8,Z,.12,.06,.06,'#c9ced0');for(let i=0;i<14;i++){const u=i/14*6.283,v=(i+1)/14*6.283;L.poutre([X-.24,y+.62+.26*Math.cos(u),Z+.26*Math.sin(u)],[X-.24,y+.62+.26*Math.cos(v),Z+.26*Math.sin(v)],.05,'#2f8f4e')}const g=L.fin(MATN);g.castShadow=true;scene.add(g);obst(X,Z,.4)}
 /* le béton qui reste collé dans le bac, derrière */
 function saleV(E,k){if(!E.sa&&k<=0)return;if(!E.sa){const g=E.sa=new T3.Group(),m=new T3.MeshLambertMaterial({color:'#9a9d99'}),pp=E.t==='pompe';for(let i=0;i<(pp?26:14);i++){const o=new T3.Mesh(new T3.SphereGeometry(1,8,6),m),r=.07+.11*hz(i*3.7);o.scale.set(r,r*.45,r*1.2);o.r0=o.scale.clone();if(pp){const bo=i%3===0;o.position.set(bo?-2.82:-2.72+1.0*hz(i+.3),bo?1.45+.5*hz(i+.9):1.86+.08*hz(i+.5),-1.08+2.16*hz(i+.7))}else o.position.set(-2.15+.5*hz(i+.3),1.35+.75*hz(i+.9),-.42+.84*hz(i+.7));o.castShadow=true;g.add(o)}E.c.add(g)}
   E.sa.visible=k>.02;E.sa.children.forEach((o,i)=>{const n=E.sa.children.length,q=lim(k*n-i,0,1);o.visible=q>0;o.scale.copy(o.r0).multiplyScalar(Math.max(.01,q))})}
@@ -23,7 +20,7 @@ const nomPompe=E=>E.t==='pumi'?'Le Pumi':'La pompe';
 /* fin de chantier : laver ici et filer au suivant, ou rentrer laver à la centrale */
 function laveChoix(dt,fin){const E=V;G.fige=1;if(LAV)return lave(dt);E.sale=1;saleV(E,1);const s=resteP()[1];tache(`${nomPompe(E)} est à laver`,'Les tuyaux et le bac à béton');
   if(!G.lvd){G.lvd=1;$('stt').style.marginBottom='66px';dire(`Avant ${s?'le prochain chantier':'de ranger'}, il faut rincer les tuyaux et le bac. Tu laves ici, ou à la centrale ?`,'Thomas',7)}
-  panneau({mini:1,k:'lvc',s:[['Laver ici','v',()=>lanceLave(E,fin)],['Laver à la centrale','',()=>{$('stt').style.marginBottom='';panneau(null);G.fige=0;fin();dit('Direction l\'aire de lavage de la centrale','',3)}]]})}
+  panneau({mini:1,k:'lvc',s:[['Laver ici','v',()=>lanceLave(E,fin)],['Laver à la centrale','',()=>{$('stt').style.marginBottom='';panneau(null);G.fige=0;fin();dit('Rentrez à la centrale pour laver','',3)}]]})}
 function lanceLave(E,fin){$('stt').style.marginBottom='';LAV={E,k:1,b:0,fin,t:0,auto:0};T.act=0;E.v=0;const P=pieton,[x,z]=loc(E,-4.15,E.t==='pompe'?.75:1.15);P.x=x;P.z=z;P.v=0;P.g.visible=true;cpi=true;panneau(null)}
 function finLave(){const L=LAV;if(!L)return;LAV=null;if(_lv)_lv.visible=false;pieton.geste='';pieton.vk=0;if(V!==pieton)pieton.g.visible=false;T.act=0;panneau(null);G.fige=0;cpi=true}
 function lave(dt){const L=LAV,E=L.E,P=pieton;if(V!==E||E.cou)return finLave();G.fige=1;E.v=0;L.t+=dt;const on=(T.act||L.auto)&&L.t>.5,h=loc(E,E.t==='pompe'?-2.3:-2.1,0),y=E.g.position.y;
