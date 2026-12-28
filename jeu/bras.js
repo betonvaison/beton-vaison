@@ -4,7 +4,7 @@ const RAD=Math.PI/180,mod=a=>(a%(2*Math.PI)+2*Math.PI)%(2*Math.PI),adou=t=>{t=li
 
 /* ---------- Le béton dans le coffrage : il fait un tas là où il tombe, puis il s'étale ---------- */
 function nappe(H,la,lb,h,cg){const nx=Math.max(4,Math.round(la/.42)+1),nz=Math.round(lb/.42)+1,a=new Float32Array(nx*nz),p=new Float32Array(nx*nz*3),I=[];for(let j=0,k=0;j<nz;j++)for(let i=0;i<nx;i++,k++){p[k*3]=(i/(nx-1)-.5)*(la-.08);p[k*3+2]=(j/(nz-1)-.5)*(lb-.08);if(i<nx-1&&j<nz-1)I.push(k,k+nx,k+1,k+1,k+nx,k+nx+1)}
-  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();const m=new T3.Mesh(g,new T3.MeshStandardMaterial({color:'#a3a8a4',roughness:.38}));m.receiveShadow=true;m.frustumCulled=false;m.visible=false;cg.add(m);H.na={nx,nz,a,b:new Float32Array(nx*nz),la,lb,h,m,D:.36*(lb>7?4:1),dx:la/(nx-1),dz:lb/(nz-1)}}
+  const g=new T3.BufferGeometry();g.setAttribute('position',new T3.BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();const m=new T3.Mesh(g,new T3.MeshStandardMaterial({color:'#8e938f',roughness:.36}));m.receiveShadow=true;m.frustumCulled=false;m.visible=false;cg.add(m);H.na={nx,nz,a,b:new Float32Array(nx*nz),la,lb,h,m,D:.36*(lb>7?4:1),dx:la/(nx-1),dz:lb/(nz-1)}}
 /* repère du coffrage : u dans le sens du camion, v en travers */
 const dansCof=(x,z)=>{const N=CH.na,l=CH.l,a=x-CH.f0[0],b=z-CH.f0[1],u=a*l.u[0]+b*l.u[1],v=a*l.d[0]+b*l.d[1];return{u,v,ok:Math.abs(u)<N.la/2-.04&&Math.abs(v)<N.lb/2-.04}};
 const cases_=(u,v)=>{const N=CH.na;return[lim(Math.round((u/N.la+.5)*(N.nx-1)),0,N.nx-1),lim(Math.round((v/N.lb+.5)*(N.nz-1)),0,N.nz-1)]};
