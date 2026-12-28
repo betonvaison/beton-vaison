@@ -67,7 +67,7 @@ function guideClient(E){const D=LIV;if(D&&D.e!=='fini'){const n=D.c.mat?'Le cami
 /* ---------- Entrer au bureau, en sortir : un fondu, et on est tout de suite bien placé, avec une vue dégagée ---------- */
 function passe(f){if(G.pas_)return;G.pas_=1;const g=G,n=$('noir');n.classList.add('on');pieton.v=0;setTimeout(()=>{if(V===pieton&&G===g){f();foulee(pieton,.01);cpi=true;orb=0}G.pas_=g.pas_=0;setTimeout(()=>n.classList.remove('on'),90)},230)}
 /* on commence à parler au comptoir */
-function parler_(){G.acc=1;G.par=1;AUTO=null;const P=pieton;P.v=0;[P.x,P.z]=BUV.S.p(2.9,3.45);P.cap=cc=Math.atan2(-BUV.S.n[1],-BUV.S.n[0]);foulee(P,.01);panneau(null);cpi=true}
+function parler_(){G.sor=0;G.acc=1;G.par=1;AUTO=null;const P=pieton;P.v=0;[P.x,P.z]=BUV.S.p(2.9,3.45);P.cap=cc=Math.atan2(-BUV.S.n[1],-BUV.S.n[0]);foulee(P,.01);panneau(null);cpi=true}
 function entreBureau(){passe(()=>{const q=BUV.S.p(2.9,3.45);pieton.x=q[0];pieton.z=q[1];cc=pieton.cap=Math.atan2(-BUV.S.n[1],-BUV.S.n[0]);G.acc=1})}
 /* on a fini de parler : on repart à pied, le café à la main si on veut */
-function sortBureau(){dialogue(null);G.acc=0;G.bj=0;G.par=1;G.rm=null;cpi=true;CHP=null;sousTitre.t=Math.min(sousTitre.t||0,.1);pieton.g.visible=true}
+function sortBureau(){dialogue(null);G.acc=0;G.bj=0;G.par=1;G.rm=null;cpi=true;CHP=null;sousTitre.t=Math.min(sousTitre.t||0,.1);pieton.g.visible=true;/* on ressort tout seul ; un doigt sur le joystick et on reprend la main */versPorte()}

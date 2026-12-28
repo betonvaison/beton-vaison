@@ -20,9 +20,9 @@ function chefVisite(dt){const e=CHEF,A=ARR,P=pieton,d=ecart(P.x,P.z,e.x,e.z),fac
   /* il marche à côté de nous, et attend si on traîne */
   if(!A.w){A.w=parCour([e.x,e.z],CHEF.ho)||[CHEF.ho];e.i=0;A.L=ecart(e.x,e.z,...CHEF.ho)}
   const r=ecart(e.x,e.z,...CHEF.ho);if(r<1.2||e.i>=A.w.length){e.v=Math.max(0,e.v-3*dt);face(P.x,P.z);e.geste=sousTitre.t>0?'parle':'';foulee(e,dt);if(!A.fin){A.fin=1;A.t=0;ACCUEIL=1;if(S.du||S.col)parleChef();else sousTitre('Et voilà le bureau. La secrétaire va te donner ton planning. Bonne route, et doucement dans la cour !',6);missions()}if((A.t+=dt)>7||V!==P||dansBureau(P.x,P.z))finVisite();return}
-  if(V!==P)return finVisite();A.lo=A.lo?d>3.2:d>5.5;if(A.lo){e.v=Math.max(0,e.v-3*dt);face(P.x,P.z);foulee(e,dt);if(!((A.ap||-9)>temps-9)){A.ap=temps;sousTitre('Par ici, suis-moi !',2.5)}}else{e.geste='';promene(e,A.w,dt,1.75);/* si on est dans ses jambes, il nous contourne */A.bl=e.v<.12?(A.bl||0)+dt:0;if(A.bl>.5){A.bl=0;const q=A.w[e.i]||CHEF.ho,h=Math.atan2(q[1]-e.z,q[0]-e.x),c=Math.cos(h),s=Math.sin(h),o=-(P.x-e.x)*s+(P.z-e.z)*c>0?-1:1;A.w.splice(e.i,0,[e.x+c*.35-s*o*1.05,e.z+s*.35+c*o*1.05],[e.x+c*1.5-s*o*.95,e.z+s*1.5+c*o*.95])}regarde(e,d<4?P.x:null,P.z,dt)}
+  /* on est parti devant, déjà au bureau : la visite est finie, il ne la redemandera pas */if(V!==P||ENT||dansBureau(P.x,P.z))return finVisite();A.lo=devantJP()?false:A.lo?d>3.2:d>5.5;if(A.lo){e.v=Math.max(0,e.v-3*dt);face(P.x,P.z);foulee(e,dt);if(!((A.ap||-9)>temps-9)){A.ap=temps;sousTitre('Par ici, suis-moi !',2.5)}}else{e.geste='';promene(e,A.w,dt,1.75);/* si on est dans ses jambes, il nous contourne */A.bl=e.v<.12?(A.bl||0)+dt:0;if(A.bl>.5){A.bl=0;const q=A.w[e.i]||CHEF.ho,h=Math.atan2(q[1]-e.z,q[0]-e.x),c=Math.cos(h),s=Math.sin(h),o=-(P.x-e.x)*s+(P.z-e.z)*c>0?-1:1;A.w.splice(e.i,0,[e.x+c*.35-s*o*1.05,e.z+s*.35+c*o*1.05],[e.x+c*1.5-s*o*.95,e.z+s*1.5+c*o*.95])}regarde(e,d<4?P.x:null,P.z,dt)}
   const f=1-r/(A.L||1);if(!A.p1&&f>.12&&sousTitre.t<=0){A.p1=1;sousTitre('Ici, c\'est la centrale. On fabrique le béton par gâchées d\'un mètre cube et demi.',5)}else if(A.p1&&!A.p2&&f>.5&&sousTitre.t<=0){A.p2=1;sousTitre('La bascule, là : tous les camions chargés passent dessus avant de partir.',4.5)}}
-function finVisite(){ARR=null;ACCUEIL=1;CHEF.r=null;CHEF.att=4;CHEF.geste='';CHEF.v=0;G.vu=1;missions()}
+function finVisite(){ARR=null;if(ENT||dansBureau(pieton.x,pieton.z))sousTitre.t=Math.min(sousTitre.t||0,.1);ACCUEIL=1;CHEF.r=null;CHEF.att=4;CHEF.geste='';CHEF.v=0;G.vu=1;missions()}
 /* ce qu'on se dit */
 const MOTS={beton:'du béton',granu:'des sables & graviers',blocs:'des blocs béton'};
 function jpDit(n){const A=ARR,va=(q,t,s)=>{A.n=q;sousTitre(t,s||7)};A.n=n;
@@ -50,7 +50,7 @@ function embauche(reprise){const A=ARR;if(A.va)return;A.va=1;const x=pieton.x,z=
 function aPiedVisite(){const A=ARR,P=pieton,d=ecart(P.x,P.z,CHEF.x,CHEF.z);
   if(A.e===0){G.acc=0;dialogue(null);panneau(null);tache('Allez voir Jean-Philippe','Suivez les flèches');const b=BAL[1];if(b){b.visible=true;b.k=true;b.position.set(CHEF.x,sol(CHEF.x,CHEF.z)-.4,CHEF.z)}if(d<2.5&&!FILM){A.e=1;P.v=0;jpDit('n0')}return true}
   if(A.e===1){if(BAL[1])BAL[1].visible=false;G.acc=1;P.v=0;P.cap+=ang(Math.atan2(CHEF.z-P.z,CHEF.x-P.x),P.cap)*.08;dialogue({k:'jp',l:SAL||A.va?[]:choixVisite()});return true}
-  tache('Suivez Jean-Philippe','Il vous accompagne au bureau');return false}
+  if(A.fin)tache('Entrez au bureau','La secrétaire a votre planning');else if(devantJP())tache('Allez au bureau','Jean-Philippe vous suit');else tache('Suivez Jean-Philippe','Il vous accompagne au bureau');return false}
 /* la vue de la conversation : par-dessus l'épaule */
 function cadreVisite(dt,E,p,l){const e=CHEF,port=innerWidth<innerHeight,a=Math.atan2(e.z-E.z,e.x-E.x),c=Math.cos(a),s=Math.sin(a),D=ecart(E.x,E.z,e.x,e.z),r=port?1.15:1.35,w=port?.62:.85,y=E.g.position.y,x=e.x-c*(D+r)-s*w,z=e.z-s*(D+r)+c*w;p.set(x,Math.max(y+1.78,sol(x,z)+.6),z);l.set(e.x+s*(port?.12:.3),e.g.position.y+(port?.98:1.32),e.z-c*(port?.12:.3))}
 

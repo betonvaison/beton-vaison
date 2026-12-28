@@ -17,7 +17,8 @@ const modeDe=(c,t)=>c.mat?'benne':t==='pompe'?'pomp':t==='pumi'?'pumi':c.pompe?'
 /* G.po : 0 on se place, 1 le bras se déplie, 2 on attend la toupie, 3 elle se met en place, 4 on pompe */
 function pompiste(dt,ds){const E=camion,c=G.c,l=CH.l,D=G.col;G.fige=G.po>0;
   if(!G.po){const pr=ecart(E.x,E.z,zone.x,zone.z)<9&&Math.abs(E.v)<.6&&!T.gaz;tache(pr?'Vous êtes sur place':`Direction ${l.v}`,pr?'Installez la pompe':`${c.n}, ${long()>60?km():'avancez jusqu\'au cercle'}`);if(!pr)return panneau(null);return panneau({mini:1,k:'po',s:[['Installer la pompe','v',()=>{const p=l.loc(4,-13);poseE(E,[p[0],p[1],l.cap]);cc=E.cap;cpi=true;zone.on=false;G.po=1;G.fige=1;G.br=0}]]})}
-  if(G.po===5){if(replie(dt)){G.po=0;G.ph='fini';G.fige=0;zone.on=false;panneau(null);tache('Dalle coulée',c.n);setTimeout(facture,900)}return}
+  if(G.po===6)return laveChoix(dt,()=>{G.po=0;G.ph='fini';G.fige=0;zone.on=false;panneau(null);tache('Dalle coulée',c.n);setTimeout(facture,900)});
+  if(G.po===5){if(replie(dt)){if(G.ow){G.po=6;return}G.po=0;G.ph='fini';G.fige=0;zone.on=false;panneau(null);tache('Dalle coulée',c.n);setTimeout(facture,900)}return}
   if(G.po===1){if(deplie(dt)){G.po=2;G.at=20;dire('Bras en place ? J\'arrive avec le béton, vingt secondes !','Votre collègue',4)}return}
   if(G.po===2){const a=G.at;G.at-=dt;tache('En attente de la toupie','Votre collègue est en route');attente('Votre collègue arrive',`${Math.max(1,Math.ceil(G.at))} s`,1-G.at/20,'On l\'attend…');if(a>11&&G.at<=11)appelleCol();if(G.col)roulCol(dt);if(G.at<=0){G.po=3}return}
   if(G.po===3){tache('La toupie se met en place','Votre collègue recule jusqu\'à la pompe');attente('La toupie se met en place','',G.col?G.col.k==='recule'?.55+.45*Math.min(1,(G.col.T.sd||0)/17):.3:0,'Encore un instant…');if(!G.col)appelleCol();roulCol(dt);if(G.col.k==='pret'){G.po=4;G.co=0;G.q=G.col.q;dire(`Salut ! ${fr(G.q)} mètres cubes tout frais. Quand tu veux !`,G.col.nom,4)}return}

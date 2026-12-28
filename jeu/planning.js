@@ -16,7 +16,7 @@ const tacheP=()=>planOk()?S.plan.l.find(t=>!t.f):null,heureP=()=>S.plan&&S.plan.
 const etatP=t=>t.r===1?'À l\'heure':t.r===2?'En retard':'Faite';
 function voirPlan(neuf){if(!planOk())return;const r=resteP()[0];
   const li=S.plan.l.map((t,i)=>{const c=t.id&&cmd(t.id),en=t===r;return`<li><div class="${en?'pro':''}"><span class="hh">${hP(i)}</span><span class="x"><b>${c?c.n:'Servir un client'}</b><small>${c?`${besoin(c)}, ${LIEU[c.s].v}`:`1 t de ${t.mat}, à la chargeuse`}</small></span><span class="pr">${t.f?etatP(t):en?'En cours':''}</span></div></li>`}).join('');
-  fiche(`<div class="tete"><h2 style="flex:1;font-size:calc(22px*var(--f))">Mon planning</h2><button class="fx" data-f="x" aria-label="Fermer">✕</button></div><p style="margin:2px 0 0">Il est <b>${hr(heureP())}</b>. ${r?`Prochain rendez-vous à <b>${hP(S.plan.l.indexOf(r))}</b>.`:'Tout est fait. Allez voir Jean-Philippe pour finir la journée.'}</p><ul class="lst">${li}</ul><button class="ok" data-f="x">${neuf?'C\'est parti':'Fermer'}</button>`,{x(){ecran(null)}})}
+  fiche(`<div class="tete"><h2 style="flex:1;font-size:calc(22px*var(--f))">Mon planning</h2><button class="fx" data-f="x" aria-label="Fermer">✕</button></div><p style="margin:2px 0 0">Il est <b>${hr(heureP())}</b>. ${r?`Prochain rendez-vous à <b>${hP(S.plan.l.indexOf(r))}</b>.`:'Tout est fait. Allez voir Jean-Philippe pour finir la journée.'}</p><ul class="lst">${li}</ul>${!neuf&&r?'<button class="ok b" data-f="t">Appeler Thomas</button>':''}<button class="ok" data-f="x">${neuf?'C\'est parti':'Fermer'}</button>`,{x(){ecran(null)},t(){appelTh(0)}})}
 /* le temps réel qu'il faut, à l'aise, pour être au rendez-vous : l'horloge avance à ce rythme-là, jamais au galop */
 function budgetP(t){const c=t.id&&cmd(t.id);if(!c)return 300;const l=LIEU[c.s].p;return 260+ecart(45,-35,l[0],l[1])*1.4/9+(c.mat?60:0)}
 /* on est arrivé chez le client : l'heure est notée */
@@ -28,10 +28,10 @@ function horlogeP(dt){const e=$('hor');if(G.jo)return;const t=!estClient()&&!FIL
   if(!t){const x=`<b>${hr(P.t)}</b> journée finie`;if(cadrans.h!==x){cadrans.h=x;e.innerHTML=x;e.className='hor'}return}
   const i=P.l.indexOf(t),h=hT(i);if(P.i!==i){P.i=i;P.a=0;P.c=lim((h-P.t)/budgetP(t),.04,.5)}
   const a=P.t;if(!t.r&&!G.acc){const v=P.t+dt*P.c;/* cariste : tant que personne n'attend, il n'y a pas de retard possible */if(t.id||clientBen()||v<h-20)P.t=v}
-  const re=h-P.t,c=t.id&&cmd(t.id),qui='La secrétaire';
-  if(!t.r&&!G.acc){if(P.a<1&&re<=30&&re>12){P.a=1;alerteP();dire(`Il est ${hr(P.t)}. ${c?'Le client vous attend':'Le client passe'} à ${hr(h)}, c'est le moment d'y aller.`,qui,5)}
-   else if(P.a<2&&re<=10&&re>0){P.a=2;alerteP();dire(`Plus que 10 minutes avant votre rendez-vous de ${hr(h)} !`,qui,5)}
-   else if(P.a<3&&re<=0){P.a=3;alerteP(1);dire(`Il est ${hr(h)}, vous êtes en retard. Je préviens le client.`,qui,5)}
+  const re=h-P.t,c=t.id&&cmd(t.id),qui='Thomas';
+  if(!t.r&&!G.acc){if(P.a<1&&re<=30&&re>12){P.a=1;alerteP();dire(`Il est ${hr(P.t)}. ${c?'Le client t\'attend':'Le client passe'} à ${hr(h)}, c'est le moment d'y aller.`,qui,5)}
+   else if(P.a<2&&re<=10&&re>0){P.a=2;alerteP();dire(`Plus que 10 minutes avant ton rendez-vous de ${hr(h)} !`,qui,5)}
+   else if(P.a<3&&re<=0){P.a=3;alerteP(1);dire(`Il est ${hr(h)}, tu es en retard. Je préviens le client.`,qui,5)}
    else if(P.a<4&&re<=-30){P.a=4;alerteP(1);dire('Alors, qu\'est-ce que tu fais ? Le client vient de m\'appeler, il attend !','Jean-Philippe',5)}}
   const cl=t.r?'':re<=0?'tard':re<=12?'vite':'',x=t.r?`<b>${hr(P.t)}</b> ${etatP(t).toLowerCase()}`:re<=0?`<b>${hr(P.t)}</b> retard, client à ${hr(h)}`:`<b>${hr(P.t)}</b> client à ${hr(h)}`;if(cadrans.h!==x+cl){cadrans.h=x+cl;e.innerHTML=x;e.className='hor '+cl}}
 function alerteP(m){bip(m?440:880,.14);bip(m?330:1175,.2,'sine',.12,.18);if(navigator.vibrate)try{navigator.vibrate(m?[120,80,120]:90)}catch(_){}}
