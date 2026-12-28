@@ -19,7 +19,7 @@ function prudence(dt){if(!CLAIR)clairiere();const M=mobiles(),L=GENS.concat(CHEF
   if(frole&&temps-(prudence.t??-99)>22&&!(sousTitre.t>0)){prudence.t=temps;dire(['Oh, doucement ! Il y a du monde ici.','Attention, regarde devant toi !','Lève le pied dans la cour !'][Math.floor(Math.random()*3)],'Un collègue',3)}}
 /* un véhicule de la centrale regarde devant lui (ou derrière s'il recule) : au pas près de vous, arrêt si vous êtes sur son passage */
 function prudent(E,vm,sg=1,f=null){E.sg=sg;if(FILM||E===V||!V)return vm;const [a,d,w]=f?f.g:GABV(E),x=f?f.x:E.x,z=f?f.z:E.z,cap=f?f.cap:E.cap,c=Math.cos(cap)*sg,s=Math.sin(cap)*sg,F=sg>0?d:-a;let v0=vm,vi=0,ge=0;
-  const voit=(X,Z,r,q)=>{const u=(X-x)*c+(Z-z)*s-F,l=Math.abs(-(X-x)*s+(Z-z)*c);if(u<-1.2||u>24)return;if(l<w+r+.55){const k=Math.max(0,(u-2.4)*.5);if(k<vm)vm=k;if(k<.5)q?vi=1:ge=1}else if(q!==2&&l<w+3.6&&u<13)vm=Math.min(vm,2.4)};
+  const voit=(X,Z,r,q)=>{const u=(X-x)*c+(Z-z)*s-F,l=Math.abs(-(X-x)*s+(Z-z)*c);if(u<-1.2||u>24)return;if(l<w+r+(q?.55:.22)){const k=Math.max(0,(u-2.4)*.5);if(k<vm)vm=k;if(k<.5)q?vi=1:ge=1}else if(q!==2&&l<w+3.6&&u<13)vm=Math.min(vm,l<w+1.2?1.5:2.4)};
   if(V===pieton){if(!dansBureau(V.x,V.z))voit(V.x,V.z,.35,1)}else if((E.pa||0)<temps)for(const o of ronds(V))voit(o[0],o[1],o[2],2);
   for(const e of GENS)if(PEAU(e)&&ecart(e.x,e.z,x,z)<34)voit(e.x,e.z,.3,0);if(PEAU(CHEF))voit(CHEF.x,CHEF.z,.3,0);
   if(ge)E.arr=temps+.6;/* quelqu'un est devant : il comprend qu'il faut s'écarter */

@@ -11,7 +11,7 @@ function marche(E,dt){if(ENT&&E===pieton)return;let mx=T.jx||0,my=T.jy||0;const 
   const w=couv(x,z)===5&&pres(x,z)>4;if(w){E.v*=.5;x=mix(E.x,x,.2);z=mix(E.z,z,.2)}const r=Math.hypot(x-E.x,z-E.z);E.x=x;E.z=z;const y=sol(x,z);E.g.position.set(x,mix(E.g.position.y,y+.02,Math.abs(E.g.position.y-y)>3?1:Math.min(1,dt*14)),z);E.g.rotation.set(0,-E.cap,0);
   const q=allure(E),tp=pivote(E,dt);E.ph+=r*q.pas+tp*dt*5.5;E.am=mix(E.am||0,Math.max(q.A,tp*.55),Math.min(1,dt*6));E.co=mix(E.co||0,q.R,Math.min(1,dt*5));poseH(E,E.ph,E.am,E.co)}
 /* ---------- La flotte ---------- */
-const GAB={auto:[-2.05,2.05,.9],toupie:[-2.3,6.7,1.25],pumi:[-2.3,6.7,1.25],pompe:[-2.3,6.7,1.25],benne:[-2.3,6.7,1.25],dix:[-1.9,5.5,1.25],semi:[-.9,5,1.25],chargeuse:[-2.4,3.6,1.3]};
+const GAB={auto:[-3,2.98,1.04],toupie:[-2.3,6.7,1.25],pumi:[-2.3,6.7,1.25],pompe:[-2.3,6.7,1.25],benne:[-2.3,6.7,1.25],dix:[-1.9,5.5,1.25],semi:[-.9,5,1.25],chargeuse:[-2.4,3.6,1.3]};
 const engins=()=>FLO.toupie?[...Object.values(FLO).filter(e=>!e.abs),charg]:[],mien=()=>estClient()?[FLO.auto]:engins().filter(e=>e!==charg||!chargOcc());
 function range(){for(const k in FLO){if(FLO[k]!==camion)scene.remove(FLO[k].g);if(FLO[k].rq)scene.remove(FLO[k].rq);delete FLO[k]}if(pieton)pieton.g.visible=false;if(CHEF)CHEF.g.visible=false;if(SEC)SEC.g.visible=false;for(const k of TS)scene.remove(k.m);TS.length=0;for(const b of BAL)b.visible=false;if(V===pieton)V=null}
 const poseE=(E,p)=>{E.x=p[0];E.z=p[1];E.cap=p[2];E.v=E.br=0;E.tg=E.rl=E.bo=E.vb=0;E.g.visible=true;E.tx=1e9;assise(E)};
