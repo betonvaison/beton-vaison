@@ -81,7 +81,7 @@ const CHAUF=[],NOMCH=['Mario','Lionel','Thomas'];let COINS=null;
 function coins(){if(COINS)return COINS;const R=HAN.R.p,l=[BUV.R.p(9.5,8),BUV.R.p(-1.5,7.5),R(29.8,-4),R(16.4,-3.4),R(35,-5),box(26,20),R(45.6,-4)];return COINS=l.filter(p=>clair(...p)>1.1||true)}
 function voies(i){const R=HAN.R.p,s=PORTE_(i),a=droite(route(LIEU.depot.acces).P.map(p=>[p.x,p.z]).reverse(),.95).slice(0,-3);const E=TREMIE,c=Math.cos(E[2]),z=Math.sin(E[2]);
   return{sort:SG([R(s,4.9),R(s,0),R(s,-6),R(s+.7,-9.4),R(s+3.2,-12.4),R(s+7.6,-13.6)],1),va:SG([R(s+7.6,-13.6),R(s+2,-14.4),R(Math.max(24,s-6),-18.5),espace([20,-81]),espace([25.6,-76.5]),espace([27.7,-70]),espace([27.7,-63]),espace([28.4,-58.4]),espace([30.3,-55.2]),espace([33.4,-53.7])],0,2),recule:SG([espace([33.4,-53.7]),espace([27.5,-54.2]),espace([21.5,-53.5]),[E[0]+c*13,E[1]+z*13],[E[0]+c*1.6,E[1]+z*1.6]],1),
-    entre:SG([...a,espace([50.4,-1.5]),espace([50.6,-9]),...[...parCour(espace([50.6,-10]),[57.5,-37]),...parCour([57.5,-37],espace([27.6,-62])).slice(2)].filter((p,k,l)=>k%4===0&&k<l.length-4),espace([27.7,-63]),espace([27.2,-70]),espace([24,-77.5]),R(s-8.5,-21),R(s-3,-15),R(s-.3,-9.5),R(s,-4),R(s,4.9)],0,2)}}
+    entre:SG([...a,espace([50.4,-1.5]),espace([50.6,-9]),...[...parCour(espace([50.6,-10]),[60.5,-39]),...parCour([60.5,-39],espace([27.6,-62])).slice(2)].filter((p,k,l)=>k%4===0&&k<l.length-4),espace([27.7,-63]),espace([27.2,-70]),espace([24,-77.5]),R(s-8.5,-21),R(s-3,-15),R(s-.3,-9.5),R(s,-4),R(s,4.9)],0,2)}}
 /* la voie est-elle libre ? on attend, et si ça dure on passe quand même */
 /* la chargeuse et les toupies partagent le même passage : chacun son tour */
 const chLibre=()=>!VIE.ben||!VIE.ben.l||VIE.ben.l==='pause'||V===charg;
