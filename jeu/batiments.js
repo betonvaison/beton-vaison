@@ -75,7 +75,7 @@ const BUV={};function bureauBV(L){const a=px(885,505),b=px(975,590),q=Math.atan2
   bx((PO[0]+PO[1])/2,D+.55,-.1,1.5,.14,1.1,'#b3b0a7');
   /* murs et mobilier : on ne les traverse pas */
   const m=(P,A,B)=>mur(...P(...A),...P(...B),.1);m(R.p,[-W,D-.12],[PO[0]-.1,D-.12]);m(R.p,[PO[1]+.1,D-.12],[W,D-.12]);m(R.p,[-W,-D+.12],[W,-D+.12]);m(R.p,[W-.12,-D],[W-.12,D]);m(R.p,[-W+.1,-D],[-W+.1,D]);m(R.p,[RX-.15,-D],[RX-.15,D]);m(S.p,[1.42,3.04],[5.2,3.04]);m(S.p,[1.42,1.2],[1.42,3]);m(S.p,[1.5,2.4],[5.2,2.4]);m(S.p,[2,.45],[5.2,.45]);m(S.p,[.3,1.15],[.3,2.7]);haut(C[0],C[1],q,2*W,2*D,y,y+H+1);
-  const [hx,hz_]=px(845,513);L.box(hx,y,hz_,3.4,2.6,2.8,'#5f656a',-q);L.box(hx,y+2.6,hz_,3.7,.16,3.1,'#8d9498',-q);haut(hx,hz_,q,3.4,2.8,y,y+3);obst(hx,hz_,2)}
+  const [hx,hz_]=espace(px(845,513));L.box(hx,y,hz_,3.4,2.6,2.8,'#5f656a',-q);L.box(hx,y+2.6,hz_,3.7,.16,3.1,'#8d9498',-q);haut(hx,hz_,q,3.4,2.8,y,y+3);obst(hx,hz_,2)}
 const dansBureau=(x,z)=>{if(!BUV.S)return null;const [a,b]=BUV.S.l(x,z);return a>-.1&&a<5.3&&b>-.1&&b<5.02?[a,b]:null};
 /* ---------- La bascule : longrine de béton, afficheur de poids sur un petit poteau ---------- */
 function basculeBV(L){const y=205,R=rep(BASC,[Math.cos(BQ),Math.sin(BQ)],[-Math.sin(BQ),Math.cos(BQ)]),bx=(a,b,h,w,H,d,c)=>{const [x,z]=R.p(a,b);L.box(x,y+h,z,w,H,d,c,-BQ)};

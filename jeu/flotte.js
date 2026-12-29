@@ -3,7 +3,7 @@
 /* ---------- Le hangar : une place par porte, nez vers le fond, sortie en marche arrière ---------- */
 const PORTE_=i=>13.8+5.314*(i+.5),PLACES={toupie:2,pumi:5,pompe:6},CAMP=[1,3,4],capN=()=>Math.atan2(HAN.R.n[1],HAN.R.n[0]),capS=()=>Math.atan2(-HAN.R.u[1],-HAN.R.u[0]);
 const baie=i=>[...HAN.R.p(PORTE_(i),4.9),capN()];
-function places(){if(GARE.toupie)return;for(const k in PLACES)GARE[k]=baie(PLACES[k]);[['benne',39,-27],['dix',38,-31],['semi',35.5,-35.2]].forEach(([k,a,b])=>GARE[k]=[...HAN.R.p(a,b),capS()])}
+function places(){if(GARE.toupie)return;for(const k in PLACES)GARE[k]=baie(PLACES[k]);[['benne',39,-27],['dix',38,-31],['semi',35.5,-35.2]].forEach(([k,a,b])=>GARE[k]=[...espace(HAN.R.p(a,b)),capS()])}
 /* dans quelle place se trouve ce point ? renvoie [n°, recul depuis la façade, écart à l'axe] */
 function enBaie(x,z){const [s,t]=HAN.R.l(x,z);if(t<-16||t>13.5||s<13.8||s>51)return null;const i=lim(Math.floor((s-13.8)/5.314),0,6);return[i,t,s-PORTE_(i)]}
 const camionne=E=>E&&E!==pieton&&E!==charg&&E.t!=='auto';
@@ -80,8 +80,8 @@ function souffle(v,f){if(!ac)return;if(!souffle.g){if(!v)return;const n=ac.sampl
 const CHAUF=[],NOMCH=['Mario','Lionel','Thomas'];let COINS=null;
 function coins(){if(COINS)return COINS;const R=HAN.R.p,l=[BUV.R.p(9.5,8),BUV.R.p(-1.5,7.5),R(29.8,-4),R(16.4,-3.4),R(35,-5),box(26,20),R(45.6,-4)];return COINS=l.filter(p=>clair(...p)>1.1||true)}
 function voies(i){const R=HAN.R.p,s=PORTE_(i),a=droite(route(LIEU.depot.acces).P.map(p=>[p.x,p.z]).reverse(),.95).slice(0,-3);const E=TREMIE,c=Math.cos(E[2]),z=Math.sin(E[2]);
-  return{sort:SG([R(s,4.9),R(s,0),R(s,-6),R(s+.7,-9.4),R(s+3.2,-12.4),R(s+7.6,-13.6)],1),va:SG([R(s+7.6,-13.6),R(s+2,-14.4),R(Math.max(24,s-6),-18.5),[20,-81],[25.6,-76.5],[27.7,-70],[27.7,-63],[28.4,-58.4],[30.3,-55.2],[33.4,-53.7]],0,2),recule:SG([[33.4,-53.7],[27.5,-54.2],[21.5,-53.5],[E[0]+c*13,E[1]+z*13],[E[0]+c*1.6,E[1]+z*1.6]],1),
-    entre:SG([...a,[50.4,-1.5],[50.6,-9],...parCour([50.6,-10],[27.6,-62]).filter((p,k,l)=>k%4===0&&k<l.length-4),[27.7,-63],[27.2,-70],[24,-77.5],R(s-8.5,-21),R(s-3,-15),R(s-.3,-9.5),R(s,-4),R(s,4.9)],0,2)}}
+  return{sort:SG([R(s,4.9),R(s,0),R(s,-6),R(s+.7,-9.4),R(s+3.2,-12.4),R(s+7.6,-13.6)],1),va:SG([R(s+7.6,-13.6),R(s+2,-14.4),R(Math.max(24,s-6),-18.5),espace([20,-81]),espace([25.6,-76.5]),espace([27.7,-70]),espace([27.7,-63]),espace([28.4,-58.4]),espace([30.3,-55.2]),espace([33.4,-53.7])],0,2),recule:SG([espace([33.4,-53.7]),espace([27.5,-54.2]),espace([21.5,-53.5]),[E[0]+c*13,E[1]+z*13],[E[0]+c*1.6,E[1]+z*1.6]],1),
+    entre:SG([...a,espace([50.4,-1.5]),espace([50.6,-9]),...[...parCour(espace([50.6,-10]),[57.5,-37]),...parCour([57.5,-37],espace([27.6,-62])).slice(2)].filter((p,k,l)=>k%4===0&&k<l.length-4),espace([27.7,-63]),espace([27.2,-70]),espace([24,-77.5]),R(s-8.5,-21),R(s-3,-15),R(s-.3,-9.5),R(s,-4),R(s,4.9)],0,2)}}
 /* la voie est-elle libre ? on attend, et si ça dure on passe quand même */
 /* la chargeuse et les toupies partagent le même passage : chacun son tour */
 const chLibre=()=>!VIE.ben||!VIE.ben.l||VIE.ben.l==='pause'||V===charg;
@@ -97,7 +97,7 @@ function aPiedVers(D,q){D.W=parCour([D.p.x,D.p.z],q);D.W=D.W.filter((_,k)=>k%2==
 /* le trajet commence exactement où se trouve le camion, puis rejoint sa voie */
 function depuis(E,P){const c=Math.cos(E.cap),s=Math.sin(E.cap),i=Math.max(1,P.findIndex(p=>(p[0]-E.x)*c+(p[1]-E.z)*s>9));E.sd=6;return trajet([[E.x-6*c,E.z-6*s],[E.x,E.z],[E.x+4*c,E.z+4*s],...P.slice(i)])}
 /* de la centrale à la sortie : par la bascule, à bonne distance de la chargeuse garée, puis le chemin d'accès */
-function versSortie(E){const B=d=>[BASC[0]+Math.cos(BQ)*d,BASC[1]+Math.sin(BQ)*d],P=droite(lisse(trajetDe(E,cible(cmd('garage')))),1.1),i=P.findIndex(p=>p[1]>-2.6&&p[0]<46);return depuis(E,i<0?P:lisse([[13.5,-47.2],[17,-45],B(-11),B(-6),B(0),B(6),B(11),[41.5,-20],[45,-16.4],[47.6,-12.6],[48.7,-8],[48.2,-4],...P.slice(i)]))}
+function versSortie(E){const B=d=>[BASC[0]+Math.cos(BQ)*d,BASC[1]+Math.sin(BQ)*d],P=droite(lisse(trajetDe(E,cible(cmd('garage')))),1.1),i=P.findIndex(p=>p[1]>-2.6&&p[0]<46);return depuis(E,i<0?P:lisse([espace([13.5,-47.2]),espace([17,-45]),B(-11),B(-6),B(0),B(6),B(11),espace([41.5,-20]),espace([45,-16.4]),[49.6,-13],[51,-8.5],[50.4,-4.6],[47.8,-1.6],...P.slice(i)]))}
 const loc=(E,a,b)=>[E.x+Math.cos(E.cap)*a-Math.sin(E.cap)*b,E.z+Math.sin(E.cap)*a+Math.cos(E.cap)*b];
 function chauffeurs(dt){if(!CHAUF.length)creeChauf();if(FILM&&!CEN.f){CEN.f=1;placeChauf()}else if(!FILM)CEN.f=0;const jo=coneJoueur(),occ=CHAUF.some(D=>/^(va|recule|charge|monte|sort)$/.test(D.e));for(const h of HAN.P)h.ext=0;
   for(const D of CHAUF){if(D.site||D.p.sal)continue;const E=D.T,p=D.p,h=HAN.P[D.n],s=PORTE_(D.n);D.t+=dt;const dv=ecart(V.x,V.z,E.x,E.z),go=(r,vm)=>{if(gene2(D,E,r.r,dt))vm=0;return rail(E,r,dt,vm)},pas_=e=>{D.e=e;D.t=0;D.bl=0;E.v=0;E.sd=0};if(!D.S&&!/repos|livre|charge/.test(D.e)||D.e==='repos'&&!D.S&&D.t>0)D.S=voies(D.n);

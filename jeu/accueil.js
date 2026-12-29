@@ -10,7 +10,7 @@ function dialogue(o){const e=$('dia');if(!o){if(DIA){DIA='';e.hidden=true;$('hud
 
 /* ---------- L'arrivée : on descend de voiture et on va trouver Jean-Philippe, qui se promène dans le parc ---------- */
 /* e : 0 on le cherche, 1 on parle, 2 il nous accompagne au bureau */
-let ARR=null;const FLANE=()=>[[17,-40.5],[21.5,-37],[15.5,-36],[19.5,-41.5]];
+let ARR=null;const FLANE=()=>[espace([17,-40.5]),espace([21.5,-37]),espace([15.5,-36]),espace([19.5,-41.5])];
 function debutVisite(){const x=pieton.x,z=pieton.z,av=S.met&&(S.pl||S.met==='charge')?1:0;role('client',1);pieton.x=x;pieton.z=z;ARR={e:0,av,n:'',F:FLANE(),k:1};placeVisite();pieton.cap=cc=Math.atan2(CHEF.z-z,CHEF.x-x);foulee(pieton,.01);cpi=true;missions();bandeau('Bienvenue','Allez voir Jean-Philippe')}
 function placeVisite(){const e=CHEF;[e.x,e.z]=FLANE()[0];e.r=null;e.v=0;e.i=0;e.att=1;e.geste='';e.cap=2.2;SALUES.delete(e)}
 /* à chaque image : le patron pendant la visite */

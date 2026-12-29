@@ -47,7 +47,7 @@ function foulee(E,dt){if(E.dg===2&&!E.fz)return;const y=sol(E.x,E.z),q=allure(E)
 const PORTES_=()=>[BUV.R.p(5.15,5.3),BUV.R.p(5.15,3.5),BUV.S.p(4,4.35)];
 function equipeGens(){const ps=HAN.R.p,B=RC1.p,E=(r,P,g,te)=>{const e=perso(r);[e.x,e.z]=P[0];Object.assign(e,{P,k:0,i:0,att:2+3*Math.random(),ge:g,te});GENS.push(e);return e},h=13.8+5.314*1.5;
   E('ouvrier',[ps(h-3.6,11.4),ps(15.2,5),ps(16.4,8.5)],{0:['travail',16],1:['',3]});
-  E('ouvrier',[B(9.2,-7.2),B(12.4,-7.0),B(11,-10),[21,-38],B(11,-10)],{0:['pelle',12],1:['pelle',10],3:['parle',3]},1);
+  E('ouvrier',[B(9.2,-7.2),B(12.4,-7.0),B(11,-10),espace([21,-38]),B(11,-10)],{0:['pelle',12],1:['pelle',10],3:['parle',3]},1);
   E('ouvrier',[B(6.75,7.9),B(6.9,8.3)],{0:['signe',0],1:['signe',0]},2);
   {const e=E('romu',[PRO.siege],{0:['clavier',0]},3);e.cap=Math.atan2(-PRO.R.n[1],-PRO.R.n[0]);e.c0=e.cap}
   const p=GENS[1].outil=new Lot().cyl(0,-.75,0,.018,.018,1.35,'#b98d55',7).box(0,-.98,0,.25,.3,.03,'#6a7074').fin(MATN);p.rotation.z=.55;p.position.set(.32,.98,.05);GENS[1].c.add(p)}
@@ -58,10 +58,10 @@ function ouvriers(dt){for(const e of GENS){if(e.cli)continue;const d=ecart(V.x,V
     if(e.outil)e.outil.visible=e.geste==='pelle';if(e.att>0){e.att-=dt;const g=e.ge[e.k];e.geste=vo?'parle':g?g[0]:'';e.v=0;if(g&&g[0]==='travail')e.cap+=ang(HAN.R.q+Math.PI/2*Math.sign(HAN.R.n[1]*HAN.R.u[0]-HAN.R.n[0]*HAN.R.u[1]),e.cap)*Math.min(1,dt*4);if(g&&g[0]==='pelle')e.cap+=ang(Math.atan2(RC1.n[1],RC1.n[0]),e.cap)*Math.min(1,dt*4);foulee(e,dt);if(e.att<=0){e.k=(e.k+1)%e.P.length;e.geste='';e.i=0}}
     else if(promene(e,[e.P[e.k]],dt))e.att=e.ge[e.k]?e.ge[e.k][1]:.05}}
 /* un client : il se gare, va à l'accueil, puis repart */
-const BOUCLE=[[50.4,-1.5],[52,-7],[53.2,-14],pkg(1,13),pkg(1,9),pkg(1,6),pkg(1,3),pkg(1)],CLI=[['suv','#8c9296'],['fourgon','#eceeec'],['citadine','#7d0f13'],['ludo','#12336a']];
+const BOUCLE=[espace([50.4,-1.5]),espace([52,-7]),espace([53.2,-14]),pkg(1,13),pkg(1,9),pkg(1,6),pkg(1,3),pkg(1)],CLI=[['suv','#8c9296'],['fourgon','#eceeec'],['citadine','#7d0f13'],['ludo','#12336a']];
 function voitureCli(){const [t,c]=CLI[(VIE.nc=(VIE.nc||0)+1)%CLI.length],S=VEH[t],g=new T3.Group(),b=new T3.Group(),a=auto(t,c,'FV-'+(300+VIE.nc*37)%900+'-KD');b.add(a);g.add(b);scene.add(g);const E={t:'cli',g,c:b,roues:[],av:[],x:0,z:0,cap:0,v:0,br:0,tg:0,rl:0,bo:0,vb:0,emp:S.av-S.ar,avx:S.av,arx:S.ar,rou:a.rou};for(const [p,r,s,x] of a.rou){E.roues.push([r,1,S.R]);if(x>0)E.av.push(p)}return E}
 function clients(dt){const W=VIE;let C=W.cli;if(!C){const e=perso('client');e.cli=1;e.g.visible=false;GENS.push(e);C=W.cli={e:'loin',t:-6,p:e,q:[]}}C.t+=dt;const d=ecart(V.x,V.z,40,-15),P=C.p;
-  if(C.e==='loin'){if(C.t>0&&d<220&&!FILM&&!entreePrise(C)){if(C.v)scene.remove(C.v.g);C.v=voitureCli();const r=route(LIEU.depot.acces),A=r.P.map(p=>[p.x,p.z]).reverse();C.T=trajet(lisse([...droite(A.slice(0,-3),.95),...BOUCLE]));C.rec=trajet(lisse([pkg(1),pkg(1,2.5),pkg(1,5),pkg(1,7.2,1),pkg(1,8.6,3.2)]));C.sort=trajet(lisse([pkg(1,8.6,3.2),[50,-29],[48.5,-25.5],[48.4,-19],[48.8,-10],[48.4,-4.5],...droite(r.P.slice(3).map(p=>[p.x,p.z]),.95)]));C.v.sd=0;C.v.v=8;C.e='arrive';C.bl=0}return}
+  if(C.e==='loin'){if(C.t>0&&d<220&&!FILM&&!entreePrise(C)){if(C.v)scene.remove(C.v.g);C.v=voitureCli();const r=route(LIEU.depot.acces),A=r.P.map(p=>[p.x,p.z]).reverse();C.T=trajet(lisse([...droite(A.slice(0,-3),.95),...BOUCLE]));C.rec=trajet(lisse([pkg(1),pkg(1,2.5),pkg(1,5),pkg(1,7.2,1),pkg(1,8.6,3.2)]));C.sort=trajet(lisse([pkg(1,8.6,3.2),espace([50,-29]),espace([48.5,-25.5]),espace([48.6,-19]),[51,-10],[50.6,-4.8],[47.8,-1.4],...droite(r.P.slice(3).map(p=>[p.x,p.z]),.95)]));C.v.sd=0;C.v.v=8;C.e='arrive';C.bl=0}return}
   const E=C.v,ac=(T,vm)=>{const c=Math.cos(E.cap),s=Math.sin(E.cap),p=[4,6,8.5].map(q=>[E.x+c*q,E.z+s*q]);if(gene(p,1.8)||W.obs.some(o=>o[3]!==E&&p.some(q=>ecart(o[0],o[1],...q)<o[2]+1.1))){C.bl+=dt;if(C.bl<9)vm=0;else if(C.bl>12)C.bl=0}else C.bl=Math.max(0,C.bl-dt*.5);return suivre(E,T,dt,vm)};
   if(d>420){C.e='loin';C.t=-10;E.g.visible=P.g.visible=false;return}
   if(C.e==='arrive'){if(ac(C.T,9)){C.e='descend';C.t=0;E.v=0}}
@@ -77,7 +77,7 @@ function vivants(dt){const p=pieton,pl=sousTitre.t>0?$('stt').textContent:'';for
     if(oc||e.sal)continue;e.geste=pl.startsWith(n)||cl&&VIE.cli.t%7>3.5||G.compt&&e===SEC&&temps%5<2.2?'parle':e===SEC&&!pr?'clavier':'';if(e===SEC){e.v=0;foulee(e,dt)}}
   cafe(dt)}
 /* ---------- Le patron fait le tour du parc ; il revient devant le bureau dès qu'on a besoin de lui ---------- */
-const RONDE=()=>[[box(21,17),'regarde'],[BUV.R.p(9.5,7),'parle'],[HAN.R.p(24,-5),'regarde'],[box(24,33),'regarde'],[HAN.R.p(38,-7),'parle'],[[22,-36],'signe'],[box(20.5,8),'regarde'],[[46,-20],'']];
+const RONDE=()=>[[box(21,17),'regarde'],[BUV.R.p(9.5,7),'parle'],[HAN.R.p(24,-5),'regarde'],[box(24,33),'regarde'],[HAN.R.p(38,-7),'parle'],[espace([22,-36]),'signe'],[box(20.5,8),'regarde'],[espace([46,-20]),'']];
 function patron(dt){const e=CHEF;if(!e||!e.ho)return;if(FILM){if(FILM.e===0&&!FILM.pl){FILM.pl=1;placeVisite()}e.v=0;foulee(e,dt);e.g.visible=true;return}if(ARR)return chefVisite(dt);const d=ecart(V.x,V.z,e.x,e.z),b=!estClient()&&(S.du||besoinPlan()&&!ACCUEIL)||FILM,lo=ecart(e.x,e.z,...e.ho)>.5;if(e.sal){VIE.obs.push([e.x,e.z,.3,e]);return}
   if(b&&lo&&(d>75||FILM)){[e.x,e.z]=e.ho;e.cap=e.hc;e.r=null;e.v=0}
   const pres_=d<2.3&&V===pieton,vh=V!==pieton&&d<9&&Math.abs(V.v)>.5;if(pres_||vh){e.v=0;e.att=Math.max(e.att||0,1.5);if(pres_)e.cap+=ang(Math.atan2(V.z-e.z,V.x-e.x),e.cap)*Math.min(1,dt*4);foulee(e,dt)}
@@ -102,7 +102,7 @@ const LBAS=(u,v)=>[BASC[0]+Math.cos(BQ)*u-Math.sin(BQ)*v,BASC[1]+Math.sin(BQ)*u+
 const RAMASSE=21.1,STAND=29.4,VENTE=[['Sable','#d8ad6e'],['Gravier','#b0ac9d']];
 const GAR_=()=>[bt(21.6,13.5),bt(21.6,14.6),LBAS(-17.4,-14.2),LBAS(-17.1,-10),LBAS(-17.3,-5),LBAS(-15.8,0),LBAS(-12.4,3.4),LBAS(-7.8,3.95),LBAS(-3,3.95)];
 function chemins(){const c=Math.cos(BQ),s=Math.sin(BQ),B=d=>[BASC[0]+c*d,BASC[1]+s*d],K=RAMASSE,A=STAND,e=route(LIEU.depot.acces).P.map(p=>[p.x,p.z]);
-  return{/* le client */entre:SG([...droite(e.slice().reverse().slice(0,-3),1.1),[50.4,-1.5],[50.6,-8],[47.5,-14.5],B(16),B(11),B(7),B(.8)],0),va:SG([B(.8),B(-6),B(-11.5),[21,-44.2],[22.6,-47.6],[27,-49.7],[32,-50.2],bt(20.3,24.5),bt(19.4,30),bt(19.8,A+6.2)],0),recule:SG([bt(19.8,A+6.2),bt(19.3,A+3.6),bt(17.6,A+.9),bt(15.4,A),bt(13.3,A)],1,0),sort:SG([bt(13.3,A),bt(17,A),bt(20.6,A-1.6),bt(22.4,A-6),[27.5,-49.6],[21.6,-48.6],[18.3,-46.6],[18.2,-44.2],B(-15.2),B(-11),B(-6),B(-.8)],0),part:SG([B(-.8),B(6),B(11),[41.5,-20],[47,-13.5],[48.6,-7],[48.3,-3.4],...droite(e.slice(3),1.1)],0),
+  return{/* le client */entre:SG([...droite(e.slice().reverse().slice(0,-3),1.1),espace([50.4,-1.5]),espace([50.6,-8]),espace([47.5,-14.5]),B(16),B(11),B(7),B(.8)],0),va:SG([B(.8),B(-6),B(-11.5),espace([21,-44.2]),espace([22.6,-47.6]),espace([27,-49.7]),espace([32,-50.2]),bt(20.3,24.5),bt(19.4,30),bt(19.8,A+6.2)],0),recule:SG([bt(19.8,A+6.2),bt(19.3,A+3.6),bt(17.6,A+.9),bt(15.4,A),bt(13.3,A)],1,0),sort:SG([bt(13.3,A),bt(17,A),bt(20.6,A-1.6),bt(22.4,A-6),espace([27.5,-49.6]),espace([21.6,-48.6]),espace([18.3,-46.6]),espace([18.2,-44.2]),B(-15.2),B(-11),B(-6),B(-.8)],0),part:SG([B(-.8),B(6),B(11),espace([41.5,-20]),[49.3,-13.5],[50.8,-8],[50.2,-4.4],[47.6,-1.4],...droite(e.slice(3),1.1)],0),
    /* la chargeuse */gare:SG(GAR_(),0,2),vient:SG(GAR_().reverse(),1,2),suit:SG([bt(21.6,13.5),bt(21,K-4),bt(18.6,K-.8),bt(15.5,K),bt(12,K),bt(7.9,K)],0),rec:SG([bt(7.9,K),bt(13,K),bt(18,K)],1,0),porte:SG([bt(18,K),bt(16.2,K+.2),bt(14.4,K+1.6),bt(13.7,K+3.2),bt(13.6,A-4.15)],0,0),repart:SG([bt(13.6,A-4.15),bt(13.8,K+1.5),bt(16,K-2),bt(20.6,K-4.5),bt(21.6,13.5)],1,0)}}
 function clientBenne(dt){const W=VIE;let C=W.ben;if(!C){C=W.ben={e:'loin',t:-14,n:0,S:chemins()};C.l='pause'}C.ch=charg;
   const L=C.ch,d=ecart(V.x,V.z,38,-45);C.t+=dt;const chez=ecart(L.x,L.z,...PLACH())<1.2&&Math.abs(ang(L.cap,BQ))<.25;

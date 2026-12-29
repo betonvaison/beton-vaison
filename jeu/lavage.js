@@ -11,7 +11,7 @@ function mauvaisV(e){const c=MISS()[0],q=NOMV[e.t],v=c?camMission(c):S.met==='ch
   bip(220,.16,'triangle',.12);dire(t,'Thomas',7)}
 /* ---------- Le lavage de la pompe ---------- */
 /* où se garer dans la cour pour laver : aucun équipement, la centrale n'a pas d'aire de lavage */
-const LAVP=()=>LAVP.l||(LAVP.l={n:'Centrale',cour:1,p:[57.5,-29],r:6});
+const LAVP=()=>LAVP.l||(LAVP.l={n:'Centrale',cour:1,p:espace([57.5,-29]),r:6});
 let LAV=null,_lv=null;
 /* le béton qui reste collé dans le bac, derrière */
 function saleV(E,k){if(!E.sa&&k<=0)return;if(!E.sa){const g=E.sa=new T3.Group(),m=new T3.MeshLambertMaterial({color:'#9a9d99'}),pp=E.t==='pompe';for(let i=0;i<(pp?26:14);i++){const o=new T3.Mesh(new T3.SphereGeometry(1,8,6),m),r=.07+.11*hz(i*3.7);o.scale.set(r,r*.45,r*1.2);o.r0=o.scale.clone();if(pp){const bo=i%3===0;o.position.set(bo?-2.82:-2.72+1.0*hz(i+.3),bo?1.45+.5*hz(i+.9):1.86+.08*hz(i+.5),-1.08+2.16*hz(i+.7))}else o.position.set(-2.15+.5*hz(i+.3),1.35+.75*hz(i+.9),-.42+.84*hz(i+.7));o.castShadow=true;g.add(o)}E.c.add(g)}

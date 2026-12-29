@@ -2,7 +2,7 @@
 /* Monde ouvert : on est à pied à la centrale, on monte dans un véhicule, et les missions sont des points sur la carte où l'on se rend en roulant. Et la chargeuse pilotée à la main. */
 const FLO={};let pieton=null;const TS=[],BAL=[];/* TS : tas laissés par terre ; BAL : balises des missions */
 const NOMV={auto:'la voiture',toupie:'la toupie',pumi:'le Pumi',pompe:'la pompe à béton',benne:'le 8x4',dix:'le 10 tonnes',semi:'le semi-remorque',chargeuse:'la chargeuse'},/* parking des clients : trois places contre le pignon du bureau (emplacement donné par le client) */
- PK={n:[.73,.683],t:[.683,-.73],c:[42.3,-32.1],q:-2.389},pkg=(k,a=0,b=0)=>[PK.c[0]+PK.t[0]*(2.5*k+b)+PK.n[0]*a,PK.c[1]+PK.t[1]*(2.5*k+b)+PK.n[1]*a],GARE={auto:[...pkg(-1),PK.q],pumi:[58,-34,1.57]};
+ PK={n:[.73,.683],t:[.683,-.73],c:espace([42.3,-32.1]),q:-2.389},pkg=(k,a=0,b=0)=>[PK.c[0]+PK.t[0]*(2.5*k+b)+PK.n[0]*a,PK.c[1]+PK.t[1]*(2.5*k+b)+PK.n[1]*a],GARE={auto:[...pkg(-1),PK.q],pumi:espace([58,-34,1.57])};
 const LIBC={n:'En ville',v:0,t:0,s:'depot'};
 function etatLibre(q=0,mat='gravier'){return{c:LIBC,libre:1,ph:'libre',pla:'',q,coule:0,fautes:[],frais:1,dur:0,am:0,mat}}
 /* ---------- La marche ---------- */
