@@ -246,7 +246,7 @@ function appel(){const j=S.j,c=cmd(j.u);j.u=null;garde();const h=Math.ceil((Math
 function bilan(){const j=S.j,ok=j.l.filter(o=>o.e===1).length,tt=ok===j.l.length,pr=tt?40:0;S.p+=pr;const n=j.n+1,g=j.g+pr;j.fini=1;
   fiche(`<h2>${tt?'Journée parfaite':'Journée terminée'}</h2><p>Il est ${hr(j.t)}, toutes les commandes sont livrées.</p><ul class="fac">${j.l.map(o=>`<li><span>${cmd(o.id).n}</span><span class="${o.e===1?'':'m'}">${o.e===1?'À l\'heure':'En retard'}</span></li>`).join('')}${pr?`<li><span>Prime : tous les clients servis à l'heure</span><span>+${pr}</span></li>`:''}<li><span>Gagné aujourd'hui</span><span>${pcs(g)}</span></li></ul><button class="ok" data-f="ok">Journée suivante</button>`,{ok(){journee(n);bureau(0)}});journee(n);joie()}
 /* le soleil suit l'heure : bas et doré le matin et le soir */
-function soleil(){const h=lim(heureSoleil(),420,1110),a=(h-420)/690*Math.PI,el=.33+.7*Math.sin(a),az=Math.cos(a);return{x:92*az*Math.cos(el)-12,y:104*Math.sin(el),z:22+50*Math.sin(a)*Math.cos(el),c:1-Math.sin(a)}}
+function soleil(){const h=lim(heureSoleil(),420,1110),a=(h-420)/690*Math.PI,el=.2+.83*Math.sin(a),az=Math.cos(a);return{x:92*az*Math.cos(el)-12,y:104*Math.sin(el),z:22+50*Math.sin(a)*Math.cos(el),c:1-Math.sin(a)}}
 
 /* ---------- Bureau ---------- */
 function ecran(id){for(const e of ['titre','bureau','fiche'])$(e).hidden=e!==id;$('hud').hidden=!!id;if(id)dialogue(null);for(const k in T)T[k]=0;K.g=K.d=0;if(id)panneau(null);G.pause=!!id;tournevol()}

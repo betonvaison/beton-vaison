@@ -1,7 +1,7 @@
 'use strict';
 /* Le planning du jour : Jean-Philippe accueille et envoie au bureau, la secrétaire remet la feuille, un bouton la garde sous la main. */
 /* les rendez-vous sont à heure fixe : on les fait dans l'ordre, et l'horloge tourne dès qu'on sort du bureau */
-const HPD=[510,630,840,960],DEB=435,hT=i=>(S.plan&&S.plan.h||HPD)[i]??960,hP=i=>hr(hT(i));let ACCUEIL=0;
+const HPD=[525,630,840,960],DEB=450,hT=i=>(S.plan&&S.plan.h||HPD)[i]??960,hP=i=>hr(hT(i));let ACCUEIL=0;
 const planOk=()=>!!(S.plan&&S.plan.met===S.met&&S.plan.l&&S.plan.l.length),resteP=()=>planOk()?S.plan.l.filter(t=>!t.f):[];
 /* faut-il passer au bureau chercher une feuille ? */
 const besoinPlan=()=>!estClient()&&!S.mis.length&&!resteP().length;

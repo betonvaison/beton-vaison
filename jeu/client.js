@@ -10,12 +10,14 @@ function trajetDe(E,but){const o=[CHEM,CI,CQ,pres0,V,G.det,zone.on];V=E;G.det=bu
 /* ---------- L'arrivée ---------- */
 /* la voiture descend notre chemin en béton et se gare devant le bureau */
 let FILM=null;const PLACE=GARE.auto;
+/* on arrive à 7 h 30 : le soleil vient de passer les collines */
+const MATIN=450;
 function arrivee(){dehors();const E=FLO.auto;V=E;const ch=route(LIEU.depot.acces),A=ch.P.map(p=>[p.x,p.z]).reverse(),B=BOUCLE.map(p=>[...p]);
   /* la voiture vient du quai Maréchal Foch, longe le panneau et tourne dans notre chemin */
   const o=SORT[ch.b].filter(e=>e!==LIEU.depot.acces).map(e=>{const q=route(e),P=(q.a===ch.b?q.P:q.P.slice().reverse()).map(p=>[p.x,p.z]);return[P,P[Math.min(8,P.length-1)][1]]}).sort((a,b)=>a[1]-b[1])[0][0],Q=[];let l=0;for(let i=1;i<o.length&&l<52;i++){l+=ecart(...o[i-1],...o[i]);if(l>7)Q.unshift(o[i])}
   /* il contourne le premier box au large, puis entre de face sur sa place */
   const R=[...droite(Q,2.2),...droite(A,.7).slice(4,-4),[52.4,-2.2],[55.1,-7],[56.3,-13],[56.2,-19.4],pkg(-1,11.5),pkg(-1,8),pkg(-1,5),pkg(-1,2.6),pkg(-1,-E.arx)],T=route_(R,E);E.sd=0;E.v=T.v[0];E.rl=E.tg=E.bo=E.vb=0;poseF(E,T,0);
-  pieton.habille('client');pieton.g.visible=false;V=E;G.ph='film';for(const b of BAL)b.visible=false;FILM={E,T,t:0,e:0};panneau(null);bandeau.t=0;$('ban').hidden=true;$('stt').hidden=true;$('hud').hidden=true;$('pas').hidden=false;cpi=true}
+  pieton.habille('client');pieton.g.visible=false;V=E;G.ph='film';G.h=MATIN;for(const b of BAL)b.visible=false;FILM={E,T,t:0,e:0};panneau(null);bandeau.t=0;$('ban').hidden=true;$('stt').hidden=true;$('hud').hidden=true;$('pas').hidden=false;cpi=true}
 /* chaque plan est affiché une fois derrière l'écran de chargement : la carte graphique a tout en mémoire avant le film */
 function chauffeFilm(){const F=FILM,E=F.E,o=[E.x,E.z,E.cap,E.sd];for(const r of [F.T.L-6,150,95,50,26,6]){E.sd=Math.max(0,F.T.L-r);poseF(E,F.T,0);F.n=-1;cadre(.02);visuel();dessine()}E.sd=o[3];poseF(E,F.T,0);F.n=-1;cadre(.02);visuel();dessine()}
 const lisse=P=>{let L=P.map(p=>p.slice(0,2));for(let k=0;k<5;k++)L=L.map((p,i)=>i&&i<L.length-1?[(L[i-1][0]+p[0]*2+L[i+1][0])/4,(L[i-1][1]+p[1]*2+L[i+1][1])/4]:p);return L};
@@ -60,7 +62,7 @@ function cadre(dt){const F=FILM,E=F.E,r=F.T.L-E.sd,port=innerWidth<innerHeight,y
   const k=F.n!==n?1:1-Math.exp(-dt*(n===4?16:n===3||n===1?10:5));F.n=n;suitCam(_V.set(...p),_W.set(...l),k,dt);cam.position.copy(cp);cam.lookAt(cl);VOIR.value.w=0;E.g.visible=true;lumiere(E)}
 function passeFilm(){if(DEP&&DEP.e<6)return finDep();if(!FILM||FILM.e)return;FILM.e=1;FILM.t=0;descendFilm()}
 /* ---------- Le rôle ---------- */
-function role(r,muet){$('fph').hidden=true;S.role=r;if(S.met==='pumi'){S.met='pompe';if(S.plan)S.plan.met='pompe'}ACCUEIL=0;if(r!=='client'&&!resteP().some(t=>t.id===S.mis[0]))S.mis=resteP()[0]&&resteP()[0].id?[resteP()[0].id]:[];garde();FILM=null;VIE.debut();$('pas').hidden=true;pieton.habille(r==='client'?'client':'ouvrier');pieton.g.visible=true;G=etatLibre();G.h=600;V=pieton;orb=0;cpi=true;const p=r==='client'?BUV.R.p(5.05,4):[CHEF.x,CHEF.z];pieton.cap=Math.atan2(p[1]-pieton.z,p[0]-pieton.x);cc=pieton.cap;prend(FLO.toupie);LIV=null;if(r==='client'&&S.liv&&!muet)lanceLivraison();missions();chemin(V.x,V.z);ecran(null);if(muet);else if(r==='client')bandeau('Bienvenue','Demandez un devis à l\'accueil');else bandeau('Bienvenue dans l\'équipe',S.du?'Votre paie vous attend':'Allez voir Jean-Philippe')}
+function role(r,muet){$('fph').hidden=true;S.role=r;if(S.met==='pumi'){S.met='pompe';if(S.plan)S.plan.met='pompe'}ACCUEIL=0;if(r!=='client'&&!resteP().some(t=>t.id===S.mis[0]))S.mis=resteP()[0]&&resteP()[0].id?[resteP()[0].id]:[];garde();FILM=null;VIE.debut();$('pas').hidden=true;pieton.habille(r==='client'?'client':'ouvrier');pieton.g.visible=true;G=etatLibre();G.h=MATIN;V=pieton;orb=0;cpi=true;const p=r==='client'?BUV.R.p(5.05,4):[CHEF.x,CHEF.z];pieton.cap=Math.atan2(p[1]-pieton.z,p[0]-pieton.x);cc=pieton.cap;prend(FLO.toupie);LIV=null;if(r==='client'&&S.liv&&!muet)lanceLivraison();missions();chemin(V.x,V.z);ecran(null);if(muet);else if(r==='client')bandeau('Bienvenue','Demandez un devis à l\'accueil');else bandeau('Bienvenue dans l\'équipe',S.du?'Votre paie vous attend':'Allez voir Jean-Philippe')}
 /* ---------- L'accueil ---------- */
 let SEC=null;function secretaire(){if(SEC)return;SEC=perso('secretaire');const [x,z]=BUV.S.p(2.75,1.85);SEC.x=x;SEC.z=z;SEC.cap=Math.atan2(BUV.S.n[1],BUV.S.n[0]);marche(SEC,.01)}
 function dire(t,q,d=5){PAROLE.q=q;PAROLE.t=t;$('stt').innerHTML='<b></b> ';$('stt').firstChild.textContent=q;$('stt').append(' '+t);$('stt').hidden=false;sousTitre.t=d;parle(t)}
