@@ -27,7 +27,7 @@ const POSE=['x','z','cap','sd','s','tx','tz','tc'];
 function refuse(E,av){let r=false;const now={};for(const o of CORPS){if(o===E||o===V&&E.trav>temps||Math.abs(o.x-E.x)>26||Math.abs(o.z-E.z)>26)continue;const c=choque(E,o);if(!c||c.p<.03)continue;for(const k of POSE){now[k]=E[k];E[k]=av[k]}const a=choque(E,o);for(const k of POSE)E[k]=now[k];if(c.p>(a?a.p:0)+1e-4){r=o;break}}return r}
 const garde_=E=>{const o={};for(const k of POSE)o[k]=E[k];return o};
 /* véhicules de la centrale : s'ils entreraient dans un autre, ils restent où ils étaient et attendent */
-function arretsV(dt){CORPS=corps();for(const E of CORPS){const a=E.so;if(E===V&&!FILM){pousseV(E);E.so=garde_(E);continue}if(E.e>=0||E.on!==undefined&&E.dim)continue;
+function arretsV(dt){CORPS=corps();for(const E of CORPS){const a=E.so;if(E===V){/* pendant l'arrivée filmée, rien ne le retient */if(!FILM)pousseV(E);E.so=garde_(E);continue}if(E.e>=0||E.on!==undefined&&E.dim)continue;
     if(a&&(a.x!==E.x||a.z!==E.z)&&ecart(a.x,a.z,E.x,E.z)<1.5&&!((E.sd??0)<(a.sd??0)-.001)&&!(E.TA&&E.T!==a.T)){const o=refuse(E,a);if(o&&!((E.blq||0)>22&&horsVue(E)&&horsVue(o))){E.blq=(E.blq||0)+dt;E.qui=o;for(const k of POSE)E[k]=a[k];E.v=0;if(E.TA)E.pose(E.T,E.s);else assise(E)}else E.blq=Math.max(0,(E.blq||0)-dt*(o?0:2))}
     E.so=garde_(E);E.so.T=E.T}}
 /* le véhicule que l'on conduit : il bute et glisse le long de l'autre */
