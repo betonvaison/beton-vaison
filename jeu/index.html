@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Jeu de conduite en 3D aux couleurs Béton Vaison, sur la vraie carte autour de Vaison-la-Romaine (données ouvertes de l'IGN). On arrive en voiture au dépôt, puis on choisit : travailler (toupie, Pumi, benne, chargeuse, pesée à la bascule, livraisons, coulage en direct ou à la pompe, missions du chef et paie) ou être client et commander béton, sable ou gravier à l'accueil, livrés chez soi. Bureau et hangar visitables à pied. Monde ouvert, GPS avec consignes de rue, journées types avec horloge, conduite assistée.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0d2618">
-<link rel="preload" as="image" href="img/ouv/camion.webp" fetchpriority="high"><link rel="preload" as="image" href="img/ouv/ciel.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/ouv/drone-v.webp" media="(orientation:portrait)" fetchpriority="high"><link rel="preload" as="image" href="img/ouv/drone-h.webp" media="(orientation:landscape)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
 <style>
@@ -75,7 +75,7 @@ body.pc .ped::after{content:'clic droit';font-weight:600;font-size:12px;opacity:
 .vg{inset:0;pointer-events:none;background:linear-gradient(rgba(16,22,30,.5),rgba(16,22,30,.05) 34%,transparent 60%,rgba(12,14,14,.62) 88%,rgba(12,14,14,.8)),radial-gradient(circle at 50% 55%,transparent 55%,rgba(10,12,16,.3))}
 #titre h1{left:0;right:0;top:calc(max(1.2em,env(safe-area-inset-top)) + .1em);text-align:center;color:#fff;font-size:4.6em;font-weight:850;letter-spacing:-.01em;line-height:1.1;text-shadow:0 .04em .35em rgba(10,16,24,.45);animation:h1 1.4s .15s cubic-bezier(.2,.7,.2,1) both}#titre h1 small{display:block;font-size:.44em;font-weight:600;letter-spacing:.01em;margin-bottom:.25em}
 .bas{left:0;right:0;bottom:max(1.4em,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:1.1em}.att{width:22em;height:.35em;min-height:3px;border-radius:1em;background:rgba(255,255,255,.28);overflow:hidden;margin:2.6em 0;position:relative;overflow:visible!important}.att i{display:block;height:100%;background:#fff;border-radius:1em;transform-origin:0 50%;animation:at 14s cubic-bezier(.1,.6,.4,1) both}.pret .att{display:none}
-#go{width:min(34em,86%);font-size:max(2em,17px);width:min(16.5em,86vw);margin:0;min-height:2.9em;animation:h1 .7s cubic-bezier(.2,.7,.2,1) both}#titre .cr{margin:0;color:#fff;opacity:.6;font-size:max(1.05em,11px)}
+#go{width:min(34em,86%);font-size:max(2em,17px);width:min(16.5em,86vw);margin:0;min-height:2.9em;animation:h1 .7s cubic-bezier(.2,.7,.2,1) both}#titre .cr{margin:0;padding:0 1.5em;text-align:center;color:#fff;opacity:.6;font-size:max(1.05em,11px)}
 .part{opacity:0;pointer-events:none;transition:opacity .85s ease-in-out}
 
 @keyframes sa_{0%,100%{transform:none}22%{transform:translateY(-.05em) rotate(.03deg)}48%{transform:translateY(.06em) rotate(-.05deg)}71%{transform:translateY(-.03em) rotate(.04deg)}}@keyframes cam_{to{transform:scale(1.09)}}
