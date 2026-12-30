@@ -1,8 +1,8 @@
 "use strict";
 /* On se dit bonjour : quand on croise le patron ou un collègue, il s'arrête, salue et serre la main. */
 let SAL=null,SALUES=new Map();
-const mainFermee=E=>{if(E.tn)return;E.tn=E.role;E.mm[0].geometry=_hp[E.role]||(_hp[E.role]=tenue(E.role,1))};
-function saluts(){const P=pieton;if(ARR&&ARR.e<2||SAL||V!==P||FILM||G.pause||G.compt||G.acc||!P.g.visible||G.po)return;
+const mainFermee=E=>{E.tn=E.role};
+function saluts(){const P=pieton;if(ARR&&ARR.e<2||EMB||SOC||SAL||V!==P||FILM||G.pause||G.compt||G.acc||!P.g.visible||G.po)return;
   const L=[[CHEF,'Jean-Philippe'],...CHAUF.map(D=>[D.p,D.nom]),...GENS.filter(e=>!e.cli&&e.te!==3).map(e=>[e,estClient()?'Un employé':'Un collègue'])];
   for(const [e,n] of L){if(!e||!e.g.visible||e.geste==='signe')continue;const d=ecart(P.x,P.z,e.x,e.z),q=SALUES.get(e);if(d>1.75||q!==undefined&&temps-q<420||Math.abs(e.g.position.y-P.g.position.y)>.6)continue;
     if(Math.abs(ang(Math.atan2(e.z-P.z,e.x-P.x),P.cap))>1.7&&d>1.1)continue;const re=q!==undefined;SALUES.set(e,temps);/* le patron est fâché : pas de poignée de main */if(e===CHEF&&S.col&&!estClient())return;
