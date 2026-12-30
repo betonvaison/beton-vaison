@@ -86,7 +86,7 @@ function voies(i){const R=HAN.R.p,s=PORTE_(i),a=droite(route(LIEU.depot.acces).P
 /* la chargeuse et les toupies partagent le même passage : chacun son tour */
 const chLibre=()=>!VIE.ben||!VIE.ben.l||VIE.ben.l==='pause'||V===charg;
 function gene2(D,E,r,dt){const c=Math.cos(E.cap),s=Math.sin(E.cap),P=(r?[-4.2,-6,-8]:[8,10.5,13]).map(q=>[E.x+c*q,E.z+s*q]);if(gene(P)||(VIE.der||[]).some(o=>o[3]!==E&&P.some(p=>ecart(o[0],o[1],...p)<o[2]+1.2)&&((D.pc=o[3]===charg&&V!==charg&&(D.at_=(D.at_||0)+dt)<45),1))){D.bl=D.pc?Math.min(D.bl||0,8):(D.bl||0)+dt;if(D.bl<9)return true;if(D.bl>13)D.bl=0}else{D.bl=Math.max(0,(D.bl||0)-dt*.5);D.at_=0;D.pc=0}return false}
-const toupieJoueur=()=>V&&V.beton&&V.t!=='pompe'&&G.libre&&!G.sh&&G.q<V.legal-.1&&!G.ch,coneJoueur=()=>!!FILM||V&&V.beton&&(G.ch||toupieJoueur()&&ecart(V.x,V.z,TREMIE[0],TREMIE[1])<85)||LIV&&LIV.e==='attend'&&!LIV.c.mat;
+const toupieJoueur=()=>V&&V.beton&&V.t!=='pompe'&&G.libre&&!G.sh&&G.q<voulu(V)-.05&&!G.ch,coneJoueur=()=>!!FILM||V&&V.beton&&(G.ch||toupieJoueur()&&ecart(V.x,V.z,TREMIE[0],TREMIE[1])<85)||LIV&&LIV.e==='attend'&&!LIV.c.mat;
 /* quelqu'un charge déjà : le joueur patiente un peu avant de se mettre en place */
 function fileCone(dt=0){const D=CHAUF.find(D=>D.e==='recule'||D.e==='charge'||D.e==='part'&&ecart(D.T.x,D.T.z,TREMIE[0],TREMIE[1])<24);if(!D){fileCone.t=0;return false}if(!G.det&&ecart(V.x,V.z,...PARC('toupie'))<12){fileCone.t=0;envole(D);return false}fileCone.t=(fileCone.t||0)+dt;if(fileCone.t>20){envole(D);return false}return true}
 function envole(D){D.e='livre';D.t=60;D.T.g.visible=false;D.T.x=1e5}
@@ -125,7 +125,7 @@ function baliseCamion(){const b=BAL[2];if(!b)return;const c=!estClient()&&V===pi
 /* ---------- Reculer sous la centrale : une vue fixe et dégagée, deux lignes au sol, et le camion reste droit tout seul ---------- */
 /* a : distance à la trémie dans l'axe, b : écart de côté */
 const repC=(x,z)=>{const c=Math.cos(TREMIE[2]),s=Math.sin(TREMIE[2]),u=x-TREMIE[0],v=z-TREMIE[1];return[u*c+v*s,-u*s+v*c]},locC=(a,b)=>{const c=Math.cos(TREMIE[2]),s=Math.sin(TREMIE[2]);return[TREMIE[0]+a*c-b*s,TREMIE[1]+a*s+b*c]};
-function recCentrale(E,y,s){const [a,b]=repC(E.x,E.z);return !G.ch&&(y||s&&G.q<E.legal-.1)&&a>-1&&a<17&&Math.abs(b)<4&&Math.abs(ang(E.cap,TREMIE[2]))<.5&&E.v<1.2?1:0}
+function recCentrale(E,y,s){const [a,b]=repC(E.x,E.z);return !G.ch&&(y||s&&G.q<voulu(E)-.05)&&a>-1&&a<17&&Math.abs(b)<4&&Math.abs(ang(E.cap,TREMIE[2]))<.5&&E.v<1.2?1:0}
 function alignCentrale(E,main,dt){const [a,b]=repC(E.x,E.z);if(E.v<-.1&&!main){E.br=0;const k=Math.min(1,dt*1.6),p=locC(a,b*(1-k));E.x=p[0];E.z=p[1];E.cap-=ang(E.cap,TREMIE[2])*k}const m=Math.max(.7,Math.min(2.6,a*.35));if(E.v<-m)E.v=-m}
 let marqC=null;function vueCentrale(E,p,l){const on=!!G.sc&&E===camion;if(!marqC&&on){const L=new Lot(),y=.07;for(const s of [-1.55,1.55])for(let a=-1;a<15;a+=1.5)L.box(a,y,s,1,.02,.16,'#35c46a');for(const s of [-1,1])L.box(6.4,y,s*1.1,.2,.02,1.05,'#ffc531');marqC=L.fin(new T3.MeshBasicMaterial({vertexColors:true,toneMapped:false}));marqC.position.set(TREMIE[0],sol(TREMIE[0],TREMIE[1]),TREMIE[1]);marqC.rotation.y=-TREMIE[2];scene.add(marqC)}if(marqC)marqC.visible=on;
   if(!on||vueN!==0||op!==null||orbt>temps){vueCentrale.o=0;return false}if(!vueCentrale.o){vueCentrale.o=1;cpi=true}const t=innerWidth<innerHeight,y=E.g.position.y,q=locC(t?33:25,t?13:12),c=locC(t?8:7.5,t?.6:0);p.set(q[0],y+(t?14:10),q[1]);l.set(c[0],y+(t?1.5:1.8),c[1]);return true}
