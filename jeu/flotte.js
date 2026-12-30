@@ -42,12 +42,12 @@ const bennes=()=>['benne','dix','semi'].map(k=>FLO[k]).filter(Boolean),camPour=t
 const TPS_={pese:[4.6,1.4],mal:[5.2,2.8],vide:[4.6,4.4],rince:[4.2,4.2]},NGACH={pese:'Pesée des granulats',mal:'Malaxage : ciment et eau',vide:'Vidange dans la cuve',rince:'Rinçage de la trémie'};
 /* le malaxeur fait 1,5 m³ : des gâchées pleines, puis le reste */
 const GACHEE=1.5,resteG=C=>Math.min(GACHEE,C.but-C.q0-GACHEE*Math.min(C.k,C.n-1));
-function lanceCharge(but,q0){const n=Math.max(1,Math.ceil((but-q0)/GACHEE-.02));G.ch={but,q0,n,k:0,ph:'pese',t:0};dire(`Reçu, ${fr(but)} mètres cubes${n>1?`, en ${n} gâchées`:''}. Fais tourner la cuve, je lance la première.`,'Romu',5)}
+function lanceCharge(but,q0){const n=Math.max(1,Math.ceil((but-q0)/GACHEE-.02));G.ch={but,q0,n,k:0,ph:'pese',t:0};dire(`Reçu, ${fr(but)} mètres cubes${n>1?`, en ${n} gâchées`:''}. Fais tourner la cuve, je lance la première.`,'Lucas',5)}
 function chargeBeton(dt){const C=G.ch,D=TPS_[C.ph][C.k?1:0];C.t+=dt;C.tt=(C.tt||0)+dt;const f=Math.min(1,C.t/D);let v=0;
   if(C.ph==='vide'){const a=C.q0+GACHEE*C.k,b=Math.min(C.but,a+GACHEE),q=mix(a,b,doux(.06,.94,f)),dq=Math.max(0,q-G.q);G.q=Math.max(G.q,q);S.sable=Math.max(0,S.sable-dq);S.gravier=Math.max(0,S.gravier-dq);S.ciment=Math.max(0,S.ciment-dq*.3);v=f>.05&&f<.95?1:0;if(v&&camion)camion.vb-=dt*.55*Math.random()}
   G.fl=mix(G.fl||0,v,Math.min(1,dt*7));if(f<1)return false;C.t=0;
   if(C.ph==='pese'){C.ph='mal';bip(620,.09,'square',.04)}else if(C.ph==='mal'){C.ph='vide';bip(420,.25,'sawtooth',.05);bip(90,.5,'sawtooth',.06,.1)}
-  else if(C.ph==='vide'){C.k++;visTas();if(C.k<C.n){C.ph='pese';if(C.k===C.n-1)dire('Dernière gâchée.','Romu',2.5)}else{G.q=C.but;C.ph='rince';dire('C\'est bon, tout est à bord. Rince ta trémie et file. Bonne route !','Romu',5)}}
+  else if(C.ph==='vide'){C.k++;visTas();if(C.k<C.n){C.ph='pese';if(C.k===C.n-1)dire('Dernière gâchée.','Lucas',2.5)}else{G.q=C.but;C.ph='rince';dire('C\'est bon, tout est à bord. Rince ta trémie et file. Bonne route !','Lucas',5)}}
   else return finCharge();return false}
 function finCharge(){const C=G.ch;if(!C)return true;G.q=Math.max(G.q,C.but);G.ch=0;G.fl=0;visTas();cpi=true;ticket(G.q);return true}
 /* le tableau de bord du chargement */
@@ -77,7 +77,7 @@ function souffle(v,f){if(!ac)return;if(!souffle.g){if(!v)return;const n=ac.sampl
 
 /* ---------- Les trois autres chauffeurs ---------- */
 /* repos → à pied vers son camion → marche arrière dehors → sous la centrale → chargement → livraison → retour → rangé droit */
-const CHAUF=[],NOMCH=['Mario','Lionel','Thomas'];let COINS=null;
+const CHAUF=[],NOMCH=['Luc','François','Thomas'];let COINS=null;
 function coins(){if(COINS)return COINS;const R=HAN.R.p,l=[BUV.R.p(9.5,8),BUV.R.p(-1.5,7.5),R(29.8,-4),R(16.4,-3.4),R(35,-5),box(26,20),R(45.6,-4)];return COINS=l.filter(p=>clair(...p)>1.1||true)}
 function voies(i){const R=HAN.R.p,s=PORTE_(i),a=droite(route(LIEU.depot.acces).P.map(p=>[p.x,p.z]).reverse(),.95).slice(0,-3);const E=TREMIE,c=Math.cos(E[2]),z=Math.sin(E[2]);
   return{sort:SG([R(s,4.9),R(s,0),R(s,-6),R(s+.7,-9.4),R(s+3.2,-12.4),R(s+7.6,-13.6)],1),va:SG([R(s+7.6,-13.6),R(s+2,-14.4),R(Math.max(24,s-6),-18.5),espace([20,-81]),espace([25.6,-76.5]),espace([27.7,-70]),espace([27.7,-63]),espace([28.4,-58.4]),espace([30.3,-55.2]),espace([33.4,-53.7])],0,2),recule:SG([espace([33.4,-53.7]),espace([27.5,-54.2]),espace([21.5,-53.5]),[E[0]+c*13,E[1]+z*13],[E[0]+c*1.6,E[1]+z*1.6]],1),
@@ -90,7 +90,7 @@ const toupieJoueur=()=>V&&V.beton&&V.t!=='pompe'&&G.libre&&!G.sh&&G.q<V.legal-.1
 /* quelqu'un charge déjà : le joueur patiente un peu avant de se mettre en place */
 function fileCone(dt=0){const D=CHAUF.find(D=>D.e==='recule'||D.e==='charge'||D.e==='part'&&ecart(D.T.x,D.T.z,TREMIE[0],TREMIE[1])<24);if(!D){fileCone.t=0;return false}if(!G.det&&ecart(V.x,V.z,...PARC('toupie'))<12){fileCone.t=0;envole(D);return false}fileCone.t=(fileCone.t||0)+dt;if(fileCone.t>20){envole(D);return false}return true}
 function envole(D){D.e='livre';D.t=60;D.T.g.visible=false;D.T.x=1e5}
-function creeChauf(){CAMP.forEach((n,i)=>{const T=equipe(engin('toupie'),'toupie'),p=perso(['mario','lionel','thomas'][i]||'ouvrier');p.cli=1;GENS.push(p);T.sd=0;CHAUF.push({i,n,T,p,nom:NOMCH[i],e:'repos',t:0,at:0,co:i})});placeChauf()}
+function creeChauf(){CAMP.forEach((n,i)=>{const T=equipe(engin('toupie'),'toupie'),p=perso(['luc','francois','thomas'][i]||'ouvrier');p.cli=1;GENS.push(p);T.sd=0;CHAUF.push({i,n,T,p,nom:NOMCH[i],e:'repos',t:0,at:0,co:i})});placeChauf()}
 /* au départ, chacun est à un moment différent de sa journée */
 function placeChauf(){coins();PARTIS.length=0;CHAUF.forEach((D,i)=>{D.site=0;D.S=D.S||null;poseE(D.T,baie(D.n));Object.assign(D,{e:'repos',t:[-4,-60,0][i],at:4+3*i,W:null,k:0,bl:0});[D.p.x,D.p.z]=COINS[D.co=i];D.p.g.visible=true});const [,B,C]=CHAUF;poseToupie(B.T);Object.assign(B,{e:'charge',ph:'pese',t:0,k:0});B.p.g.visible=false;envole(C);C.t=FILM?0:18;C.p.g.visible=false}
 function aPiedVers(D,q){D.W=parCour([D.p.x,D.p.z],q);D.W=D.W.filter((_,k)=>k%2===0);D.W.push(q);D.p.i=0}

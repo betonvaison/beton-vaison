@@ -49,12 +49,12 @@ function equipeGens(){const ps=HAN.R.p,B=RC1.p,E=(r,P,g,te)=>{const e=perso(r);[
   E('ouvrier',[ps(h-3.6,11.4),ps(15.2,5),ps(16.4,8.5)],{0:['travail',16],1:['',3]});
   E('ouvrier',[B(9.2,-7.2),B(12.4,-7.0),B(11,-10),espace([21,-38]),B(11,-10)],{0:['pelle',12],1:['pelle',10],3:['parle',3]},1);
   E('ouvrier',[B(6.75,7.9),B(6.9,8.3)],{0:['signe',0],1:['signe',0]},2);
-  {const e=E('romu',[PRO.siege],{0:['clavier',0]},3);e.cap=Math.atan2(-PRO.R.n[1],-PRO.R.n[0]);e.c0=e.cap}
+  {const e=E('lucas',[PRO.siege],{0:['clavier',0]},3);e.cap=Math.atan2(-PRO.R.n[1],-PRO.R.n[0]);e.c0=e.cap}
   const p=GENS[1].outil=new Lot().cyl(0,-.75,0,.018,.018,1.35,'#b98d55',7).box(0,-.98,0,.25,.3,.03,'#6a7074').fin(MATN);p.rotation.z=.55;p.position.set(.32,.98,.05);GENS[1].c.add(p)}
 function ouvriers(dt){for(const e of GENS){if(e.cli)continue;const d=ecart(V.x,V.z,e.x,e.z);e.g.visible=d<110;if(d>110||e.sal)continue;const vo=d<5&&V===pieton;regarde(e,vo?V.x:null,V.z,dt);
     if(e.te===2){const s=VIE.semi,on=s&&(s.e==='recule'||s.e==='attend');e.geste=on?'signe':'';if(s&&s.e!=='loin'&&ecart(s.tx,s.tz,e.x,e.z)<34){e.cap+=ang(Math.atan2(s.tz-e.z,s.tx-e.x),e.cap)*Math.min(1,dt*3)}e.v=0;foulee(e,dt);continue}
     if(e.te===3){/* le centraliste, derrière ses deux écrans : il fait coucou par la fenêtre */const [pa,pb]=PRO.R.l(V.x,V.z),de=V===pieton&&pb<.2&&pb>-7&&pa>-3&&pa<PRO.W+3;e.ck=de?(e.ck||0)+dt:0;const co=de&&e.ck%8<4.2;e.geste=co?'coucou':'clavier';e.cap+=ang(de?Math.atan2(V.z-e.z,V.x-e.x):e.c0,e.cap)*Math.min(1,dt*4);regarde(e,de?V.x:null,V.z,dt);e.v=0;foulee(e,dt);
-      const po=de&&ecart(V.x,V.z,...PRO.porte)<1.35;if(po&&!e.pv){e.pv=1;dire('Désolé, ici c\'est privé. C\'est le secret du bon béton !','Romu',5)}else if(!po&&(!de||pb<-2.4))e.pv=0;if(de&&!e.dit&&!po){e.dit=1;dire(estClient()?'Bonjour ! Pour commander, c\'est au bureau.':'Salut ! Moi c\'est Romu, le centraliste. Je lance les gâchées d\'ici, toi tu recules sous le cône.','Romu',4)}if(d>20)e.dit=0;continue}
+      const po=de&&ecart(V.x,V.z,...PRO.porte)<1.35;if(po&&!e.pv){e.pv=1;dire('Désolé, ici c\'est privé. C\'est le secret du bon béton !','Lucas',5)}else if(!po&&(!de||pb<-2.4))e.pv=0;if(de&&!e.dit&&!po){e.dit=1;dire(estClient()?'Bonjour ! Pour commander, c\'est au bureau.':'Salut ! Moi c\'est Lucas, le centraliste. Je lance les gâchées d\'ici, toi tu recules sous le cône.','Lucas',4)}if(d>20)e.dit=0;continue}
     if(e.outil)e.outil.visible=e.geste==='pelle';if(e.att>0){e.att-=dt;const g=e.ge[e.k];e.geste=vo?'parle':g?g[0]:'';e.v=0;if(g&&g[0]==='travail')e.cap+=ang(HAN.R.q+Math.PI/2*Math.sign(HAN.R.n[1]*HAN.R.u[0]-HAN.R.n[0]*HAN.R.u[1]),e.cap)*Math.min(1,dt*4);if(g&&g[0]==='pelle')e.cap+=ang(Math.atan2(RC1.n[1],RC1.n[0]),e.cap)*Math.min(1,dt*4);foulee(e,dt);if(e.att<=0){e.k=(e.k+1)%e.P.length;e.geste='';e.i=0}}
     else if(promene(e,[e.P[e.k]],dt))e.att=e.ge[e.k]?e.ge[e.k][1]:.05}}
 /* un client : il se gare, va à l'accueil, puis repart */

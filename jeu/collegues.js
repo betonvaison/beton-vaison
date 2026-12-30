@@ -1,14 +1,14 @@
 'use strict';
 /* L'équipe : chacun a son nom, sa taille et sa carrure. Thomas, le fils du patron, conduit aussi et dirige la journée : c'est lui qu'on appelle. */
 /* h : taille en mètres ; l : carrure (1 = moyenne) ; v : ventre ; e : épaules */
-const CARRURE={chef:{h:1.74,l:1.03,v:.52,e:1.02},thomas:{h:1.72,l:.95,v:0,e:1},mario:{h:1.8,l:1.13,v:.16,e:1.12},lionel:{h:1.65,l:1.07,v:.44,e:1.04},romu:{h:1.68,l:.94,v:0,e:.97}},HREF=1.8;
-Object.assign(TENUE,{thomas:{...TENUE.ouvrier},mario:{...TENUE.ouvrier,peau:'#c48a66',poil:'#2b2019'},lionel:{...TENUE.ouvrier,peau:'#cd9571',poil:'#4a3a2c'},romu:{...TENUE.ouvrier,casque:'',peau:'#cb9270',poil:'#38281c'}});for(const r in TENUE)TENUE[r].r=r;
+const CARRURE={chef:{h:1.74,l:1.03,v:.52,e:1.02},thomas:{h:1.72,l:.95,v:0,e:1},luc:{h:1.8,l:1.13,v:.16,e:1.12},francois:{h:1.65,l:1.07,v:.44,e:1.04},lucas:{h:1.68,l:.94,v:0,e:.97}},HREF=1.8;
+Object.assign(TENUE,{thomas:{...TENUE.ouvrier},luc:{...TENUE.ouvrier,peau:'#c48a66',poil:'#2b2019'},francois:{...TENUE.ouvrier,peau:'#cd9571',poil:'#4a3a2c'},lucas:{...TENUE.ouvrier,casque:'',peau:'#cb9270',poil:'#38281c'}});for(const r in TENUE)TENUE[r].r=r;
 /* la carrure se lit sur le torse : épaules, ventre rond ; la tête garde sa taille */
 function sculpte(r){const c=CARRURE[r];return(q,k)=>{if(q[1]>1.02&&q[1]<1.5&&Math.abs(q[2])<.24){const t=doux(1.12,1.3,q[1])*doux(1.52,1.42,q[1]);q[2]*=mix(1,c.e,t)}
   if(c.v&&q[1]>.9&&q[1]<1.36&&Math.abs(q[2])<.21){const b=doux(.9,1.07,q[1])*doux(1.36,1.16,q[1]);q[2]*=1+.32*c.v*b;q[0]*=1+(q[0]>0?.8:.12)*c.v*b}}}
-for(const r of ['thomas','mario','lionel','romu']){const f=sculpte(r);TRAIT[r]=(q,k)=>{f(q,k);if(k==='peau'||k==='oeil')traits(q,r);if(k==='peau')sourit(q,.115,1.563,.005)}}
+for(const r of ['thomas','luc','francois','lucas']){const f=sculpte(r);TRAIT[r]=(q,k)=>{f(q,k);if(k==='peau'||k==='oeil')traits(q,r);if(k==='peau')sourit(q,.115,1.563,.005)}}
 /* la forme du visage : mâchoire, longueur du nez, joues */
-const FORME={mario:{ma:.13,nez:.1,jo:.07},lionel:{ma:.05,nez:-.05,jo:.09},romu:{ma:-.06,nez:0,jo:-.05}};
+const FORME={luc:{ma:.13,nez:.1,jo:.07},francois:{ma:.05,nez:-.05,jo:.09},lucas:{ma:-.06,nez:0,jo:-.05}};
 function traits(q,r){const f=FORME[r];if(!f||q[1]<1.485||q[0]<.02)return;const y=q[1],w=Math.abs(q[2]);q[2]*=1+f.ma*doux(1.488,1.51,y)*doux(1.59,1.54,y)*doux(.01,.035,w)+f.jo*doux(1.54,1.57,y)*doux(1.625,1.595,y)*doux(.03,.05,w);if(w<.03)q[0]-=f.nez*Math.max(0,q[0]-.143)*doux(1.578,1.59,y)*doux(1.655,1.63,y)*doux(.03,.018,w)*1.6}
 /* taille : tout le corps ; la tête compense la carrure pour ne pas s'élargir */
 function tailleH(E,r){const c=CARRURE[r],h=c?c.h/HREF:1,l=c?h*c.l:1;E.th=h;E.tl=l;E.c.scale.set(l,h,l);E.X.tete.scale.set(c?1/c.l:1,1,c?1/c.l:1)}
