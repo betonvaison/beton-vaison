@@ -16,7 +16,7 @@ const tacheP=()=>planOk()?S.plan.l.find(t=>!t.f):null,heureP=()=>S.plan&&S.plan.
 const etatP=t=>t.r===1?'À l\'heure':t.r===2?'En retard':'Faite';
 function voirPlan(neuf){if(!planOk())return;const r=resteP()[0];
   const li=S.plan.l.map((t,i)=>{const c=t.id&&cmd(t.id),en=t===r;return`<li><div class="${en?'pro':''}"><span class="hh">${hP(i)}</span><span class="x"><b>${c?c.n:'Servir un client'}</b><small>${c?`${besoin(c)}, ${LIEU[c.s].v}`:`1 t de ${t.mat}, à la chargeuse`}</small></span><span class="pr">${t.f?etatP(t):en?'En cours':''}</span></div></li>`}).join('');
-  fiche(`<div class="tete"><h2 style="flex:1;font-size:calc(22px*var(--f))">Mon planning</h2><button class="fx" data-f="x" aria-label="Fermer">✕</button></div><p style="margin:2px 0 0">Il est <b>${hr(heureP())}</b>. ${r?`Prochain rendez-vous à <b>${hP(S.plan.l.indexOf(r))}</b>.`:'Tout est fait. Allez voir Jean-Philippe pour finir la journée.'}</p><ul class="lst">${li}</ul>${!neuf&&r?'<button class="ok b" data-f="t">Appeler Thomas</button>':''}<button class="ok" data-f="x">${neuf?'C\'est parti':'Fermer'}</button>`,{x(){ecran(null)},t(){appelTh(0)}})}
+  fiche(`<div class="tete pl_t"><h2 style="flex:1;font-size:calc(22px*var(--f))">Mon planning</h2><button class="fx" data-f="x" aria-label="Fermer">✕</button></div><p style="margin:2px 0 0">Il est <b>${hr(heureP())}</b>. ${r?`Prochain rendez-vous à <b>${hP(S.plan.l.indexOf(r))}</b>.`:'Tout est fait. Allez voir Jean-Philippe pour finir la journée.'}</p><ul class="lst">${li}</ul>${!neuf&&r?'<button class="ok b" data-f="t">Appeler Thomas</button>':''}<button class="ok" data-f="x">${neuf?'C\'est parti':'Fermer'}</button>`,{x(){ecran(null)},t(){appelTh(0)}});$('fc').classList.add('pl_')}
 /* le temps réel qu'il faut, à l'aise, pour être au rendez-vous : l'horloge avance à ce rythme-là, jamais au galop */
 function budgetP(t){const c=t.id&&cmd(t.id);if(!c)return 300;const l=LIEU[c.s].p;return 260+ecart(45,-35,l[0],l[1])*1.4/9+(c.mat?60:0)}
 /* on est arrivé chez le client : l'heure est notée */
@@ -39,3 +39,5 @@ function alerteP(m){bip(m?440:880,.14);bip(m?330:1175,.2,'sine',.12,.18);if(navi
 function motChef(){ACCUEIL=1;missions();if(besoinPlan())return planOk()?'Le planning est bouclé, bravo ! C\'est bon pour aujourd\'hui.':'Bienvenue chez Béton Vaison ! Va voir au bureau, la secrétaire te donnera tes tâches de la journée.';return resteP().length?'Tout est sur ton planning. Bon courage !':'Bon courage !'}
 function boutonPlan(){const b=$('pla'),v=!estClient()&&planOk()&&!!(G.libre||G.ow);if(b.hidden===v)b.hidden=!v;if(v){const n=resteP().length;if(b.n!==n){b.n=n;$('pln').textContent=n;$('pln').hidden=!n}}}
 document.getElementById('pla').onclick=()=>{if(!G.pol&&!(V&&V.cou))voirPlan()};
+/* toucher à côté de la feuille la range aussi */
+document.getElementById('fiche').addEventListener('click',e=>{if(e.target.id==='fiche'&&$('fc').classList.contains('pl_'))ecran(null)});
